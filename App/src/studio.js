@@ -351,8 +351,8 @@ const claritySets=[
 const allDialogs=[...dialogues,...claritySets]
 function clarityMenu(){
  page(1,[clarityMenu],heading('Nachfragen und absichern')+
- '<p>Höre den Fluggast und antworte laut auf Englisch. Vergleiche danach deine Antwort mit dem Beispiel. Jede Runde enthält fünf Situationen.</p>'+
- tile(3,'Höflich nachfragen','Wiederholen, langsamer sprechen, buchstabieren',"openSet('dialog',8)")+
- tile(7,'Angaben absichern','Orte, Zahlen und Buchstaben klären',"openSet('dialog',9)")+
+ '<p class="lead">Höre den Fluggast und antworte laut auf Englisch. Danach vergleichst du mit dem Beispiel. Fünf Situationen pro Runde.</p>'+
+ '<div class="list">'+playItem('amber',3,'Höflich nachfragen','Wiederholen, langsamer sprechen, buchstabieren',"openSet('dialog',8)")+
+ playItem('amber',21,'Angaben absichern','Orte, Zahlen und Buchstaben klären',"openSet('dialog',9)")+'</div>'+
  hallPanel())
 }

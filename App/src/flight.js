@@ -1,5 +1,7 @@
 paths.push('M4 20V8h16v12zM9 8V4h6v4M8 11v6m8-6v6','M12 16a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4zm-8-4a8 8 0 0 0 16 0M12 20v2','M20 5H4v14h16zM8 9h8M8 13h5','M4 12h16M12 4v16','M4 4h16v15l-8-5-8 5z','M3 11l7-1 6-7 2 1-3 7 6 4-1 2-7-2-4 5-2-1 1-5z','M12 20S2 14 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 6-10 12-10 12z')
 paths.push('M9 6l6 6-6 6','M5 9h14M5 15h14M10 4 8 20M16 4l-2 16','M5 12l5 5 9-10')
+// 20 Uhr, 21 Buchstaben, 22 Schließen, 23 Mehr
+paths.push('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2','M3 19 7 6l4 13M4.5 14.5h5M14 19V7h3.5a3 3 0 0 1 0 6H14m0 0h4a3 3 0 0 1 0 6h-4','M6 6l12 12M18 6 6 18','M5 12h.01M12 12h.01M19 12h.01')
 const iconBtn=(i,label,fn,cls='')=>`<button aria-label="${label}" title="${label}" onclick="${fn}" class="symbol ${cls}">${ic(i)}</button>`
 const topics8=['Check-in','Boarding','Umbuchung','Gepäcksuche','Kundenservice','Lounge','Assistenz','Orientierung']
 function appearance(){
@@ -25,6 +27,8 @@ const routes=[
 ]
 // Seit Version 24: ruhige Listenzeilen, eine Farbe je Bereich (teal, blue, amber, navy).
 const item=(color,icon,title,sub,fn)=>`<button class="item ${color}" onclick="${fn}"><i>${ic(icon)}</i><span>${title}${sub?'<small>'+sub+'</small>':''}</span>${ic(17)}</button>`
+const playItem=(color,icon,title,sub,fn)=>`<button class="item ${color} play" onclick="${fn}"><i>${ic(icon)}</i><span>${title}${sub?'<small>'+sub+'</small>':''}</span><b class="go">${ic(8)}</b></button>`
+const pairRow=(title,id)=>`<div class="item pair"><span>${esc(title)}</span><button class="mini" aria-label="Hören" onclick="single('${id}','pa')">${ic(7)}</button><button class="mini" aria-label="Ansagen" onclick="single('${id}','make')">${ic(6)}</button></div>`
 const listGroup=(title,color,rows)=>`<h2 class="groupHead ${color}">${title}</h2><div class="list">${rows.map(r=>item(color,...r)).join('')}</div>`
 const choice=(label,items,value,fn,cls='choice')=>`<div class="${cls}"${label?` role="group" aria-label="${label}"`:''}>${items.map(([k,t])=>`<button type="button" aria-pressed="${k===value}" onclick="${fn.replace('#',typeof k==='string'?"'"+k+"'":k)}">${t}</button>`).join('')}</div>`
 const areaList=()=>topicList().filter(([i])=>i!==10)
@@ -112,26 +116,26 @@ function understandMenu(){
  page(1,[understandMenu],heading('Sätze verstehen')+areaBar('understandMenu()')+
  choice('Ablauf',[['listen','Selbst steuern'],['audio','Freihändig']],listenMode,"listenMode=#;understandMenu()")+
  `<p class="lead">${listenMode==='audio'?'Audiomodus: Englisch, Denkpause, Deutsch. Läuft von allein weiter, gut unterwegs mit Kopfhörern.':'Du hörst einen Satz und sagst laut, was er bedeutet. Danach deckst du die Lösung auf und bewertest dich.'}</p>`+
- btn(ic(8)+'Runde starten',"start(listenMode,topic)",'yellow wide'))
+ btn(ic(8)+'Runde starten',"start(listenMode,topic)",'yellow wide dock'))
 }
 function echoMenu(){
  const info={echo:'Einmal hören, laut nachsprechen und selbst bewerten.',record:'Vorbild hören, eigene Stimme aufnehmen und vergleichen. Das Mikrofon startet erst bei „Aufnehmen“.',shadow:'Fünf Phasen: zuhören, zweimal nachsprechen, mitsprechen und zuletzt ohne Text.'}
  page(1,[echoMenu],heading('Nachsprechen')+areaBar('echoMenu()')+
  choice('Stufe',[['echo','Einmal'],['record','Mit Aufnahme'],['shadow','Shadowing']],echoMode,"echoMode=#;echoMenu()")+
  `<p class="lead">${info[echoMode]}</p>`+
- btn(ic(8)+'Runde starten',echoMode==='echo'?"start('echo',topic)":"studioTopic=topic;studioStart(echoMode)",'yellow wide'))
+ btn(ic(8)+'Runde starten',echoMode==='echo'?"start('echo',topic)":"studioTopic=topic;studioStart(echoMode)",'yellow wide dock'))
 }
 function talkMenu(){
  const area=workplaceArea()
  if(area)storyArea=topic
  let body
- if(talkMode==='role')body='<p class="lead">Der Fluggast sagt einen Satz, du antwortest laut. Zehn kurze Situationen aus dem gewählten Bereich.</p>'+btn(ic(8)+'Runde starten',"start('role',topic)",'yellow wide')
- else if(talkMode==='dialog')body='<p class="lead">Ein Gespräch in vier Schritten. Hör zu und antworte dem Fluggast laut auf Englisch.</p>'+(area?btn(ic(8)+'Rollenspiel starten',"openSet('dialog',topic)",'yellow wide'):'<div class="list">'+dialogues.map(([name],i)=>item('amber',3,esc(name.split(' · ')[1]),topics8[i],"openSet('dialog',"+i+")")).join('')+'</div>')
+ if(talkMode==='role')body='<p class="lead">Der Fluggast sagt einen Satz, du antwortest laut. Zehn kurze Situationen aus dem gewählten Bereich.</p>'+btn(ic(8)+'Runde starten',"start('role',topic)",'yellow wide dock')
+ else if(talkMode==='dialog')body='<p class="lead">Ein Gespräch in vier Schritten. Hör zu und antworte dem Fluggast laut auf Englisch.</p>'+(area?btn(ic(8)+'Rollenspiel starten',"openSet('dialog',topic)",'yellow wide dock'):'<div class="list">'+dialogues.map(([name],i)=>item('amber',3,esc(name.split(' · ')[1]),topics8[i],"openSet('dialog',"+i+")")).join('')+'</div>')
  else body=(area?'<p class="areaInfo">Situation: <b>'+esc(stories[topic][0])+'</b></p>':'')+'<p class="lead">Antworte laut und tippe danach an, was du gesagt hast. Deine Wahl bestimmt die Rückfragen. Die App hört nicht mit.</p>'+
-  (area?'':pick('Situation','storyArea',stories.map(([title],i)=>[i,topics[i]+' · '+title]),storyArea,'storyArea=+this.value'))+
+  (area?'':'<h2 class="small">Situation</h2>'+choice('Situation',stories.map(([title],i)=>[i,title]),storyArea,'storyArea=#;talkMenu()','chips'))+
   '<h2 class="small">Fluggast</h2>'+choice('Fluggast',passengerTypes.map(([name],i)=>[i,name]),passenger,'passenger=#;talkMenu()','chips')+
-  btn(ic(3)+'Gespräch starten','startStory(storyArea,passenger)','yellow wide')+
-  btn('Frei mit ChatGPT weitersprechen','voiceBrief(storyArea,passenger)','wide')
+  '<div class="list">'+item('navy',3,'Frei mit ChatGPT weitersprechen','Gesprächsauftrag für den Sprachmodus','voiceBrief(storyArea,passenger)')+'</div>'+
+  btn(ic(3)+'Gespräch starten','startStory(storyArea,passenger)','yellow wide dock')
  page(1,[talkMenu],heading('Fluggast-Gespräche')+areaBar('talkMenu()')+
  choice('Ablauf',[['role','Kurz antworten'],['dialog','Rollenspiel'],['story','Mit Rückfragen']],talkMode,"talkMode=#;talkMenu()")+body)
 }
@@ -383,4 +387,5 @@ function resumeButton(){
   return btn(label+' · '+((p.index??p.i)+1)+' / '+p.items.length,'selectRound('+shelf.indexOf(p)+')','wide reviewItem')
  }).join('')+'</details>'
 }
-startCloud()
+startCloud()// Version 27: Seitentitel im schlanken Kopf erscheint beim Scrollen.
+window.addEventListener?.('scroll',()=>document.body.classList.toggle('scrolled',(window.scrollY||0)>48),{passive:true})

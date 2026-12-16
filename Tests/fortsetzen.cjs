@@ -103,13 +103,14 @@ for(let n=16;n<=42;n++){
  assert(c.muc&&c.title&&c.en&&c.de&&c.q&&c.a&&!/[\[\]]/.test(c.en+c.de))
  for(const m of ['pa','make']){
   const action="single('"+c.id+"','"+m+"')"
+  if(m==='pa')r('mucGroup('+c.section+')')
   assert(nodes.main.innerHTML.includes(action))
   r(action)
   assert(nodes.main.innerHTML.includes(m==='pa'?c.q:c.de))
   r('reveal()')
   assert(nodes['#answer'].innerHTML.includes(c.en))
   if(m==='pa')assert(nodes['#answer'].innerHTML.includes(c.a))
-  backTo('München · Lufthansa')
+  backTo(r('mucGroups['+c.section+']'))
  }
 }
 r("start('pa','muc');reveal();rate(2);leaveRound()")
