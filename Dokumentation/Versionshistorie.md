@@ -4,6 +4,13 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 16.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 23 · Logo als App-Icon · 16.12.2026
+
+- Das Logo neben „Gate to English“ (gelbes Feld, dunkelblaues Flugzeug) ist jetzt das Icon auf dem Home-Bildschirm von iPhone und iPad, im Mac-Dock und im Browser-Tab. Als Name wird „Gate to English“ vorgeschlagen.
+- Bedienung und Inhalte unverändert. Ein bereits angelegtes Home-Bildschirm-Symbol behält das alte Bild, bis die App einmal entfernt und über Safari › Teilen › „Zum Home-Bildschirm“ neu hinzugefügt wird. Der Lernstand bleibt dabei erhalten, solange der Abgleich mit GitHub eingerichtet ist oder vorher eine Sicherung heruntergeladen wurde.
+- Geprüft mit Node 24 über Tests/start.cjs (alle Prüfungen bestanden). Im Browser (Chrome) in iPhone-, iPad- und PC-Größe: Icon-Dateien werden geladen, Startseite unverändert, kein waagerechtes Scrollen.
+- Offen bleibt der Blick auf das Icon auf einem echten iPhone.
+
 ## Version 22 · Umzug auf GitHub Pages · 16.12.2026
 
 - Inhalte, Bedienung und Übungen unverändert aus Version 21 übernommen. Ein neuer Test (Tests/inhalt.cjs) belegt, dass alle 266 Karten, 621 Sprachtexte und 22 Inhaltslisten unverändert vorhanden sind.

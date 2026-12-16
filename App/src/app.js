@@ -397,7 +397,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=22
+const releaseNumber=23
 function settings(){
  const group=(i,title,content,opened=false)=>'<details '+(opened?'open':'')+'><summary>'+ic(i)+title+'</summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+

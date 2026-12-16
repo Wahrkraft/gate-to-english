@@ -5,7 +5,8 @@ Ergänzung zur Technischen-Dokumentation.pdf (Stand Version 21). Wo sich beide w
 ## Aufbau
 
 - **Quellcode:** öffentliches Repository Wahrkraft/gate-to-english. Quellen in `App/src`, Sprachpaket in `App/audio` (`lines.json` mit 621 Texten, `clips.json` mit 2.484 WebM/Opus-Clips als Base64, je Text die Stimmen Emma, George, Heart, Michael).
-- **Build:** `node build.cjs` in `App/` erzeugt `App/dist/`: index.html, Skripte und Styles (mit Versionsanhang `?v=…` gegen veraltete Dateien in Safari) und `speech/<pack>/<nummer>.webm`. Clip-Nummer = 4 × Textindex + Stimme. Alle Pfade sind relativ, weil die Seite im Unterordner `/gate-to-english/` liegt.
+- **Build:** `node build.cjs` in `App/` erzeugt `App/dist/`: index.html, Skripte und Styles (mit Versionsanhang `?v=…` gegen veraltete Dateien in Safari) und `speech/<pack>/<nummer>.webm`. Clip-Nummer = 4 × Textindex + Stimme. Alle Pfade sind relativ, weil die Seite im Unterordner `/gate-to-english/` liegt. Der Ordner `App/icons/` wird unverändert nach `dist/icons/` kopiert.
+- **App-Icon (seit Version 23):** entspricht dem Logo im Kopf (gelbes Feld, dunkelblaues Flugzeug). Vorlage `App/icons/app-icon.svg` ohne runde Ecken, daraus `apple-touch-icon.png` (180 × 180, Home-Bildschirm iPhone/iPad, Dock auf dem Mac) und `favicon-32.png`; im Browser-Tab zusätzlich `App/src/favicon.svg`. Der Name auf dem Home-Bildschirm wird mit `apple-mobile-web-app-title` als „Gate to English“ vorgeschlagen. PNG neu erzeugen z. B. mit `cairosvg app-icon.svg -W 180 -H 180 -o apple-touch-icon.png`.
 - **Veröffentlichung:** GitHub Actions (`.github/workflows/pages.yml`). Bei jedem Push auf `main` laufen alle Prüfungen mit Node 24, danach wird `App/dist` auf GitHub Pages veröffentlicht. Pull Requests werden nur geprüft.
 - Entfallen sind Worker, D1-Datenbank, `drizzle/` und die ChatGPT-Anmeldung.
 

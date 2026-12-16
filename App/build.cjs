@@ -16,5 +16,7 @@ fs.rmSync('dist',{recursive:true,force:true})
 fs.mkdirSync('dist/speech/'+pack,{recursive:true})
 for(const [name,data] of Object.entries(assets))fs.writeFileSync('dist/'+name,data)
 audio.forEach((clip,i)=>fs.writeFileSync('dist/speech/'+pack+'/'+i+'.webm',Buffer.from(clip,'base64')))
+// App-Icons (Home-Bildschirm, Favicon) als Binärdateien unverändert übernehmen.
+fs.cpSync('icons','dist/icons',{recursive:true})
 fs.writeFileSync('dist/.nojekyll','')
 console.log('dist gebaut: '+Object.keys(assets).length+' Dateien, '+audio.length+' Clips, Sprachpaket '+pack+', Build '+build)
