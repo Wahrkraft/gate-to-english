@@ -1,8 +1,18 @@
 # Gate to English · Versionshistorie
 
-Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd
+Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gate-to-english/ (Quellcode: Wahrkraft/gate-to-english). Bis Version 21 lief sie als ChatGPT Site mit der Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd.
 
-Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+Stand 16.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+
+## Version 22 · Umzug auf GitHub Pages · 16.12.2026
+
+- Inhalte, Bedienung und Übungen unverändert aus Version 21 übernommen. Ein neuer Test (Tests/inhalt.cjs) belegt, dass alle 266 Karten, 621 Sprachtexte und 22 Inhaltslisten unverändert vorhanden sind.
+- Statische Fassung für GitHub Pages: Die 2.484 Sprachclips (621 Texte, je vier Stimmen) liegen als einzelne WebM/Opus-Dateien vor. Der Server-Teil (Worker, D1-Datenbank, ChatGPT-Anmeldung) entfällt.
+- Lernstand-Abgleich über das private Repository Wahrkraft/gate-to-english-daten (Datei lernstand.json) mit einem fine-grained Token, der nur auf dem jeweiligen Gerät gespeichert wird. Jeder Abgleich ist ein Commit. Die letzten 30 Stände sind unter „Automatische Sicherungen“ abrufbar. Warnung 30 Tage vor Ablauf des Tokens.
+- Ohne Token arbeitet die App rein lokal. Ein unbenutztes Gerät übernimmt beim Einrichten den GitHub-Stand ohne Rückfrage, sonst greift die bekannte Konfliktauswahl.
+- Texte „ChatGPT-Konto“ und „Cloud“ im Abgleich durch GitHub ersetzt. Der Gesprächsauftrag für den ChatGPT-Sprachmodus bleibt.
+- Geprüft mit Node 24 über Tests/start.cjs (Build, statische Fassung, Abgleich mit nachgebildetem GitHub, Import einer Beispielsicherung und des bisherigen Exports, Stimmen und alle Clips, Übungen, Fortsetzen, Inhalte). Bedienungsprüfung im Browser (Chromium) in iPhone-13-, iPhone-SE-, iPad- und PC-Größe: 21 Bildschirme, alle sichtbaren Felder und Knöpfe erreichbar und nicht verdeckt, kein waagerechtes Scrollen, Token-Eingabe per Tippen, Tonwiedergabe aus dem Pages-Unterordner.
+- Offen bleiben der Test auf einem echten iPhone (Safari, Home-Bildschirm, Ton, Mikrofon) und der Abgleich zwischen echten Geräten. Die PDFs beschreiben noch Version 21; Ergänzungen stehen in Einrichtung-Abgleich.md und Technik-GitHub.md.
 
 ## Version 21 · Übungen und Flugbuch · 14.12.2026
 

@@ -66,3 +66,7 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 ## Erledigt in Version 21
 
 - [x] Kompakte Karten mit eigener Übersetzungszeile, kontrastreiche Bewertungen, gefestigte Wörter und Vorschau auf Wiederholungen im Flugbuch.
+
+## Erledigt in Version 22
+
+- [x] Umzug auf GitHub Pages mit Lernstand-Abgleich über das private Daten-Repository.

@@ -1,10 +1,10 @@
-# Gate to English · Arbeitsablauf
+# Gate to English · Arbeitsablauf (seit Version 22)
 
-1. **Stand abgleichen.** Prüfe zuerst AGENTS.md, Versionshistorie, Git-Status und lokale Änderungen. Vergleiche Projekt-ID, neueste Version und Quellcommit über Sites. Sichere fremde Änderungen. Kläre Konflikte vor der Freigabe.
-2. **Entwickeln.** Arbeite in App. Nutze das Build-Skript für dist. Behalte die bestehende Datenbankbindung und die private Adresse bei. Verwende ausschließlich fiktive Testdaten.
-3. **Prüfen.** Führe im Projektordner node Tests/start.cjs aus. Prüfe danach die geänderten Abläufe im Browser und bei Bedarf auf dem iPhone. Halte ausstehende Geräteprüfungen fest. Prüfe vor jedem Commit die vorgemerkten Dateien und deren Inhalt.
-4. **Veröffentlichen.** Bei einem Auftrag zur Aktualisierung der Live-App die bestehende Site mit dem Sites-Werkzeug in einem separaten Checkout öffnen. Vor Übertragung erneut den Ausgangscommit abgleichen. Übertrage nur geprüfte App-Änderungen. Baue und prüfe den Stand dort erneut. Übertrage weder das lokale Git-Repository noch Dokumentation, Tests oder Archiv als Website. Verifiziere nach der Veröffentlichung Version, Commit, URL, Zugriff und die geänderten Funktionen.
-5. **Dokumentieren.** Gleiche App mit dem bestätigten Quellstand ab. Pflege Versionshistorie, AGENTS.md, Entwicklungsauftrag und Ideen. Aktualisiere betroffene PDFs und kontrolliere das Ergebnis. Sichere neue Pakete mit SHA-256 unter Archiv. Erhalte frühere Stände. Dokumentiere lokale Änderungen in Git und markiere den geprüften Stand mit einem neuen Tag nach dem Muster sites-v8. Lokaler Commit und Sites-Commit haben unterschiedliche Kennungen.
-6. **Wiederherstellen.** Vergleiche bei Fehlern zunächst den letzten geprüften Tag mit dem aktuellen Stand. Teste eine Korrektur separat. Eine Rückkehr zum alten Code setzt die Datenbank nicht zurück. Sichere bei Datenänderungen vorher die Lernstände über die App und prüfe die Kompatibilität. Speichere persönliche Exporte außerhalb dieses Projekts.
+1. **Stand abgleichen.** AGENTS.md, Versionshistorie und den aktuellen Stand von `main` lesen.
+2. **Entwickeln.** Auf einem eigenen Branch in `App/src` arbeiten. Nur fiktive Testdaten verwenden.
+3. **Prüfen.** Im Projektordner `node Tests/start.cjs` (Node 24). Danach die geänderten Abläufe im Browser in iPhone-, iPad- und PC-Größe prüfen: Felder und Knöpfe sichtbar und anklickbar, Ton, Eingaben, Lernfortschritt und Sicherungen. Offene Geräteprüfungen festhalten.
+4. **Veröffentlichen.** Branch per Pull Request in `main` mergen. GitHub Actions prüft erneut und veröffentlicht `App/dist` auf GitHub Pages. Danach Live-URL, Versionsnummer und geänderte Funktionen prüfen.
+5. **Dokumentieren.** Versionshistorie, Ideen und bei Bedarf Einrichtung-Abgleich.md und Technik-GitHub.md ergänzen.
+6. **Wiederherstellen.** Bei Fehlern den letzten funktionierenden Commit auf `main` wiederherstellen (Revert), das veröffentlicht automatisch den alten Stand. Eine Rückkehr zum alten Code setzt den Lernstand im Daten-Repository nicht zurück. Lernstände lassen sich über „Automatische Sicherungen“ oder die Historie von `lernstand.json` zurückholen.
 
-Für das Sprachpaket müssen die Reihenfolge der Texte und die vier Clips pro Eintrag übereinstimmen. Der zusätzliche Test scripts/voices-test.mjs läuft mit Tests/start.cjs. Auch Teilabrufe, Tonstart nach Fingertipp und die Systemstimme für eigene Karten prüfen.
+Für das Sprachpaket müssen die Reihenfolge der Texte in `lines.json` und die vier Clips pro Eintrag in `clips.json` übereinstimmen.

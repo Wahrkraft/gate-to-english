@@ -1,25 +1,19 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-
-const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const workerPath = resolve(projectRoot, "dist/server/index.js");
-const manifestPath = resolve(projectRoot, "dist/.openai/hosting.json");
-
-const [source, manifest] = await Promise.all([
-  readFile(workerPath, "utf8"),
-  readFile(manifestPath, "utf8"),
-]);
-JSON.parse(manifest);
-
-// A data URL forces ESM parsing even though the generated output has no package.json.
-const moduleUrl = `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
-const workerModule = await import(moduleUrl);
-assert.equal(
-  typeof workerModule.default?.fetch,
-  "function",
-  `${pathToFileURL(workerPath)} must export default.fetch`,
-);
-
-console.log("Artifact is valid ESM and exports default.fetch");
+// Prüft die gebaute statische Fassung in dist/ für GitHub Pages.
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const html=fs.readFileSync('dist/index.html','utf8')
+const refs=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1])
+assert(refs.length>=9,'Skripte und Styles fehlen')
+for(const ref of refs){
+ assert(!ref.startsWith('/')&&!/^[a-z]+:/i.test(ref),'Pfad muss relativ sein (Pages-Unterordner): '+ref)
+ const file=ref.split('?')[0]
+ assert(fs.existsSync('dist/'+file),'Fehlt: '+file)
+}
+for(const f of fs.readdirSync('dist').filter(n=>n.endsWith('.js')))new Function(fs.readFileSync('dist/'+f,'utf8'))
+const app=fs.readFileSync('dist/app.js','utf8')
+const pack=JSON.parse(app.slice('const voicePack='.length,app.indexOf(';\n'))).pack
+assert(!/['"]\/(speech|api)\//.test(fs.readdirSync('dist').filter(n=>n.endsWith('.js')).map(f=>fs.readFileSync('dist/'+f,'utf8')).join('')),'Absolute Server-Pfade gefunden')
+const clips=fs.readdirSync('dist/speech/'+pack)
+assert.equal(clips.length,JSON.parse(fs.readFileSync('audio/lines.json','utf8')).length*4)
+assert(fs.existsSync('dist/.nojekyll'))
+console.log('Statische Fassung gültig: '+refs.length+' Verweise, '+clips.length+' Clips in speech/'+pack)

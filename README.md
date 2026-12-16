@@ -1,24 +1,16 @@
 # Gate to English
 
-Beginne mit „01 – App-Entwicklung“. Beschreibe dort einfach die gewünschte Änderung. Die Projektanweisungen stehen in AGENTS.md. Weitere Chats erst bei Bedarf für Tests, Lerninhalte oder Dokumentation anlegen.
+Englisch für den Bodenservice am Flughafen: Sprechen, Hören, Durchsagen, Gespräche und Vokabeln. Bedienung auf Deutsch, optimiert für das iPhone.
 
-- [Bedienungsanleitung](Dokumentation/Bedienungsanleitung.pdf)
-- [Technische Dokumentation](Dokumentation/Technische-Dokumentation.pdf)
-- [Versionshistorie](Dokumentation/Versionshistorie.md)
+**App:** https://wahrkraft.github.io/gate-to-english/
+
+- [Lernstand-Abgleich einrichten](Dokumentation/Einrichtung-Abgleich.md) (Token, iPhone, Import)
+- [Kurztest auf dem iPhone](Dokumentation/Test-iPhone.md)
+- [Technik seit Version 22](Dokumentation/Technik-GitHub.md)
+- [Versionshistorie](Dokumentation/Versionshistorie.md) · [Ideen](Dokumentation/Ideen.md)
+- [Bedienungsanleitung (Stand v21)](Dokumentation/Bedienungsanleitung.pdf) · [Technische Dokumentation (Stand v21)](Dokumentation/Technische-Dokumentation.pdf)
 - [CSV-Vorlage](Dokumentation/Vokabelvorlage.csv) für den Vokabelimport
-- [Ideen](Dokumentation/Ideen.md)
-- [Entwicklungsauftrag für neue Chats](Dokumentation/Entwicklungsauftrag.md)
-- [Aktuelles Paket · v21](Archiv/Gate-to-English-v21.zip)
-- [Ausgangspaket](Archiv/Gate-to-English-v7.zip)
 
-Vor der Entwicklung den aktuellen Stand mit Sites abgleichen. Der Stand vom 13.12.2026 liegt als Ausgangssicherung im Archiv. Persönliche Lernstände werden separat in der Anwendung gesichert.
+## Entwickeln
 
-## In Codex weiterarbeiten
-
-Öffne in der Codex-Seitenleiste „Gate to English“ und starte dort einen Chat für die gewünschte Änderung. Maßgeblich sind die Dateien in diesem Projekt. Die Dokumente im ChatGPT-Projekt sind eigenständige Kopien.
-
-- [App](App/) enthält den vollständigen Sites-Stand v21. Der lokale Git-Tag ist sites-v21.
-- [Tests](Tests/) enthält die Prüfungen mit Beispieldaten. Mit Node.js 24 im Projektordner **node Tests/start.cjs** ausführen. Der Test baut die App in einem temporären Verzeichnis neu.
-- [Arbeitsablauf](Dokumentation/Arbeitsablauf.md) beschreibt Abgleich, Tests und Veröffentlichung.
-
-Git speichert Änderungen lokal. Ein Commit veröffentlicht nichts. Das Archiv auf diesem PC schützt nicht vor einem Geräteausfall.
+Quellen in `App/src`, Sprachpaket in `App/audio`. Mit Node.js 24 im Projektordner `node Tests/start.cjs` ausführen. Ein Push auf `main` prüft und veröffentlicht automatisch über GitHub Actions. Projektregeln stehen in [AGENTS.md](AGENTS.md).

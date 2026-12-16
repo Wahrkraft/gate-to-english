@@ -1,9 +1,8 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
 import assert from 'node:assert/strict'
-const code=fs.readFileSync('dist/server/index.js')
-const {default:worker}=await import('data:text/javascript;base64,'+code.toString('base64'))
-const request=(path,headers={},auth=true)=>worker.fetch(new Request('https://test.invalid'+path,{headers:auth?{'oai-authenticated-user-id':'demo',...headers}:{}}),{})
+// Liest die statische Fassung aus dist/ wie GitHub Pages sie ausliefert.
+const request=async path=>{const f='dist/'+path.replace(/^\//,'').split('?')[0];return fs.existsSync(f)?new Response(fs.readFileSync(f),{headers:{'content-type':f.endsWith('.webm')?'audio/webm':'text/javascript'}}):new Response(null,{status:404})}
 const nodes={},spoken=[],played=[]
 class Audio{
  play(){played.push([this.src,this.playbackRate]);return Promise.resolve()}
@@ -43,27 +42,19 @@ for(let n=0;n<3;n++){
 }
 run("drawFlights('make');coachStep(0,1);reveal()")
 assert.equal(Math.floor(parseInt(played.at(-1)[0].split('/').pop())/4),lines.indexOf(run('current().c.parts[1]')))
-const url=i=>'/speech/'+run('voicePack.pack')+'/'+i+'.webm'
+const url=i=>'speech/'+run('voicePack.pack')+'/'+i+'.webm'
 const clips=JSON.parse(fs.readFileSync('audio/clips.json'))
 assert.equal(new Set(clips).size,lines.length*4)
-assert.equal((await request(url(0),{},false)).status,401)
+assert(played.every(([src])=>src.startsWith('speech/')),'Clips müssen relativ zum Pages-Unterordner geladen werden')
 assert.equal((await request(url(clips.length))).status,404)
-assert.equal((await request(url(0),{Range:'bytes=999999-'})).status,416)
 for(let i=0;i<clips.length;i++){
  const r=await request(url(i))
  assert.equal(r.status,200)
- assert.equal(r.headers.get('content-type'),'audio/webm')
  const bytes=Buffer.from(await r.arrayBuffer())
  assert.deepEqual(bytes,Buffer.from(clips[i],'base64'))
  assert(bytes.includes('OpusHead'))
- if(i<4){
-  const part=await request(url(i),{Range:'bytes=0-1'})
-  assert.equal(part.status,206)
-  assert.equal(part.headers.get('content-range'),'bytes 0-1/'+bytes.length)
-  assert.deepEqual(Buffer.from(await part.arrayBuffer()),bytes.subarray(0,2))
- }
 }
-console.log(clips.length,'clips, voice selection, mix, speed, fallback, cancellation, ranges and access OK')
+console.log(clips.length,'clips, voice selection, mix, speed, fallback, cancellation and static files OK')
 
 run("home();db.voice='ki:3';startShift(5,2)")
 for(let i=0;i<2;i++){

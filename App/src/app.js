@@ -57,7 +57,7 @@ function playEnglish(text,rate,done,system,segment,voice){
  try{
   narrator??=new Audio()
   playingAI=true
-  narrator.src='/speech/'+voicePack.pack+'/'+(line*4+who)+'.webm'
+  narrator.src='speech/'+voicePack.pack+'/'+(line*4+who)+'.webm'
   if(segment){
    const times=sentenceCuts[segment.c.id][who],from=times[segment.part-1]||0,to=times[segment.part]
    if(from)narrator.onloadedmetadata=()=>{if(ticket===playId){try{narrator.currentTime=from}catch{finish(true)}}}
@@ -397,7 +397,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=21
+const releaseNumber=22
 function settings(){
  const group=(i,title,content,opened=false)=>'<details '+(opened?'open':'')+'><summary>'+ic(i)+title+'</summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
