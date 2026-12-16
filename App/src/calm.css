@@ -163,3 +163,16 @@ body.sub.focus header{display:none}
 .rowDetails>summary>span{flex:1;min-width:0}.rowDetails>summary small{display:block;font-weight:450;color:var(--muted);font-size:.86rem}
 .rowDetails>:not(summary){margin-inline:14px}.rowDetails>:last-child{margin-bottom:14px}
 .rowDetails section.plain{box-shadow:none;border:0;padding:4px 0;background:none}
+/* Version 27 · Einstellungen als gruppierte Liste */
+.set27>summary>i.blue{background:var(--c-blue-bg);color:var(--c-blue)}
+.set27>summary>i.teal{background:var(--c-teal-bg);color:var(--c-teal)}
+.set27 .settingBody{padding:2px 0 4px}
+.settings20 .groupHead:first-of-type{margin-top:8px}
+.settings20 .list{margin-bottom:8px}
+.setList{border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--paper);margin-bottom:6px}
+.settings20 .setList>.rowDetails{border:0;border-radius:0;margin:0;background:var(--paper)}
+.setList>*+*{border-top:1px solid var(--edge)!important}
+.settings20 .set27>summary{padding:11px 12px}
+.settings20 .set27>summary:after{content:"";font-size:0;margin-left:0}
+.settings20 .set27>summary svg{color:inherit;width:20px}
+.setList>.item{min-height:58px}

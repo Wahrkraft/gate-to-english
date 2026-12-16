@@ -396,14 +396,19 @@ function nextSpeaker(){
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
 const releaseNumber=26
-function settings(){
- const group=(i,title,content,opened=false)=>'<details '+(opened?'open':'')+'><summary>'+ic(i)+title+'</summary><div class="settingBody">'+content+'</div></details>'
+function settings(openKey=''){
+ const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
- group(7,'Stimmen und Audio','<div id="speakers">'+voicePanel()+'</div><div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>'+pick('Denkpause im Audiomodus','pause',[[3,'3 Sekunden'],[5,'5 Sekunden'],[8,'8 Sekunden'],[12,'12 Sekunden']],db.pause,'db.pause=+this.value;save()')+'<p class="hint">Bei Tonproblemen den Link direkt in Safari öffnen. Englische und deutsche Stimmen sowie die Lautstärke am Gerät prüfen.</p>')+
- group(2,'Lernen','<label>Minuten pro Lerntag<input id="goal" type="number" min="1" max="240" value="'+db.goal+'" onchange="db.goal=Math.max(1,Math.min(240,Math.round(+this.value)||5));this.value=db.goal;save()"></label><small>Eine Orientierung für dich. Es gibt keine festen Termine.</small>'+limitPick()+btn('Kategorien und Durchsagen','dailyMenu()','wide'))+
- group(5,'Darstellung',prefs())+
- group(9,'Daten und Sicherung',cloudBox()+btn('Sicherung herunterladen','backup()','wide primary')+'<label class="file wide">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this.files[0])"></label></section>',!!remote||tabStale)+
- group(15,'So lernst du · Über die App','<p>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst.</p><p>Unter „Üben“ wählst du oben den Bereich, zum Beispiel Check-in. Er gilt für alle Übungen darunter. „Tagestraining anpassen“ auf der Startseite öffnet die Themenauswahl.</p><p>Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste.</p><p>Gate to English · Version '+releaseNumber+'</p>')+'</div>')
+ '<h2 class="groupHead">Lernen</h2><div class="setList">'+
+ group('goal',20,'blue','Tagesziel',db.goal+' Minuten pro Lerntag','<label>Minuten pro Lerntag<input id="goal" type="number" min="1" max="240" value="'+db.goal+'" onchange="db.goal=Math.max(1,Math.min(240,Math.round(+this.value)||5));this.value=db.goal;save()"></label><small>Eine Orientierung für dich. Es gibt keine festen Termine.</small>')+
+ group('limit',2,'blue','Neue Vokabeln pro Tag',(db.newLimit??5)+' pro Tag',limitPick())+
+ item('blue',19,'Tagestraining','Kategorien und Durchsagen','dailyMenu()')+'</div>'+
+ '<h2 class="groupHead">Ton</h2><div class="setList">'+
+ group('voice',7,'teal','Stimmen und Audio','Englisch, Deutsch · Denkpause '+db.pause+' s','<div id="speakers">'+voicePanel()+'</div><div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>'+pick('Denkpause im Audiomodus','pause',[[3,'3 Sekunden'],[5,'5 Sekunden'],[8,'8 Sekunden'],[12,'12 Sekunden']],db.pause,'db.pause=+this.value;save()')+'<p class="hint">Bei Tonproblemen den Link direkt in Safari öffnen. Englische und deutsche Stimmen sowie die Lautstärke am Gerät prüfen.</p>')+
+ '</div><h2 class="groupHead">App</h2><div class="setList">'+
+ group('look',5,'navy','Darstellung',(db.theme==='dark'?'Dunkel':'Hell')+' · '+(db.big?'große Schrift':'Standardschrift'),prefs())+
+ group('data',14,'navy','Daten und Sicherung','Sicherung und Abgleich mit GitHub',cloudBox()+btn('Sicherung herunterladen','backup()','wide primary')+'<label class="file wide">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this.files[0])"></label></section>',!!remote||tabStale)+
+ group('about',15,'navy','So lernst du · Über die App','Version '+releaseNumber,'<p>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst.</p><p>Unter „Üben“ wählst du oben den Bereich, zum Beispiel Check-in. Er gilt für alle Übungen darunter.</p><p>Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste.</p><p>Gate to English · Version '+releaseNumber+'</p>')+'</div></div>')
 }
 function backup(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({gate:1,db})],{type:'application/json'}));a.download='Gate-English-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)

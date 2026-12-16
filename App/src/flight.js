@@ -9,7 +9,7 @@ function appearance(){
  if(el){el.dataset.theme=db.theme==='dark'?'dark':'light';el.style.fontSize=db.big?'115%':'100%'}
 }
 function prefs(){
- return `<section class="prefs"><h2>Anzeige</h2>${pick('Farben','theme',[['light','Hell'],['dark','Dunkel']],db.theme||'light','db.theme=this.value;appearance();save()')}${pick('Schriftgröße','size',[[0,'Standard'],[1,'Groß']],+!!db.big,'db.big=!!+this.value;appearance();save()')}</section>`
+ return `<section class="prefs plain"><h2 class="small">Farben</h2>${choice('Farben',[['light','Hell'],['dark','Dunkel']],db.theme||'light',"db.theme=#;appearance();save();settings('look')")}<h2 class="small">Schriftgröße</h2>${choice('Schriftgröße',[[0,'Standard'],[1,'Groß']],+!!db.big,"db.big=!!#;appearance();save();settings('look')")}</section>`
 }
 const focusPage=()=>{document.body?.classList.add('focus');scrollTo(0,0)}
 function flightGoal(){
