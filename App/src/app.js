@@ -264,7 +264,8 @@ function replay(slow=false){
 }
 function pauseAudio(b){auto=!auto;clearTimeout(timer);serial++;stopSpeech();b.textContent=auto?'Automatik anhalten':'Fortsetzen';if(auto){if(shown)playTranslation();else replay()}}
 function playTranslation(){say(current().c.de,'de',()=>{if(auto)timer=setTimeout(()=>rate(3),1800)})}
-function ratingButtons(){if(classic(current()))return intervals();return '<p>Wie gut ging es?</p><div class="row rating">'+['Nochmal','Mit Hilfe','Sicher'].map((s,i)=>btn(s,'rate('+i+')')).join('')+'</div>'}
+// Seit Version 25 bewerten alle Übungen mit denselben vier Stufen und planen die Wiederholung mit FSRS.
+function ratingButtons(){return intervals()}
 function reveal(automatic=false){
  if(replySeconds!==null){$('#replyPanel').hidden=true}
  if(coach===0&&current().m==='make'&&current().c.muc)return revealPart()
@@ -282,20 +283,15 @@ function rate(r){
  d.seconds+=Math.max(1,Math.min(120,Math.round((now-opened)/1000)));d.total++;round++
  if(r===3)d.passive++
  else{
- if(classic(current())){
-  if(isWord(c)&&!hasWordStudy(c))d.newWords=(d.newWords||0)+1
-  const {delay,...entry}=fsNext(h,r===4?4:r+1,now)
-  db.history[id]=entry
- }else{
- let level=r===0?0:r===1?Math.max(0,(h?.level||0)-1):Math.min(7,(h?.level||0)+1)
- let interval=r===0?10/1440:r===1 ? .5 :[0,1,3,7,14,30,60,120][level]
- db.history[id]={level,last:r,due:now+interval*86400000}
- }
- if(['speak','role','echo','make'].includes(m)&&c.en.trim().includes(' ')&&!c.id.startsWith('w'))d.spoken=(d.spoken||0)+1; if(r===2||r===4||r===1&&classic(current())){d.correct++;good++}if(c.t===10)d.calls++
+ if(isWord(c)&&!hasWordStudy(c))d.newWords=(d.newWords||0)+1
+ // Ältere Einträge (Mit Hilfe = 1, Sicher = 2) entsprechen Schwer und Gewusst; fsNext übernimmt ihre Stufe als Startwert.
+ const {delay,...entry}=fsNext(h,r===4?4:r+1,now)
+ db.history[id]=entry
+ if(['speak','role','echo','make'].includes(m)&&c.en.trim().includes(' ')&&!c.id.startsWith('w'))d.spoken=(d.spoken||0)+1; if(r===1||r===2||r===4){d.correct++;good++}if(c.t===10)d.calls++
  if(shift){
   shift.ratings.push(r)
   if(index===queue.length-1)d.shifts=(d.shifts||0)+1
- }else if(!classic(current())&&!r&&!again.includes(c.id)){again.push(c.id);queue.push(current())}
+ }else if(!r&&!again.includes(c.id)){again.push(c.id);queue.push(current())}
  }
  save();index++;coach=current()?.parts?0:2;part=0;ask()
 }
@@ -397,7 +393,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=24
+const releaseNumber=25
 function settings(){
  const group=(i,title,content,opened=false)=>'<details '+(opened?'open':'')+'><summary>'+ic(i)+title+'</summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -443,7 +439,7 @@ function reviewMenu(kind='weak'){
  const list=reviews(kind),normal=list.filter(x=>!emergency(x.c))
  reviewList=list
  const title=kind==='weak'?'Gezielt wiederholen':kind==='due'?'Meine Wiederholungen':'Fällige Durchsagen'
- page(1,[reviewMenu,kind],heading(title)+'<p>'+(kind==='weak'?'Hier findest du Karten mit „Nochmal“, „Schwer“ oder „Mit Hilfe“. Du kannst sie freiwillig vor dem nächsten Termin üben.':kind==='due'?'Hier siehst du alle fälligen Aufgaben.':'Hören und Ansagen werden getrennt gezählt.')+'</p>'+
+ page(1,[reviewMenu,kind],heading(title)+'<p>'+(kind==='weak'?'Hier findest du Aufgaben, die du zuletzt mit „Nochmal“ oder „Schwer“ bewertet hast. Du kannst sie freiwillig vor dem nächsten Termin üben.':kind==='due'?'Hier siehst du alle fälligen Aufgaben.':'Hören und Ansagen werden getrennt gezählt.')+'</p>'+
  (normal.length?btn('Runde starten · '+Math.min(10,normal.length),'runReview(\''+kind+'\')','primary wide'):'')+
  (list.length?list.map(({c,m},i)=>btn((emergency(c)?'Notfall · nur mit Kopfhörern · ':'')+esc(c.title||c.de)+'<small>'+titles[m]+'</small>',"reviewOne('"+kind+"',"+i+")",'wide reviewItem')).join(''):'<section>Im Moment ist hier nichts offen.</section>'))
 }
@@ -714,7 +710,7 @@ function validShift(p){
  if(!s)return true
  return p.mode==='mix'&&shiftLengths.includes(s.minutes)&&p.items.length===8+6*shiftLengths.indexOf(s.minutes)&&
   [0,1,2].includes(s.level)&&typeof s.timed==='boolean'&&Array.isArray(s.ratings)&&s.ratings.length===p.index&&
-  s.ratings.every(v=>[0,1,2].includes(v))&&p.items.every(([id,m])=>{
+  s.ratings.every(v=>[0,1,2,4].includes(v))&&p.items.every(([id,m])=>{
    const c=get(id)
    return m==='role'?c.t<8&&!!c.q:m==='make'&&c.t===10&&!emergency(c)
   })
@@ -745,17 +741,17 @@ function endShift(){
  replySeconds=null
  const weak=steps.filter((x,i)=>s.ratings[i]<2)
  const awards=[1,5,10].map((n,i)=>n===total?shiftBadgeNames[i]:'').filter(Boolean)
- const label=['Nochmal','Mit Hilfe','Sicher']
+ const label={0:'Nochmal',1:'Schwer',2:'Gewusst',4:'Leicht'}
  const list=steps.map(({c},i)=>'<li><span>'+esc(shiftTask(c))+(c.t===10?'':'<small lang="en">'+esc(c.q)+'</small>')+'</span><b>'+label[s.ratings[i]]+'</b></li>').join('')
  const practice=weak.length?'<p>Übe zuerst „'+esc(shiftTask(weak[0].c))+'“. '+(weak[0].m==='make'?'Sprich die Ansage Satz für Satz.':'Höre die Frage langsam und antworte dann frei.')+'</p>'+btn('Gezielt wiederholen · '+weak.length,'repeatShiftTasks()','yellow wide'):'<p>Alle Aufgaben sicher. Probiere beim nächsten Mal eine längere oder schwierigere Schicht.</p>'
  function summary(){
   page(4,[summary],`<div class="study"><h1>Schicht beendet</h1>
   <section><div class="tag">${shiftLevels[s.level]} · Schicht ${total}</div>
-  <h2>${secure} von ${steps.length} sicher</h2>
-  <p>${s.ratings.filter(v=>v===1).length} mit Hilfe · ${s.ratings.filter(v=>v===0).length} nochmal</p>
+  <h2>${secure} von ${steps.length} gewusst</h2>
+  <p>${s.ratings.filter(v=>v===1).length} schwer · ${s.ratings.filter(v=>v===0).length} nochmal</p>
   ${awards.length?'<p class="shiftTip">Abzeichen erhalten · '+awards[0]+'</p>':''}
   ${practice}</section><h2>Deine Selbstbewertung</h2>
-  <ol class="shiftList">${list}</ol>${btn('Neue Schicht','shiftMenu()','primary wide')}${btn('Meine Erfolge','stats()','wide')}</div>`)
+  <ol class="shiftList">${list}</ol>${btn('Neue Schicht','shiftMenu()','primary wide')}${btn('Fortschritt','stats()','wide')}</div>`)
   summary.retry=()=>begin(weak.slice(),'mix')
  }
  shift=null
@@ -864,7 +860,7 @@ function fsNext(h,g,now){
  const level=g===1?0:[1,3,7,14,30,60,120].filter(n=>n<=days).length
  return {level,last:g-1,due:now+delay,fs:{s,d,at:now},delay}
 }
-const classic=x=>!!x&&!shift&&x.c.t!==10&&['read','speak','listen','echo'].includes(x.m)
+const classic=x=>!!x&&!shift
 const isWord=c=>c.t===11||c.id.startsWith('w')
 const limitOptions=[[5,'5 Wörter'],[10,'10 Wörter'],[15,'15 Wörter'],[0,'Unbegrenzt']]
 const limitPick=()=>pick('Neue Vokabeln pro Tag','newLimit',limitOptions,db.newLimit??5,'db.newLimit=+this.value;save();wordSummary()')
@@ -873,7 +869,7 @@ function intervals(){
  return '<p>Wie gut konntest du dich erinnern?</p><div class="grades">'+['Nochmal','Schwer','Gewusst','Leicht'].map((l,i)=>{
   const n=fsNext(h,i+1,now).delay/dayMs
   return btn(l+'<small>in '+(i===0?'10 Minuten':n===1?'1 Tag':n+' Tagen')+'</small>','rate('+[0,1,2,4][i]+')')
- }).join('')+'</div><small>„Schwer“ bedeutet, dass du es selbst gewusst hast.</small>'
+ }).join('')+'</div><small>„Schwer“: mit Mühe oder kleiner Hilfe gewusst.'+(shift?'':' „Nochmal“ kommt am Ende der Runde noch einmal.')+'</small>'
 }
 function validPlan(x){
  return x&&Array.isArray(x.topics)&&x.topics.every(t=>Number.isInteger(t)&&((t>=0&&t<10)||t===11))&&

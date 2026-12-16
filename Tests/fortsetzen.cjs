@@ -205,7 +205,7 @@ for(const minutes of [5,10,15])for(const level of [0,1,2]){
  assert(r("!shift&&queue.length===2"))
  assert.equal(r('JSON.stringify(pending.items)'),JSON.stringify(JSON.parse(saved).slice(0,2)))
  r('goBack()')
- assert(nodes.main.innerHTML.includes((count-2)+' von '+count+' sicher'))
+ assert(nodes.main.innerHTML.includes((count-1)+' von '+count+' gewusst')&&nodes.main.innerHTML.includes('1 schwer'))
 }
 r("home();shiftMenu();startShift(5,2);reveal();rate(2);leaveRound();restartLast()")
 assert(r("shift.level===2&&shift.ratings.length===0&&index===0"))

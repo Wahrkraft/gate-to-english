@@ -4,6 +4,15 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 16.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 25 · Einheitliche Bewertung mit vier Stufen · 16.12.2026
+
+- Alle Übungen bewerten jetzt mit Nochmal, Schwer, Gewusst und Leicht und zeigen, wann die Aufgabe wiederkommt. Die frühere Dreierwahl (Nochmal, Mit Hilfe, Sicher) bei Durchsagen, Gesprächen, Audiomodus, Flugdaten und Meine Schicht entfällt.
+- Jede Bewertung plant die nächste Wiederholung mit FSRS-6 (90 Prozent Zielwert, „Nochmal“ nach 10 Minuten). Außerhalb der Schicht kommt „Nochmal“ zusätzlich einmal am Ende der Runde.
+- Lernstand übernommen: Ältere Einträge behalten ihre Fälligkeit. „Mit Hilfe“ gilt als „Schwer“, „Sicher“ als „Gewusst“. Bei der nächsten Bewertung nutzt FSRS die bisherige Stufe als Startwert. Sicherungsformat unverändert, alte JSON-Sicherungen und gemerkte Schichten bleiben ladbar.
+- „Schwer“ zählt wie bisher bei den Vokabeln als selbst gewusst und landet zusätzlich unter „Schwieriges festigen“. Schicht-Auswertung zeigt „gewusst“ und „schwer“.
+- Geprüft mit Node 24 über Tests/start.cjs (alle Prüfungen bestanden, neuer Test für alte Bewertungen). Eine echte Sicherung mit 30 Lerneinträgen (17 im alten Format) durchgerechnet: alle vier Stufen liefern gültige Termine. Browserprüfung in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel, inklusive Durchsage, Gespräch und Schicht: keine verdeckten Knöpfe, kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 24 · Neue Struktur, ruhigeres Layout · 16.12.2026
 
 - Vier Reiter statt fünf: Home, Üben, Wörter, Fortschritt. Der Reiter „Tutor“ ist jetzt „Frei sprechen mit ChatGPT“ unter Üben › Gespräche.

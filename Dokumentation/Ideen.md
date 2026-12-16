@@ -74,3 +74,7 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 ## Erledigt in Version 24
 
 - [x] Neue Struktur mit vier Reitern, Bereich-Leiste unter Üben, zusammengelegten Übungen, vereinter Wörter-Seite und ruhigerem Layout.
+
+## Erledigt in Version 25
+
+- [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
