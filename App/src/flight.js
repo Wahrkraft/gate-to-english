@@ -329,13 +329,13 @@ function learningSummary(){
 }
 function learningOutlook(){
  const s=learningSummary()
- return `<section class="outlook"><div class="line"><h2>Vokabeln gefestigt</h2><b>${s.stable} / ${s.words}</b></div>
- <progress aria-label="Gefestigte Vokabeln" value="${s.stable}" max="${s.words||1}"></progress>
- <small>Mindestens Stufe 2 in jeder bisher geübten Übersetzungsrichtung.</small>
- <h2>Deine Wiederholungen</h2><div class="forecast">
- ${btn('<b>'+s.due+'</b><small>Jetzt fällig</small>',"reviewMenu('due')")}
+ return `<h2 class="groupHead">Deine Wiederholungen</h2><div class="nums forecast27">
+ ${btn('<b>'+s.due+'</b><small>Jetzt fällig</small>',"reviewMenu('due')",s.due?'dueNow':'')}
  <div><b>${s.today}</b><small>Später heute</small></div><div><b>${s.tomorrow}</b><small>Morgen</small></div></div>
- <small>${s.next===Infinity?'Weitere Termine entstehen beim Üben.':'Nächster Termin · '+stamp(s.next)}</small></section>`
+ <p class="hint">${s.next===Infinity?'Weitere Termine entstehen beim Üben.':'Nächster Termin · '+stamp(s.next)}</p>
+ <section class="outlook"><div class="line"><h2>Vokabeln gefestigt</h2><b>${s.stable} / ${s.words}</b></div>
+ <progress aria-label="Gefestigte Vokabeln" value="${s.stable}" max="${s.words||1}"></progress>
+ <small>Mindestens Stufe 2 in jeder bisher geübten Übersetzungsrichtung.</small></section>`
 }
 function stats(){
  let days=Object.entries(db.days),sum=k=>days.reduce((a,[,d])=>a+(d[k]||0),0),practiceSum=k=>days.reduce((a,[,d])=>a+(d.practice?.[k]||0),0)
@@ -345,13 +345,16 @@ function stats(){
  let week=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()+i-6);return [d.toLocaleDateString('de-DE',{weekday:'short'}),db.days[day(d)]?.seconds||0]})
  let peak=Math.max(60,...week.map(r=>r[1]))
  let badges=[...shiftBadgeNames.map((name,i)=>[name,'Schichten',shiftTotal(),[1,5,10][i]]),['First Boarding Pass','Erste Übung',p,1],['Funkprofi','Sprechübungen',sp,20],['Ready for Take-off','Aufgaben',p,50],['Voice Professional','Aufnahmen',recorded,50],['Announcement Expert','Durchsagen bewertet',sum('calls'),30],['Frequent Flyer','Lerntage',daysCount,20],['Ground Service Expert','Bereiche mit bewerteten Karten',topics8.filter((_,i)=>cards.some(c=>c.t===i&&cardStates(c).length)).length,8],['Gate-Profi','Durchsagen bewertet',sum('calls'),10],['Vielfliegerin','Tage in Folge',bestRun(),3],['Reiseflughöhe','Selbst gewusst',sum('correct'),50],['Langstrecke','Minuten',Math.floor(sum('seconds')/60),100]]
- page(4,[stats],`<h1>Fortschritt</h1>${flightGoal()}
- <section><div class="line"><b>Letzte 7 Tage</b><small>${Math.floor(week.reduce((s,r)=>s+r[1],0)/60)} Min.</small></div>
+ const m=minutes(),st=streak(),weekMin=Math.floor(week.reduce((s,r)=>s+r[1],0)/60)
+ page(4,[stats],`<h1>Fortschritt</h1>
+ <section class="goalCard"><div class="ringBox">${ringSvg(m,db.goal)}<span><b>${m}</b><small>/ ${db.goal} Min.</small></span></div>
+ <div class="goalText"><b>${m>=db.goal?'Tagesziel erreicht':m?'Gut unterwegs':'Heute durchstarten'}</b><small>${weekMin} Min. in den letzten 7 Tagen</small>${st?`<small class="streak">${ic(15)} ${st} ${st===1?'Tag':'Tage'} in Folge</small>`:''}</div></section>
+ <section class="weekCard"><div class="line"><b>Letzte 7 Tage</b><small>${weekMin} Min.</small></div>
  <div class="week">${week.map(([d,v])=>`<div><small>${v&&v<60?'<1':Math.floor(v/60)}</small><i style="height:${v?Math.max(4,80*v/peak):2}px"></i><small>${d}</small></div>`).join('')}</div></section>
- ${learningOutlook()}<section><div class="tag">Deine Flugroute · ${p} Aufgaben</div><div class="route">${['FRA','LHR','JFK','HND'].map((a,i)=>`<span class="${p>=[0,25,75,150][i]?'landed':''}">${a}<small>${[0,25,75,150][i]}</small></span>`).join('')}<b style="left:${Math.min(100,p<25?p/25*33:p<75?33+(p-25)/50*34:67+(p-75)/75*33)}%">${ic(15)}</b></div><small>Frankfurt · London · New York · Tokio</small></section>
- <details><summary>Fortschritt am Arbeitsplatz</summary>${topics8.map((t,i)=>`<p><b>${t}</b>${progressOf(i)}</p>`).join('')}<small>Gefestigt bedeutet mindestens Stufe 2 in jeder bisher geübten Richtung.</small></details>
- <details class="medals"><summary>Auszeichnungen · ${badges.filter(([,a,v,b])=>v>=b).length} / ${badges.length}</summary><div class="grid">${badges.map(([t,l,v,b])=>`<div class="tile ${v>=b?'earned':''}"><i>${ic(v>=b?9:15)}</i><span>${t}<small>${v>=b?'Erreicht':v+' / '+b} · ${l}</small></span></div>`).join('')}</div>
- </details><details><summary>Zahlen und Lerntage</summary><p>Abgeschlossene Schichten · ${shiftTotal()}</p><div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>h.due<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
+ ${learningOutlook()}<h2 class="groupHead">Mehr</h2><details class="rowDetails"><summary><i>${ic(15)}</i><span>Deine Flugroute<small>${p} Aufgaben · ${['Frankfurt','London','New York','Tokio'][[0,25,75,150].filter(x=>p>=x).length-1]}</small></span></summary><section class="plain"><div class="tag">Deine Flugroute · ${p} Aufgaben</div><div class="route">${['FRA','LHR','JFK','HND'].map((a,i)=>`<span class="${p>=[0,25,75,150][i]?'landed':''}">${a}<small>${[0,25,75,150][i]}</small></span>`).join('')}<b style="left:${Math.min(100,p<25?p/25*33:p<75?33+(p-25)/50*34:67+(p-75)/75*33)}%">${ic(15)}</b></div><small>Frankfurt · London · New York · Tokio</small></section></details>
+ <details class="rowDetails"><summary><i>${ic(12)}</i><span>Fortschritt am Arbeitsplatz<small>Acht Bereiche</small></span></summary>${topics8.map((t,i)=>`<p><b>${t}</b>${progressOf(i)}</p>`).join('')}<small>Gefestigt bedeutet mindestens Stufe 2 in jeder bisher geübten Richtung.</small></details>
+ <details class="medals rowDetails"><summary><i>${ic(9)}</i><span>Auszeichnungen<small>${badges.filter(([,a,v,b])=>v>=b).length} von ${badges.length} erreicht</small></span></summary><div class="grid">${badges.map(([t,l,v,b])=>`<div class="tile ${v>=b?'earned':''}"><i>${ic(v>=b?9:15)}</i><span>${t}<small>${v>=b?'Erreicht':v+' / '+b} · ${l}</small></span></div>`).join('')}</div>
+ </details><details class="rowDetails"><summary><i>${ic(4)}</i><span>Zahlen und Lerntage<small>${daysCount} Lerntage · ${shiftTotal()} Schichten</small></span></summary><p>Abgeschlossene Schichten · ${shiftTotal()}</p><div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>h.due<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
 }
 function bestRun(){
  let best=0,n=0,prev=0
@@ -389,3 +392,18 @@ function resumeButton(){
 }
 startCloud()// Version 27: Seitentitel im schlanken Kopf erscheint beim Scrollen.
 window.addEventListener?.('scroll',()=>document.body.classList.toggle('scrolled',(window.scrollY||0)>48),{passive:true})
+// Version 27: eine Ergebnis-Vorlage für alle Runden. Erster Knopf ist der Hauptknopf, der Rest steht als Liste darunter.
+function resultView(title,sub,nums,body,actions){
+ const [main,...rest]=actions
+ const m=minutes()
+ return `<div class="study result27"><div class="resultHead"><div class="ringBox">${ringSvg(m,db.goal)}<span>${ic(19)}</span></div>
+ <h1>${title}</h1><p class="lead">${sub}</p><small class="goalLine">${m} von ${db.goal} Min. heute</small></div>
+ ${nums.length?'<div class="nums">'+nums.map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')+'</div>':''}
+ ${body||''}
+ ${rest.length?'<div class="list">'+rest.map(([l,fn,icon,sub2])=>item('navy',icon??17,l,sub2||'',fn)).join('')+'</div>':''}
+ ${btn((main[2]===undefined?ic(8):ic(main[2]))+main[0],main[1],'yellow wide dock')}</div>`
+}
+function nextPlanAction(){
+ const steps=dayPlan(),next=steps.findIndex(x=>!x.done)
+ return next>=0?['Weiter mit Schritt '+(next+1)+' · '+steps[next].title,steps[next].go]:['Zur Startseite','home()',0]
+}

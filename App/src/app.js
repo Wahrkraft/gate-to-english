@@ -225,7 +225,8 @@ function start(m,t=-1){
  if(!p.length){if(m==='mix')return toast('Für diese Auswahl ist gerade nichts fällig.');return toast('Keine passenden Karten. Bitte anderes Thema wählen.')}
  begin(p,m)
 }
-function begin(p,m,seconds=null,plan=null){parkRound();shift=plan;replySeconds=seconds;coach=p[0]?.parts?0:2;part=0;queue=p;index=good=round=0;again=[];mode=m;auto=m==='audio';ask()}
+let tally=[0,0,0,0,0]
+function begin(p,m,seconds=null,plan=null){parkRound();tally=[0,0,0,0,0];shift=plan;replySeconds=seconds;coach=p[0]?.parts?0:2;part=0;queue=p;index=good=round=0;again=[];mode=m;auto=m==='audio';ask()}
 function markButton(c){return btn(ic(9)+(db.marks.includes(c.id)?'Gemerkt':'Merken'),"toggleMark('"+c.id+"',this)",db.marks.includes(c.id)?'marked':'')}
 function toggleMark(id,b){
  db.marks=db.marks.includes(id)?db.marks.filter(x=>x!==id):[...db.marks,id];save();b.outerHTML=markButton(get(id))
@@ -251,7 +252,7 @@ function ask(sameCard=false){
  if(shift)replySeconds=shift.timed&&m==='role'?10:null
  if(mode==='mix')auto=false;shown=false;if(!sameCard)opened=Date.now()
  if(coach===3&&m==='make'&&c.muc)return wholeCall(c)
- page(1,null,'<div class="study lesson"><div class="line">'+roundBack+'<b>'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+'<span>'+(index+1)+' von '+queue.length+'</span></b>'+btn(ic(0)+'Home','leaveRound()','homeExit')+'</div><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><section><div class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</div>'+shiftCue(c,m)+'<p>'+prompt+'</p>'+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row">'+(m==='make'||m==='speak'?'':btn(ic(7)+'Nochmal','replay()')+btn('Langsam','replay(true)'))+(m==='audio'?btn(auto?'Automatik anhalten':'Fortsetzen','pauseAudio(this)'):'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div id="ownVoice"></div><details class="tools24"><summary>Merken, Aufnehmen, Stimme wechseln</summary><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details></div>')
+ page(1,null,'<div class="study lesson"><div class="line">'+roundBack+'<b>'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+'<span>'+(index+1)+' von '+queue.length+'</span></b>'+btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')+'</div><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><section><div class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</div>'+shiftCue(c,m)+'<p>'+prompt+'</p>'+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row">'+(m==='make'||m==='speak'?'':btn(ic(7)+'Nochmal','replay()')+btn('Langsam','replay(true)'))+(m==='audio'?btn(auto?'Automatik anhalten':'Fortsetzen','pauseAudio(this)'):'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div id="ownVoice"></div><details class="tools24"><summary>Merken, Aufnehmen, Stimme wechseln</summary><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details></div>')
  focusPage();rememberCards();if(!['make','speak','read'].includes(m))replay()
 }
 function replay(slow=false){
@@ -274,6 +275,7 @@ function reveal(automatic=false){
 }
 function rate(r){
  if(!shown||!current())return
+ if(tally[r]!==undefined)tally[r]++
  if((coach===3||shift)&&rec?.state==='recording')return toast('Bitte Aufnahme zuerst beenden.')
  shown=false
  let {c,m}=current(),id=c.id+':'+m,h=weight(current()),now=Date.now(),d=db.days[day()]??={seconds:0,total:0,correct:0,passive:0,calls:0}
@@ -296,7 +298,10 @@ function finish(){
  auto=false
  if(shift)return endShift()
  if(!round)return home()
- page(4,[],'<div class="study"><section><div class="celebrate">'+ic(15)+'</div><h1>'+(good?'Well done!':mode==='audio'?'Hörrunde beendet':'Runde abgeschlossen!')+'</h1><p>Aufgaben · '+round+' · Selbst gewusst · '+good+'</p>'+roundAdvice()+goal()+btn('Meine Erfolge','stats()','primary wide')+btn('Zur Startseite','home()','wide')+'</section></div>')
+ const weak=reviews('weak').filter(x=>queue.some(y=>y.c.id===x.c.id&&y.m===x.m)).length
+ page(4,[],resultView(good?'Well done!':mode==='audio'?'Hörrunde beendet':'Runde abgeschlossen!',round+' Aufgaben · '+(titles[mode]||'Übung'),
+  mode==='audio'?[]:[[tally[2]+tally[4],'gewusst'],[tally[1],'schwer'],[tally[0],'nochmal']],'',
+  [nextPlanAction(),...(weak?[['Schwieriges festigen · '+weak,'reviewMenu()',1,'Gezielt wiederholen, was schwer war']]:[]),['Fortschritt','stats()',4],['Zur Startseite','home()',0]]))
 }
 let filter=-1,searchTerm=''
 function addCard(id){
@@ -506,7 +511,7 @@ function startWholeCall(){
 function wholeCall(c){
  shown=true
  page(1,null,`<div class="study lesson">
- <div class="line">${roundBack}<b>Am Stück sprechen</b>${btn(ic(0)+'Home','leaveRound()','homeExit')}</div>
+ <div class="line">${roundBack}<b>Am Stück sprechen</b>${btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')}</div>
  <section>
  <div class="tag">${c.variable?'Wechselnde Flugdaten':'München · Lufthansa'}</div><h2>${esc(c.title)}</h2>
  <div class="row">${btn(ic(7)+'Anhören','playWholeCall()')}${btn('Langsam','playWholeCall(true)')}</div>
@@ -744,15 +749,13 @@ function endShift(){
  const awards=[1,5,10].map((n,i)=>n===total?shiftBadgeNames[i]:'').filter(Boolean)
  const label={0:'Nochmal',1:'Schwer',2:'Gewusst',4:'Leicht'}
  const list=steps.map(({c},i)=>'<li><span>'+esc(shiftTask(c))+(c.t===10?'':'<small lang="en">'+esc(c.q)+'</small>')+'</span><b>'+label[s.ratings[i]]+'</b></li>').join('')
- const practice=weak.length?'<p>Übe zuerst „'+esc(shiftTask(weak[0].c))+'“. '+(weak[0].m==='make'?'Sprich die Ansage Satz für Satz.':'Höre die Frage langsam und antworte dann frei.')+'</p>'+btn('Gezielt wiederholen · '+weak.length,'repeatShiftTasks()','yellow wide'):'<p>Alle Aufgaben sicher. Probiere beim nächsten Mal eine längere oder schwierigere Schicht.</p>'
+const tip=weak.length?'<p class="hint">Übe zuerst „'+esc(shiftTask(weak[0].c))+'“. '+(weak[0].m==='make'?'Sprich die Ansage Satz für Satz.':'Höre die Frage langsam und antworte dann frei.')+'</p>':'<p class="hint">Alle Aufgaben sicher. Probiere beim nächsten Mal eine längere oder schwierigere Schicht.</p>'
  function summary(){
-  page(4,[summary],`<div class="study"><h1>Schicht beendet</h1>
-  <section><div class="tag">${shiftLevels[s.level]} · Schicht ${total}</div>
-  <h2>${secure} von ${steps.length} gewusst</h2>
-  <p>${s.ratings.filter(v=>v===1).length} schwer · ${s.ratings.filter(v=>v===0).length} nochmal</p>
-  ${awards.length?'<p class="shiftTip">Abzeichen erhalten · '+awards[0]+'</p>':''}
-  ${practice}</section><h2>Deine Selbstbewertung</h2>
-  <ol class="shiftList">${list}</ol>${btn('Neue Schicht','shiftMenu()','primary wide')}${btn('Fortschritt','stats()','wide')}</div>`)
+  page(4,[summary],resultView('Schicht beendet',secure+' von '+steps.length+' gewusst, davon '+s.ratings.filter(v=>v===1).length+' schwer',
+   [[s.ratings.filter(v=>v>=2).length,'gewusst'],[s.ratings.filter(v=>v===1).length,'schwer'],[s.ratings.filter(v=>v===0).length,'nochmal']],
+   `<p class="tagLine">${shiftLevels[s.level]} · Schicht ${total}</p>${awards.length?'<p class="shiftTip">Abzeichen erhalten · '+awards[0]+'</p>':''}${tip}
+   <details class="listDetails"><summary>Deine Selbstbewertung · ${steps.length}</summary><ol class="shiftList">${list}</ol></details>`,
+   [weak.length?['Gezielt wiederholen · '+weak.length,'repeatShiftTasks()',1]:['Neue Schicht','shiftMenu()',10],...(weak.length?[['Neue Schicht','shiftMenu()',10]]:[]),['Fortschritt','stats()',4],['Zur Startseite','home()',0]]))
   summary.retry=()=>begin(weak.slice(),'mix')
  }
  shift=null

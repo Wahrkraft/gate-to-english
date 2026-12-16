@@ -55,7 +55,7 @@ function studioStart(kind,items,resume,story=null){
  if(!ids.length)return toast('Bitte wähle ein anderes Thema.')
  if(!resume)parkRound()
  auto=false
- page(1,null,`<div class="study"><div class="line">${roundBack}<h2>${studioNames[kind]}</h2><button class="homeExit" onclick="leaveRound()">${ic(0)}Home</button></div><div id="workout"></div></div>`)
+ page(1,null,`<div class="study"><div class="line">${roundBack}<h2>${kind==="dialog"?"Rollenspiel":studioNames[kind]}</h2><button class="homeExit" onclick="leaveRound()">${ic(0)}<span class="vh">Home</span></button></div><div id="workout"></div></div>`)
  focusPage()
  studio={kind,ids,story,i:resume?.i||0,done:resume?.done||0,elapsed:resume?.elapsed||0,billed:resume?.billed||0};studioRender(resume?.completed)
 }
@@ -64,7 +64,7 @@ function studioRender(previous=false,silent=false){
  haltStudio();disposeClip();tick()
  let s=studio,c=s.ids[s.i]
  s.completed=previous;rememberSpeech()
- el('workout').innerHTML=`<div class="line"><b>${s.i+1} von ${s.ids.length}</b><small id="completed">${s.done} abgeschlossen</small></div><progress value="${s.i+1}" max="${s.ids.length}"></progress><section class="workout">
+ el('workout').innerHTML=`<div class="line count"><b>${s.i+1} von ${s.ids.length}</b><small id="completed">${s.done} abgeschlossen</small></div><progress value="${s.i+1}" max="${s.ids.length}"></progress><section class="workout">
  ${s.kind==='record'?recordView(c):s.kind==='shadow'?shadowView(c):s.kind==='variation'?variationView(c):dialogView(c)}
  <p id="studioHint" role="status"></p><div id="studioFoot" class="row"><button ${s.story?.path===null?'hidden disabled':''} onclick="studioNext()">${s.i+1===s.ids.length?'Runde abschließen':s.story?'Nächste Rückfrage':'Weiter'}</button></div></section>`
  if(s.kind==='shadow')shadowPlay()
@@ -82,14 +82,17 @@ function studioEnd(){
  endTime()
  let {kind,done,ids,billed,story}=studio
  const set=claritySets.indexOf(ids[0].group)
- if(set>=0)return page(1,[],`<div class="study"><section><h1>${ids[0].group[0]}</h1><p>${done} von 5 Situationen abgeschlossen</p>
- <p>${set?'Wiederhole wichtige Angaben und lass sie dir bestätigen. Nenne bei ähnlichen Zahlen auch die einzelnen Ziffern.':'Frage gezielt nach dem Teil, den du nicht verstanden hast. Bei Namen hilft Buchstabieren.'}</p>
- ${btn(claritySets[1-set][0],"openSet('dialog',"+(9-set)+")",'yellow wide')}${btn('Noch einmal',"openSet('dialog',"+(8+set)+")",'wide')}${btn('Zur Auswahl','clarityMenu()','wide')}</section></div>`)
+ if(set>=0)return page(1,[],resultView(ids[0].group[0],done+' von 5 Situationen abgeschlossen',[],
+  '<p class="hint">'+(set?'Wiederhole wichtige Angaben und lass sie dir bestätigen. Nenne bei ähnlichen Zahlen auch die einzelnen Ziffern.':'Frage gezielt nach dem Teil, den du nicht verstanden hast. Bei Namen hilft Buchstabieren.')+'</p>',
+  [[claritySets[1-set][0],"openSet('dialog',"+(9-set)+")"],['Noch einmal',"openSet('dialog',"+(8+set)+")",8],['Zur Auswahl','clarityMenu()'],['Zur Startseite','home()',0]]))
  if(story){
   const {area,person}=story
-  return page(1,[],`<div class="study"><section><h1>Gespräch beendet</h1><h2>${stories[area][0]}</h2><p>${passengerTypes[person][0]} · ${done} Antworten</p><p>Probiere jetzt einen anderen Gesprächsverlauf oder sprich frei mit ChatGPT.</p>${btn('Noch einmal','startStory('+area+','+person+')','yellow wide')}${btn('Andere Situation','storyMenu()','wide')}${btn('Mit ChatGPT sprechen','voiceBrief('+area+','+person+')','wide')}</section></div>`)
+  return page(1,[],resultView('Gespräch beendet',stories[area][0]+' · '+passengerTypes[person][0]+' · '+done+' Antworten',[],
+   '<p class="hint">Probiere jetzt einen anderen Gesprächsverlauf oder sprich frei mit ChatGPT.</p>',
+   [['Noch einmal','startStory('+area+','+person+')'],['Andere Situation','talkMode=\'story\';talkMenu()',3],['Mit ChatGPT sprechen','voiceBrief('+area+','+person+')',3],['Zur Startseite','home()',0]]))
  }
- page(1,[],`<div class="study"><section>${done?'<div class="celebrate">✈️</div><h1>Well done!</h1>':''}<h2>${studioNames[kind]}</h2><p>${done} von ${ids.length} abgeschlossen · ${Math.floor(billed/60)} Min. ${billed%60} Sek.</p><div class="row"><button onclick="home()">Übersicht</button><button class="primary" onclick="studioMenu()">Weitere Übungen</button></div></section></div>`)
+ page(1,[],resultView(done?'Well done!':studioNames[kind],(done?studioNames[kind]+' · ':'')+done+' von '+ids.length+' abgeschlossen · '+Math.floor(billed/60)+' Min. '+(billed%60)+' Sek.',[],'',
+  [nextPlanAction(),['Weitere Übungen','practice()',1],['Fortschritt','stats()',4],['Zur Startseite','home()',0]]))
 }
 function completeStudio(){
  if(!studio||studio.completed)return
@@ -226,7 +229,7 @@ function dialogView(c){
  <details><summary>Gesprächspartner einblenden</summary><h2>${c.row[0]}</h2><p>${c.row[1]}</p></details><hr>${studio.story&&studio.i===0?storyChoice():'<p>Antworte laut auf Englisch.</p>'+exampleButton()}`
 }
 function dialogPlay(rate=db.rate){studioListen(rate)}
-function exampleButton(){return '<button class="yellow wide" onclick="exampleAnswer()">Musterantwort hören</button><div id="example"></div>'}
+function exampleButton(){return '<button class="wide soft" onclick="exampleAnswer()">'+ic(7)+'Musterantwort hören</button><div id="example"></div>'}
 function exampleAnswer(){
  if(studio.story?.path===null)return
  let c=studio.ids[studio.i]
