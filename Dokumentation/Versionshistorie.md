@@ -4,6 +4,18 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 16.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 24 · Neue Struktur, ruhigeres Layout · 16.12.2026
+
+- Vier Reiter statt fünf: Home, Üben, Wörter, Fortschritt. Der Reiter „Tutor“ ist jetzt „Frei sprechen mit ChatGPT“ unter Üben › Gespräche.
+- Startseite gekürzt: Tagesziel, Tagestraining (mit Textlink „Tagestraining anpassen“ statt zweitem Zahnrad), Fortsetzen, fällig/neu und Meine Schicht. Die sechs Kacheln „Direkt einsteigen“ und „So lernst du“ entfallen (Text jetzt unter Einstellungen › So lernst du). Der Abgleich-Hinweis erscheint nur noch, wenn etwas zu tun ist.
+- Üben als ruhige Liste in vier Gruppen (Hören, Sprechen, Gespräche, Am Flughafen) mit einer Bereich-Leiste oben. Sie ersetzt das Menü „Arbeitsplätze“ und die Themen-Auswahlfelder; die acht Arbeitsbereiche bleiben als Bereiche mit Fortschritt erhalten.
+- Zusammengelegt: „Sätze verstehen“ (Hörverständnis und Audiomodus), „Nachsprechen“ (Einmal, Mit Aufnahme, Shadowing), „Fluggast-Gespräche“ (Kurz antworten, Rollenspiel, Mit Rückfragen), „Zahlen und Flugdaten“ (Flugdaten üben und Wechselnde Flugdaten). Durchsagen kürzer, Einzelansagen aufklappbar.
+- Wörter: Lernen und Wortschatz auf einer Seite. Ein Stern „Merken“ statt Herz und Stern (alte Favoriten bleiben gültig), Filter als Chips, Neu anlegen und CSV hinter „+“.
+- In den Übungen liegen Merken, Aufnehmen und Stimme wechseln aufklappbar unter der Hauptaktion. Fortschritt (früher Erfolge/Flugbuch) gestrafft.
+- Inhalte, Stimmen, Lernstand, Sicherungsformat und Fortsetzen unverändert. Sicherung des Stands von Version 23 im Branch `sicherung-v23` und als ZIP.
+- Geprüft mit Node 24 über Tests/start.cjs (alle Prüfungen bestanden; Tests an die neuen Menüs angepasst und um neue Rückwege ergänzt). Im Browser (Chrome) in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel: 16 Bildschirme, alle sichtbaren Knöpfe und Felder erreichbar und nicht verdeckt, kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleiben der Blick auf einem echten iPhone und die Aktualisierung der Bedienungsanleitung (PDF beschreibt Version 21).
+
 ## Version 23 · Logo als App-Icon · 16.12.2026
 
 - Das Logo neben „Gate to English“ (gelbes Feld, dunkelblaues Flugzeug) ist jetzt das Icon auf dem Home-Bildschirm von iPhone und iPad, im Mac-Dock und im Browser-Tab. Als Name wird „Gate to English“ vorgeschlagen.

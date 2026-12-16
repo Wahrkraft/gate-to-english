@@ -10,5 +10,5 @@ Etwa 10 Minuten. Bitte bei jedem Punkt notieren: klappt / klappt nicht (mit kurz
 6. Durchsagen › München · Lufthansa: eine Durchsage anhören.
 7. Wörter › eigene Karte anlegen: Englisch und Deutsch eintippen und speichern. Erscheint die Tastatur, ohne dass die Seite seltsam zoomt oder Felder verdeckt sind?
 8. Home drücken, App schließen, wieder öffnen: Bietet die App „Fortsetzen“ an?
-9. Auf dem iPad oder Mac denselben Schlüssel eintragen. Erscheinen dort dieselben Lerntage unter „Erfolge“?
+9. Auf dem iPad oder Mac denselben Schlüssel eintragen. Erscheinen dort dieselben Lerntage unter „Fortschritt“?
 10. Zahnrad › Daten und Sicherung › „Automatische Sicherungen“: Wird eine Liste angezeigt?

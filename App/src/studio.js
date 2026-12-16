@@ -296,7 +296,7 @@ function voiceBrief(area,person=passenger){
   'Use fictional names and flights only. Do not request real personal details, invent airline rules or give operational instructions.',
   'Do not correct or coach me during the role-play. After my fourth reply or if I say “end lesson”, leave the role and give feedback in simple English. Mention one thing I did well, then up to two corrections based on my actual words. Give one improved phrase and invite me to repeat it.'
  ].join(' ')
- page(3,[voiceBrief,area],heading('Mit ChatGPT sprechen')+
+ page(1,[voiceBrief,area],heading('Mit ChatGPT sprechen')+
   '<section><div class="tag">'+passengerTypes[person][0]+'</div><h2>'+stories[area][0]+'</h2>'+
   '<p>1. Kopiere den Auftrag.</p>'+btn('Auftrag kopieren','copyPrompt()','yellow wide')+
   '<p>2. Öffne in ChatGPT einen neuen Chat. Füge den Auftrag ein und sende ihn ab.</p><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a>'+

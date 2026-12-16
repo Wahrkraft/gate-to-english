@@ -70,3 +70,7 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 ## Erledigt in Version 22
 
 - [x] Umzug auf GitHub Pages mit Lernstand-Abgleich über das private Daten-Repository.
+
+## Erledigt in Version 24
+
+- [x] Neue Struktur mit vier Reitern, Bereich-Leiste unter Üben, zusammengelegten Übungen, vereinter Wörter-Seite und ruhigerem Layout.

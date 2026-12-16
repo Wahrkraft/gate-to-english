@@ -171,7 +171,7 @@ function page(n,route,html){
  view=n===0?'home':n===5&&html.includes('id="cloudDetail"')?'settings':'other'
  closeStudio();document.body?.classList.remove('focus');
  releaseMedia()
- $('nav').innerHTML=['Home','Üben','Wörter','Tutor','Erfolge'].map((a,i)=>btn(ic(i)+a,'openTab('+i+')').replace('<button','<button '+(n===i?'aria-current="page"':''))).join('')
+ $('nav').innerHTML=[[0,0,'Home'],[1,1,'Üben'],[2,2,'Wörter'],[4,4,'Fortschritt']].map(([i,icon,label])=>btn(ic(icon)+label,'openTab('+i+')').replace('<button','<button '+(n===i||(n===3&&i===1)?'aria-current="page"':''))).join('')
  $('#settings').innerHTML=ic(5);if(n===5)$('#settings').setAttribute('aria-current','page');else $('#settings').removeAttribute('aria-current')
  $('main').innerHTML=(storageOK?'':'<p>Speichern nicht möglich. Bitte Daten sichern.</p>')+html;scrollTo(0,0)
 }
@@ -220,7 +220,7 @@ function mucAnnouncements(){
  <p class="hint">Die beiden Notfallbeispiele werden nur einzeln geübt. Bitte verwende dafür Kopfhörer.</p></div>`)
 }
 function announcements(){
- page(1,[announcements],'<h1>Durchsagen</h1>'+callReview()+tile(8,'Wechselnde Flugdaten','Neue Flüge hören und ansagen','changingFlights()')+tile(6,'München · Lufthansa','27 längere Durchsagen in fünf Themen','mucAnnouncements()')+'<h2>16 Kurzansagen</h2><p>Höre zuerst zu. Beantworte die Frage laut auf Englisch. Sprich danach die Ansage selbst ein.</p><div class="grid">'+tile(7,'Zuhören','Flugdaten und Hinweise verstehen',"start('pa')")+tile(6,'Ansagen','Aus einer deutschen Vorgabe frei sprechen',"start('make')")+'</div><details><summary>Übungsbeispiele und Quellen</summary><p>Fiktive Flüge und eigene Formulierungen für das Sprachtraining. Für den Dienst gelten die freigegebenen Ansagen deines Arbeitgebers.</p><a href="https://www.lufthansa.com/xx/en/boarding" target="_blank" rel="noopener">Lufthansa · Boardinggruppen</a><p><a href="https://learnenglishteens.britishcouncil.org/skills/listening/a2-listening/travelling-abroad" target="_blank" rel="noopener">British Council · Hörbeispiele</a></p></details><section>'+pool('pa').map(({c})=>'<div class="entry"><b>'+c.title+'</b><div class="row">'+btn('Hören',"single('"+c.id+"','pa')")+btn('Ansagen',"single('"+c.id+"','make')")+'</div></div>').join('')+'</section>')
+ page(1,[announcements],'<h1>Durchsagen</h1>'+callReview()+'<h2 class="groupHead teal">16 Kurzansagen</h2><div class="list">'+item('teal',7,'Zuhören','Frage zur Ansage laut auf Englisch beantworten',"start('pa')")+item('teal',6,'Ansagen','Aus einer deutschen Vorgabe selbst sprechen',"start('make')")+'</div><h2 class="groupHead teal">Längere Durchsagen</h2><div class="list">'+item('teal',6,'München · Lufthansa','27 Durchsagen in fünf Themen, auch Satz für Satz','mucAnnouncements()')+item('teal',8,'Wechselnde Flugdaten','Neue Flüge hören und ansagen','changingFlights()')+'</div><details><summary>Kurzansagen einzeln üben · 16</summary>'+pool('pa').map(({c})=>'<div class="entry"><b>'+c.title+'</b><div class="row">'+btn('Hören',"single('"+c.id+"','pa')")+btn('Ansagen',"single('"+c.id+"','make')")+'</div></div>').join('')+'</details><details><summary>Übungsbeispiele und Quellen</summary><p>Fiktive Flüge und eigene Formulierungen für das Sprachtraining. Für den Dienst gelten die freigegebenen Ansagen deines Arbeitgebers.</p><a href="https://www.lufthansa.com/xx/en/boarding" target="_blank" rel="noopener">Lufthansa · Boardinggruppen</a><p><a href="https://learnenglishteens.britishcouncil.org/skills/listening/a2-listening/travelling-abroad" target="_blank" rel="noopener">British Council · Hörbeispiele</a></p></details>')
 }
 function single(id,m){begin([{c:get(id),m}],m)}
 function start(m,t=-1){
@@ -229,7 +229,7 @@ function start(m,t=-1){
  begin(p,m)
 }
 function begin(p,m,seconds=null,plan=null){parkRound();shift=plan;replySeconds=seconds;coach=p[0]?.parts?0:2;part=0;queue=p;index=good=round=0;again=[];mode=m;auto=m==='audio';ask()}
-function markButton(c){return btn(ic(9)+(db.marks.includes(c.id)?'Für Tutor gemerkt':'Für Tutor merken'),"toggleMark('"+c.id+"',this)",db.marks.includes(c.id)?'marked':'')}
+function markButton(c){return btn(ic(9)+(db.marks.includes(c.id)?'Gemerkt':'Merken'),"toggleMark('"+c.id+"',this)",db.marks.includes(c.id)?'marked':'')}
 function toggleMark(id,b){
  db.marks=db.marks.includes(id)?db.marks.filter(x=>x!==id):[...db.marks,id];save();b.outerHTML=markButton(get(id))
 }
@@ -254,7 +254,7 @@ function ask(sameCard=false){
  if(shift)replySeconds=shift.timed&&m==='role'?10:null
  if(mode==='mix')auto=false;shown=false;if(!sameCard)opened=Date.now()
  if(coach===3&&m==='make'&&c.muc)return wholeCall(c)
- page(1,null,'<div class="study lesson"><div class="line">'+roundBack+'<b>'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+'<span>'+(index+1)+' von '+queue.length+'</span></b>'+btn(ic(0)+'Home','leaveRound()','homeExit')+'</div><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><section><div class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</div>'+shiftCue(c,m)+'<p>'+prompt+'</p>'+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row">'+(m==='make'||m==='speak'?'':btn(ic(7)+'Nochmal','replay()')+btn('Langsam','replay(true)'))+(m==='audio'?btn(auto?'Automatik anhalten':'Fortsetzen','pauseAudio(this)'):'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><div id="ownVoice"></div><details><summary>Stimme wechseln</summary><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p></div>')
+ page(1,null,'<div class="study lesson"><div class="line">'+roundBack+'<b>'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+'<span>'+(index+1)+' von '+queue.length+'</span></b>'+btn(ic(0)+'Home','leaveRound()','homeExit')+'</div><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><section><div class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</div>'+shiftCue(c,m)+'<p>'+prompt+'</p>'+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row">'+(m==='make'||m==='speak'?'':btn(ic(7)+'Nochmal','replay()')+btn('Langsam','replay(true)'))+(m==='audio'?btn(auto?'Automatik anhalten':'Fortsetzen','pauseAudio(this)'):'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div id="ownVoice"></div><details class="tools24"><summary>Merken, Aufnehmen, Stimme wechseln</summary><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details></div>')
  focusPage();rememberCards();if(!['make','speak','read'].includes(m))replay()
 }
 function replay(slow=false){
@@ -318,7 +318,7 @@ function storeCard(){
 const situations=['A couple wants to sit together and has an extra bag','A passenger is at the wrong gate and boarding has started','A traveller missed a connection and needs to arrive tonight','A suitcase is missing and the passenger is leaving the hotel tomorrow','An upset passenger has been waiting for two hours','A frequent flyer wants to bring a guest to the lounge','A passenger needs a step-free route and help boarding','A traveller needs directions to the connecting gate','Confirm a name, flight number and departure time','Chat about shifts and weekend plans','Ask about a gate change after a short announcement']
 let scene=0
 function tutor(){
- page(3,[tutor],'<h1>ChatGPT-Tutor</h1>'+tile(3,'Gespräche mit Rückfragen','Fluggast wählen und frei sprechen','storyMenu()')+'<p>Wähle ein Rollenspiel. Kopiere den Auftrag in einen neuen Chat bei ChatGPT und starte dort den Sprachmodus.</p>'+pick('Situation','scene',topicList().filter(([i])=>i>=0&&i<11),scene,'scene=+this.value;tutorText()')+'<section><h2>Für den Tutor · '+db.marks.length+'</h2>'+(db.marks.length?db.marks.map(id=>'<div class="entry">'+esc(get(id).en)+' '+btn('Entfernen',"unmark('"+id+"')")+'</div>').join(''):'Merke dir in den Übungen einzelne Ausdrücke oder starte direkt mit dem gewählten Thema.')+'</section>'+btn('Auftrag kopieren','copyPrompt()','primary wide')+'<p><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a></p><details id="prompt"><summary>Unterrichtsauftrag ansehen</summary><textarea readonly aria-label="Unterrichtsauftrag" id="text"></textarea></details>')
+ page(3,[tutor],'<h1>Frei sprechen mit ChatGPT</h1><p class="lead">Wähle eine Situation. Kopiere den Auftrag in einen neuen Chat bei ChatGPT und starte dort den Sprachmodus.</p>'+pick('Situation','scene',topicList().filter(([i])=>i>=0&&i<11),scene,'scene=+this.value;tutorText()')+'<section><h2>Gemerkt für den Tutor · '+db.marks.length+'</h2>'+(db.marks.length?db.marks.map(id=>'<div class="entry">'+esc(get(id).en)+' '+btn('Entfernen',"unmark('"+id+"')")+'</div>').join(''):'Merke dir in den Übungen einzelne Ausdrücke oder starte direkt mit dem gewählten Thema.')+'</section>'+btn('Auftrag kopieren','copyPrompt()','primary wide')+'<p><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a></p><details id="prompt"><summary>Unterrichtsauftrag ansehen</summary><textarea readonly aria-label="Unterrichtsauftrag" id="text"></textarea></details>')
  tutorText()
 }
 function unmark(id){db.marks=db.marks.filter(x=>x!==id);save();tutor()}
@@ -397,7 +397,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=23
+const releaseNumber=24
 function settings(){
  const group=(i,title,content,opened=false)=>'<details '+(opened?'open':'')+'><summary>'+ic(i)+title+'</summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -405,7 +405,7 @@ function settings(){
  group(2,'Lernen','<label>Minuten pro Lerntag<input id="goal" type="number" min="1" max="240" value="'+db.goal+'" onchange="db.goal=Math.max(1,Math.min(240,Math.round(+this.value)||5));this.value=db.goal;save()"></label><small>Eine Orientierung für dich. Es gibt keine festen Termine.</small>'+limitPick()+btn('Kategorien und Durchsagen','dailyMenu()','wide'))+
  group(5,'Darstellung',prefs())+
  group(9,'Daten und Sicherung',cloudBox()+btn('Sicherung herunterladen','backup()','wide primary')+'<label class="file wide">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this.files[0])"></label></section>',!!remote||tabStale)+
- group(15,'Über die App','<p>Gate to English · Version '+releaseNumber+'</p><p>Unter „Üben“ findest du alle Trainingsarten und Arbeitsplätze. Das Zahnrad am Tagestraining öffnet die Themenauswahl. Mit „Home“ kannst du deine Runde für später merken.</p>')+'</div>')
+ group(15,'So lernst du · Über die App','<p>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst.</p><p>Unter „Üben“ wählst du oben den Bereich, zum Beispiel Check-in. Er gilt für alle Übungen darunter. „Tagestraining anpassen“ auf der Startseite öffnet die Themenauswahl.</p><p>Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste.</p><p>Gate to English · Version '+releaseNumber+'</p>')+'</div>')
 }
 function backup(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({gate:1,db})],{type:'application/json'}));a.download='Gate-English-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -462,7 +462,7 @@ function callReview(){
  return n?btn('Durchsagen wiederholen · '+n+' fällig',"reviewMenu('calls')",'wide'):''
 }
 function drillMenu(){
- page(1,[drillMenu],heading('Flugdaten üben')+'<p>Höre genau hin oder sprich selbst. Die Beispiele sind fiktiv. Sprich Flugnummern Ziffer für Ziffer und buchstabiere auf Englisch.</p>'+
+ page(1,[drillMenu],heading('Zahlen und Flugdaten')+'<p class="lead">Höre genau hin oder sprich selbst. Sprich Flugnummern Ziffer für Ziffer und buchstabiere auf Englisch. Alle Beispiele sind fiktiv.</p>'+'<div class="list">'+item('teal',8,'Wechselnde Flugdaten','Neue Flüge hören und ansagen','changingFlights()')+'</div>'+
  drillNames.map((name,i)=>'<section><h2>'+name+'</h2><div class="row">'+['Hören','Sprechen'].map((l,j)=>btn(l+' · 5','startDrill('+i+','+j+')',j?'':'primary')).join('')+'</div></section>').join(''))
 }
 function startDrill(i,j){
@@ -965,14 +965,14 @@ function wordSummary(){
  btn('Frei üben','startWords(true)','wide')+'<small>Auch vor dem Termin und ohne Tageslimit.</small>'
 }
 function startWords(free){
- const m=$('#direction').value,items=wordPlan(m,free).slice(0,10)
+ const m=$('#direction')?.value||wordDirection,items=wordPlan(m,free).slice(0,10)
  if(!items.length)return toast('Keine passenden Vokabeln. Wähle ein anderes Thema.')
  begin(items,m)
 }
 let wordDirection='speak'
 function wordMenu(){
  if(!topicList().some(([i])=>i===topic&&i!==10))topic=-1
- page(1,[branch,'words'],heading('Vokabeln')+
+ page(1,[branch,'words'],heading('Wörter lernen')+
  pick('Lernrichtung','direction',[['speak','Deutsch ins Englische'],['read','Englisch ins Deutsche']],wordDirection,'wordDirection=this.value;wordSummary()')+
  pick('Thema','topic',topicList().filter(([i])=>i!==10),topic,'topic=+this.value;wordSummary()')+
  '<section id="wordSummary"></section>'+limitPick()+

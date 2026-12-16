@@ -1,4 +1,5 @@
 paths.push('M4 20V8h16v12zM9 8V4h6v4M8 11v6m8-6v6','M12 16a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4zm-8-4a8 8 0 0 0 16 0M12 20v2','M20 5H4v14h16zM8 9h8M8 13h5','M4 12h16M12 4v16','M4 4h16v15l-8-5-8 5z','M3 11l7-1 6-7 2 1-3 7 6 4-1 2-7-2-4 5-2-1 1-5z','M12 20S2 14 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 6-10 12-10 12z')
+paths.push('M9 6l6 6-6 6','M5 9h14M5 15h14M10 4 8 20M16 4l-2 16')
 const iconBtn=(i,label,fn,cls='')=>`<button aria-label="${label}" title="${label}" onclick="${fn}" class="symbol ${cls}">${ic(i)}</button>`
 const topics8=['Check-in','Boarding','Umbuchung','Gepäcksuche','Kundenservice','Lounge','Assistenz','Orientierung']
 function appearance(){
@@ -22,27 +23,82 @@ const routes=[
  [2,'Vokabeln','Wörter lernen und wiederholen',"branch('words')"],
  [12,'Arbeitsplätze','Alle acht Bereiche im Bodenservice','workplaces()']
 ]
+// Seit Version 24: ruhige Listenzeilen, eine Farbe je Bereich (teal, blue, amber, navy).
+const item=(color,icon,title,sub,fn)=>`<button class="item ${color}" onclick="${fn}"><i>${ic(icon)}</i><span>${title}${sub?'<small>'+sub+'</small>':''}</span>${ic(17)}</button>`
+const listGroup=(title,color,rows)=>`<h2 class="groupHead ${color}">${title}</h2><div class="list">${rows.map(r=>item(color,...r)).join('')}</div>`
+const choice=(label,items,value,fn,cls='choice')=>`<div class="${cls}"${label?` role="group" aria-label="${label}"`:''}>${items.map(([k,t])=>`<button type="button" aria-pressed="${k===value}" onclick="${fn.replace('#',typeof k==='string'?"'"+k+"'":k)}">${t}</button>`).join('')}</div>`
+const areaList=()=>topicList().filter(([i])=>i!==10)
+const workplaceArea=()=>topic>=0&&topic<8
+function areaBar(redraw){
+ if(!areaList().some(([i])=>i===topic))topic=-1
+ return `<div class="chips" role="group" aria-label="Bereich">${areaList().map(([i,t])=>`<button type="button" aria-pressed="${i===topic}" onclick="topic=studioTopic=${i};if(${i}>=0&&${i}<8)scene=storyArea=${i};${redraw}">${i===-1?'Alle Bereiche':esc(t)}</button>`).join('')}</div>`
+}
 function home(){
  const due=reviews('daily').length+reviews('calls').length
  const fresh=rankedStudy(all().filter(isWord).map(c=>({c,m:'speak'}))).filter(x=>!hasWordStudy(x.c)).length
- const m=minutes()
+ const m=minutes(),s=streak()
  page(0,[home],`<div class="departure">
  <div class="sky"><h1>Na, ready for take-off?</h1></div>
  <div class="pass20">
- <div class="line"><strong>${m>=db.goal?'Tagesziel erreicht':'Dein Tagesziel'}</strong><span>${m} von ${db.goal} Min.</span></div>
+ <div class="line"><strong>${m>=db.goal?'Tagesziel erreicht':'Dein Tagesziel'}</strong><span>${m} von ${db.goal} Min.${s?' · '+s+(s===1?' Tag':' Tage')+' in Folge':''}</span></div>
  <progress aria-label="Tagesziel" max="${db.goal}" value="${Math.min(m,db.goal)}"></progress>
- <div class="dailyStart">${btn(ic(8)+'Tagestraining starten',"start('mix')",'yellow')}${iconBtn(5,'Kategorien und Durchsagen wählen','dailyMenu()')}</div></div></div>
+ <div class="dailyStart">${btn(ic(8)+'Tagestraining starten',"start('mix')",'yellow')}</div>
+ <button type="button" class="textLink" onclick="dailyMenu()">Tagestraining anpassen</button></div></div>
  <div class="lobby">
  ${resumeButton()}
- <div class="counts20">${btn('<b>'+due+' fällig</b><small>Wiederholungen</small>',"reviewMenu('due')")}${btn('<b>'+fresh+' neu</b><small>Vokabeln lernen</small>',"topic=-1;wordDirection='speak';branch('words')")}</div>
- <h2>Direkt einsteigen</h2>
- <div class="destinations">${routes.slice(0,6).map(([i,title,,action])=>tile(i,title,'',action)).join('')}</div>
- <button class="cloudLink" id="cloudStatus" onclick="settings()"><span>${esc(cloudText)}</span></button>
- <details><summary>So lernst du</summary>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst. Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste. Bereits erfasste Ergebnisse bleiben erhalten.</details></div>`)
+ <div class="counts20">${btn('<b>'+due+' fällig</b><small>Wiederholungen</small>',"reviewMenu('due')")}${btn('<b>'+fresh+' neu</b><small>Wörter lernen</small>',"openTab(2)")}</div>
+ <div class="list">${item('navy',10,'Meine Schicht','5, 10 oder 15 Minuten am Flughafen','shiftMenu()')}</div>
+ <button class="cloudLink" id="cloudStatus" onclick="settings()" ${cloudCalm()?'hidden':''}><span>${esc(cloudText)}</span></button></div>`)
 }
+// Der Abgleich-Hinweis erscheint auf der Startseite nur, wenn etwas zu tun ist.
+function cloudCalm(){return enabled&&/^(Synchronisiert|Lokal gespeichert|Änderungen ausstehend|Verbinde|Prüfe|GitHub-Stand übernommen)/.test(cloudText)}
 function practice(){
- page(1,[practice],'<h1>Üben</h1><div class="catalog">'+routes.map(r=>tile(...r)).join('')+
- tile(9,'Gezielt wiederholen',reviews('weak').length+' zum Festigen',"reviewMenu()")+'</div>')
+ const area=workplaceArea(),weak=reviews('weak').length
+ page(1,[practice],heading('Üben')+areaBar('practice()')+(area?`<div class="areaInfo">${progressOf(topic)}</div>`:'')+
+ listGroup('Hören','teal',[
+  [7,'Sätze verstehen','Hören und Bedeutung nennen, auch freihändig','understandMenu()'],
+  [6,'Durchsagen',area?'Passende Ansagen für diesen Bereich':'Kurzansagen, München und mehr',area?'deskCalls(topic)':'announcements()'],
+  [18,'Zahlen und Flugdaten','Flugnummern, Uhrzeiten, Buchstaben, wechselnde Flüge','drillMenu()']])+
+ listGroup('Sprechen','blue',[
+  [11,'Nachsprechen','Einmal, mit Aufnahme oder Shadowing','echoMenu()'],
+  [12,'Sätze verändern','5 Varianten je Satz',area?"openSet('variation',topic)":"sets('variation')"]])+
+ listGroup('Gespräche','amber',[
+  [3,'Fluggast-Gespräche','Kurz antworten, Rollenspiel oder mit Rückfragen','talkMenu()'],
+  [1,'Spontan antworten','5 Fragen mit optionalem Zeitlimit','quickReply()'],
+  [14,'Nachfragen und absichern','Missverständnisse klären','clarityMenu()'],
+  [9,'Frei sprechen mit ChatGPT','Auftrag kopieren und im Sprachmodus üben','tutor()']])+
+ listGroup('Am Flughafen','navy',[
+  [10,'Meine Schicht','5, 10 oder 15 Minuten am Flughafen','shiftMenu()'],
+  [4,'Schwieriges festigen',weak?weak+' Karten mit „Nochmal“ oder „Schwer“':'Im Moment nichts offen',"reviewMenu()"]]))
+}
+let listenMode='listen',echoMode='echo',talkMode='role'
+const areaName=()=>topic===-1?'Alle Bereiche':topicList().find(([i])=>i===topic)?.[1]||'Alle Bereiche'
+function understandMenu(){
+ page(1,[understandMenu],heading('Sätze verstehen')+areaBar('understandMenu()')+
+ choice('Ablauf',[['listen','Selbst steuern'],['audio','Freihändig']],listenMode,"listenMode=#;understandMenu()")+
+ `<p class="lead">${listenMode==='audio'?'Audiomodus: Englisch, Denkpause, Deutsch. Läuft von allein weiter, gut unterwegs mit Kopfhörern.':'Du hörst einen Satz und sagst laut, was er bedeutet. Danach deckst du die Lösung auf und bewertest dich.'}</p>`+
+ btn(ic(8)+'Runde starten',"start(listenMode,topic)",'yellow wide'))
+}
+function echoMenu(){
+ const info={echo:'Einmal hören, laut nachsprechen und selbst bewerten.',record:'Vorbild hören, eigene Stimme aufnehmen und vergleichen. Das Mikrofon startet erst bei „Aufnehmen“.',shadow:'Fünf Phasen: zuhören, zweimal nachsprechen, mitsprechen und zuletzt ohne Text.'}
+ page(1,[echoMenu],heading('Nachsprechen')+areaBar('echoMenu()')+
+ choice('Stufe',[['echo','Einmal'],['record','Mit Aufnahme'],['shadow','Shadowing']],echoMode,"echoMode=#;echoMenu()")+
+ `<p class="lead">${info[echoMode]}</p>`+
+ btn(ic(8)+'Runde starten',echoMode==='echo'?"start('echo',topic)":"studioTopic=topic;studioStart(echoMode)",'yellow wide'))
+}
+function talkMenu(){
+ const area=workplaceArea()
+ if(area)storyArea=topic
+ let body
+ if(talkMode==='role')body='<p class="lead">Der Fluggast sagt einen Satz, du antwortest laut. Zehn kurze Situationen aus dem gewählten Bereich.</p>'+btn(ic(8)+'Runde starten',"start('role',topic)",'yellow wide')
+ else if(talkMode==='dialog')body='<p class="lead">Ein Gespräch in vier Schritten. Hör zu und antworte dem Fluggast laut auf Englisch.</p>'+(area?btn(ic(8)+'Rollenspiel starten',"openSet('dialog',topic)",'yellow wide'):'<div class="list">'+dialogues.map(([name],i)=>item('amber',3,esc(name.split(' · ')[1]),topics8[i],"openSet('dialog',"+i+")")).join('')+'</div>')
+ else body=(area?'<p class="areaInfo">Situation: <b>'+esc(stories[topic][0])+'</b></p>':'')+'<p class="lead">Antworte laut und tippe danach an, was du gesagt hast. Deine Wahl bestimmt die Rückfragen. Die App hört nicht mit.</p>'+
+  (area?'':pick('Situation','storyArea',stories.map(([title],i)=>[i,topics[i]+' · '+title]),storyArea,'storyArea=+this.value'))+
+  '<h2 class="small">Fluggast</h2>'+choice('Fluggast',passengerTypes.map(([name],i)=>[i,name]),passenger,'passenger=#;talkMenu()','chips')+
+  btn(ic(3)+'Gespräch starten','startStory(storyArea,passenger)','yellow wide')+
+  btn('Frei mit ChatGPT weitersprechen','voiceBrief(storyArea,passenger)','wide')
+ page(1,[talkMenu],heading('Fluggast-Gespräche')+areaBar('talkMenu()')+
+ choice('Ablauf',[['role','Kurz antworten'],['dialog','Rollenspiel'],['story','Mit Rückfragen']],talkMode,"talkMode=#;talkMenu()")+body)
 }
 const heading=label=>'<h1>'+label+'</h1>'
 const topicPicker=()=>pick('Thema für Kartenübungen','topic',topicList().filter(([i])=>i!==10),topic,'topic=+this.value')
@@ -163,24 +219,39 @@ function pauseRound(){
 }
 function leaveRound(){pauseRound();home()}
 let category='all'
-const fav=id=>(db.favs||[]).includes(id)
+const fav=id=>(db.favs||[]).includes(id)||db.marks.includes(id)
+// Ein Stern für Favoriten und Tutor. Ältere Favoriten (db.favs) bleiben gültig und zählen als gemerkt.
 function star(id){
- db.favs=fav(id)?db.favs.filter(x=>x!==id):[...(db.favs||[]),id];save();results()
+ if(fav(id)){db.favs=(db.favs||[]).filter(x=>x!==id);db.marks=db.marks.filter(x=>x!==id)}
+ else{db.marks=[...db.marks,id];db.favs=[...(db.favs||[]),id]}
+ save();results()
+}
+function wordCount(){
+ const items=wordPlan(wordDirection)
+ const due=items.filter(weight).length
+ return {due,fresh:items.length-due,total:items.length}
 }
 function library(){
- page(2,[library],`<div class="line"><h1>Wortschatz</h1>${btn('Neu anlegen','addCard()','primary')}</div><div class="row wordActions">${btn('Vokabeln üben',"branch('words')",'mid')}${btn('CSV importieren','csvMenu()')}</div><input type="search" aria-label="Suche" placeholder="Englisch oder Deutsch suchen" value="${esc(searchTerm)}" oninput="searchTerm=this.value;results()">
- <div class="selectors">${pick('Thema','filter',topicList(),filter,'filter=+this.value;results()')}${pick('Auswahl','cat',[['all','Alle'],['new','Neu'],['hard','Schwierig'],['fav','Favoriten'],['tutor','Für Tutor']],category,'category=this.value;results()')}</div><div id="results"></div>`)
+ const w=wordCount(),area=topic>=0?' · '+esc(areaName()):''
+ page(2,[library],`<div class="line"><h1>Wörter</h1>${iconBtn(13,'Hinzufügen',"$('#addRow').hidden=!$('#addRow').hidden",'addButton')}</div>
+ <div id="addRow" class="row" hidden>${btn('Neu anlegen','addCard()')}${btn('CSV importieren','csvMenu()')}</div>
+ <section class="learnCard"><div><b>Wörter lernen</b><small>${w.due} fällig · ${w.fresh} neu · ${wordDirection==='read'?'Englisch → Deutsch':'Deutsch → Englisch'}${area}</small></div>
+ ${w.total?btn('Start','startWords(false)','yellow'):btn('Frei üben','startWords(true)','yellow')}</section>
+ <button type="button" class="textLink" onclick="branch('words')">Richtung, Bereich und Tageslimit</button>
+ <input type="search" aria-label="Suche" placeholder="Englisch oder Deutsch suchen" value="${esc(searchTerm)}" oninput="searchTerm=this.value;results()">
+ ${choice('Auswahl',[['all','Alle'],['new','Neu'],['hard','Schwierig'],['fav','Gemerkt'],...(db.own.length?[['own','Eigene']]:[])],category==='tutor'?'fav':category,"category=#;library()",'chips')}
+ ${pick('Thema','filter',topicList(),filter,'filter=+this.value;results()')}<div id="results"></div>`)
  results()
 }
 function results(){
  let list=all().filter(c=>{
  if(filter>=0&&filter!==c.t||![c.en,c.de,c.q,c.title].join(' ').toLowerCase().includes(searchTerm.toLowerCase()))return false
  let h=cardStates(c)
- return category==='all'||category==='fav'&&fav(c.id)||category==='new'&&!h.length||category==='hard'&&h.includes(0)||category==='tutor'&&db.marks.includes(c.id)
+ return category==='all'||(category==='fav'||category==='tutor')&&fav(c.id)||category==='new'&&!h.length||category==='hard'&&h.includes(0)||category==='own'&&c.t===11
  })
- $('#results').innerHTML=`<small>${list.length} Einträge · Text antippen zum Üben<br>Herz für Favoriten · Stern für den Tutor${filter>=0?progressOf(filter):''}</small>`+list.map(c=>`<div class="word">
+ $('#results').innerHTML=`<small>${list.length} Einträge · Text antippen zum Üben · Stern zum Merken${filter>=0?progressOf(filter):''}</small>`+list.map(c=>`<div class="word">
  <div class="wordline">${iconBtn(7,'Anhören',"say(get('"+c.id+"').en)")}<button class="wordtext" onclick="single('${c.id}','${c.t===10?'pa':c.q?'role':'speak'}')"><strong lang="en">${esc(c.en)}</strong><small>${esc(c.de)}</small>${c.imported?'<small>Import · '+new Date(c.imported).toLocaleDateString('de-DE')+'</small>':''}</button>
- ${iconBtn(16,fav(c.id)?'Aus Favoriten entfernen':'Als Favorit merken',"star('"+c.id+"')",fav(c.id)?'chosen':'')}${iconBtn(9,db.marks.includes(c.id)?'Vom Tutor entfernen':'Für Tutor merken',"toggleMark('"+c.id+"',this);results()",db.marks.includes(c.id)?'chosen':'')}</div>
+ ${iconBtn(9,fav(c.id)?'Nicht mehr merken':'Merken',"star('"+c.id+"')",fav(c.id)?'chosen':'')}</div>
  ${c.t===11?'<div class="row">'+btn('Bearbeiten',"editOwn('"+c.id+"')")+btn('Löschen',"deleteOwn('"+c.id+"')")+'</div>':''}</div>`).join('')
 }
 function editOwn(id){
@@ -235,14 +306,13 @@ function stats(){
  let week=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()+i-6);return [d.toLocaleDateString('de-DE',{weekday:'short'}),db.days[day(d)]?.seconds||0]})
  let peak=Math.max(60,...week.map(r=>r[1]))
  let badges=[...shiftBadgeNames.map((name,i)=>[name,'Schichten',shiftTotal(),[1,5,10][i]]),['First Boarding Pass','Erste Übung',p,1],['Funkprofi','Sprechübungen',sp,20],['Ready for Take-off','Aufgaben',p,50],['Voice Professional','Aufnahmen',recorded,50],['Announcement Expert','Durchsagen bewertet',sum('calls'),30],['Frequent Flyer','Lerntage',daysCount,20],['Ground Service Expert','Bereiche mit bewerteten Karten',topics8.filter((_,i)=>cards.some(c=>c.t===i&&cardStates(c).length)).length,8],['Gate-Profi','Durchsagen bewertet',sum('calls'),10],['Vielfliegerin','Tage in Folge',bestRun(),3],['Reiseflughöhe','Selbst gewusst',sum('correct'),50],['Langstrecke','Minuten',Math.floor(sum('seconds')/60),100]]
- page(4,[stats],`<h1>Mein Flugbuch</h1>${flightGoal()}<p>Abgeschlossene Schichten · ${shiftTotal()}</p>
+ page(4,[stats],`<h1>Fortschritt</h1>${flightGoal()}
  <section><div class="line"><b>Letzte 7 Tage</b><small>${Math.floor(week.reduce((s,r)=>s+r[1],0)/60)} Min.</small></div>
  <div class="week">${week.map(([d,v])=>`<div><small>${v&&v<60?'<1':Math.floor(v/60)}</small><i style="height:${v?Math.max(4,80*v/peak):2}px"></i><small>${d}</small></div>`).join('')}</div></section>
- ${learningOutlook()}<div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>
- <p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><section><div class="tag">Deine Flugroute · ${p} Aufgaben</div><div class="route">${['FRA','LHR','JFK','HND'].map((a,i)=>`<span class="${p>=[0,25,75,150][i]?'landed':''}">${a}<small>${[0,25,75,150][i]}</small></span>`).join('')}<b style="left:${Math.min(100,p<25?p/25*33:p<75?33+(p-25)/50*34:67+(p-75)/75*33)}%">${ic(15)}</b></div><small>Frankfurt · London · New York · Tokio</small></section>
+ ${learningOutlook()}<section><div class="tag">Deine Flugroute · ${p} Aufgaben</div><div class="route">${['FRA','LHR','JFK','HND'].map((a,i)=>`<span class="${p>=[0,25,75,150][i]?'landed':''}">${a}<small>${[0,25,75,150][i]}</small></span>`).join('')}<b style="left:${Math.min(100,p<25?p/25*33:p<75?33+(p-25)/50*34:67+(p-75)/75*33)}%">${ic(15)}</b></div><small>Frankfurt · London · New York · Tokio</small></section>
  <details><summary>Fortschritt am Arbeitsplatz</summary>${topics8.map((t,i)=>`<p><b>${t}</b>${progressOf(i)}</p>`).join('')}<small>Gefestigt bedeutet mindestens Stufe 2 in jeder bisher geübten Richtung.</small></details>
  <details class="medals"><summary>Auszeichnungen · ${badges.filter(([,a,v,b])=>v>=b).length} / ${badges.length}</summary><div class="grid">${badges.map(([t,l,v,b])=>`<div class="tile ${v>=b?'earned':''}"><i>${ic(v>=b?9:15)}</i><span>${t}<small>${v>=b?'Erreicht':v+' / '+b} · ${l}</small></span></div>`).join('')}</div>
- </details><details><summary>Alle Lerntage und Wiederholungen</summary><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>h.due<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
+ </details><details><summary>Zahlen und Lerntage</summary><p>Abgeschlossene Schichten · ${shiftTotal()}</p><div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>h.due<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
 }
 function bestRun(){
  let best=0,n=0,prev=0

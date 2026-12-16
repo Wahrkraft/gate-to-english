@@ -15,6 +15,7 @@ const daysLeft=()=>ghExpiry?Math.ceil((Date.parse(ghExpiry+'T23:59:59')-Date.now
 function statusCloud(s){
  cloudText=s
  for(let id of ['#cloudStatus','#cloudDetail']){let node=$(id);if(node)node.textContent=s}
+ if($('#cloudStatus')&&typeof cloudCalm==='function')$('#cloudStatus').hidden=cloudCalm()
  if($('#choices'))$('#choices').innerHTML=conflictPanel()
 }
 function expiryNote(){

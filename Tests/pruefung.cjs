@@ -5,7 +5,7 @@ let run=s=>vm.runInContext(s,ctx)
 for(let f of ['cards','library','app','scenarios','studio','cloud','flight'])run(fs.readFileSync('src/'+f+'.js','utf8'))
 assert.equal(run('cards.length'),266);assert(run("new Set(cards.map(c=>c.id)).size===266&&cards.every(c=>c.en&&c.de&&(c.t<=10||c.t===12))"))
 assert.equal(run("pool('role',-1).length"),144)
-for(let f of ['home','practice','library','settings','tutor','announcements','stats']){run(f+'()');for(let el of Object.values(nodes))for(let m of el.innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(m[1])}
+for(let f of ['home','practice','library','settings','tutor','announcements','stats','understandMenu','echoMenu','talkMenu','drillMenu']){run(f+'()');for(let el of Object.values(nodes))for(let m of el.innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(m[1])}
 for(let m of run('Object.keys(titles)')){
  run("start('"+m+"')")
  assert.equal(run("queue.length"),10)
@@ -81,7 +81,10 @@ run("say('Hallo','de')");assert.equal(spoke.at(-1).lang,'de-DE')
 console.log('Speaker tests passed')
 
 run("home()")
-assert(nodes.main.innerHTML.includes('Sprechen')&&nodes.main.innerHTML.includes('studioMenu()'))
+assert(nodes.main.innerHTML.includes('Meine Schicht')&&!nodes.main.innerHTML.includes('Direkt einsteigen'))
+run("practice()")
+for(const k of ['understandMenu()','echoMenu()','talkMenu()','drillMenu()','announcements()','quickReply()','clarityMenu()','tutor()','shiftMenu()'])assert(nodes.main.innerHTML.includes(k),k)
+run("home()")
 assert(nodes.main.innerHTML.includes('Na, ready for take-off?'))
 const prev=run('JSON.stringify(db.history)')
 run("studioMenu()")
