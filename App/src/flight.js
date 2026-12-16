@@ -1,5 +1,5 @@
 paths.push('M4 20V8h16v12zM9 8V4h6v4M8 11v6m8-6v6','M12 16a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4zm-8-4a8 8 0 0 0 16 0M12 20v2','M20 5H4v14h16zM8 9h8M8 13h5','M4 12h16M12 4v16','M4 4h16v15l-8-5-8 5z','M3 11l7-1 6-7 2 1-3 7 6 4-1 2-7-2-4 5-2-1 1-5z','M12 20S2 14 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 6-10 12-10 12z')
-paths.push('M9 6l6 6-6 6','M5 9h14M5 15h14M10 4 8 20M16 4l-2 16')
+paths.push('M9 6l6 6-6 6','M5 9h14M5 15h14M10 4 8 20M16 4l-2 16','M5 12l5 5 9-10')
 const iconBtn=(i,label,fn,cls='')=>`<button aria-label="${label}" title="${label}" onclick="${fn}" class="symbol ${cls}">${ic(i)}</button>`
 const topics8=['Check-in','Boarding','Umbuchung','Gepäcksuche','Kundenservice','Lounge','Assistenz','Orientierung']
 function appearance(){
@@ -33,21 +33,56 @@ function areaBar(redraw){
  if(!areaList().some(([i])=>i===topic))topic=-1
  return `<div class="chips" role="group" aria-label="Bereich">${areaList().map(([i,t])=>`<button type="button" aria-pressed="${i===topic}" onclick="topic=studioTopic=${i};if(${i}>=0&&${i}<8)scene=storyArea=${i};${redraw}">${i===-1?'Alle Bereiche':esc(t)}</button>`).join('')}</div>`
 }
+// Version 26: Startseite als Tagesplan mit drei Schritten und einem Hauptknopf.
+const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return +d}
+function callOfDay(){
+ const calls=cards.filter(c=>c.t===10&&!c.muc&&!emergency(c))
+ return calls[Math.floor(Date.parse(day())/86400000)%calls.length]
+}
+function dayPlan(){
+ const due=reviews('due').filter(x=>!emergency(x.c))
+ const fresh=rankedStudy(pool('speak',-1).filter(x=>isWord(x.c)&&!hasWordStudy(x.c))).slice(0,10)
+ const newToday=db.days[day()]?.newWords||0
+ const call=callOfDay(),callDone=['pa','make'].some(m=>(db.history[call.id+':'+m]?.fs?.at||0)>=todayStart())
+ return [
+  {title:'Wiederholungen',done:!due.length,sub:due.length?due.length+' fällig · ca. '+Math.max(1,Math.round(due.length*.4))+' Min.':'Alles erledigt',go:"runReview('due')"},
+  {title:'Neue Wörter',done:!fresh.length,sub:fresh.length?fresh.length+(fresh.length===1?' Wort':' Wörter')+' · ca. '+Math.max(1,Math.round(fresh.length*.6))+' Min.':newToday?newToday+' neue Wörter gelernt':'Keine neuen Wörter offen',go:'startFreshWords()'},
+  {title:'Hören und sprechen',done:callDone,sub:callDone?'Durchsage des Tages geschafft':'Durchsage des Tages · ca. 2 Min.',go:'startCallOfDay()'}
+ ]
+}
+function startFreshWords(){
+ const items=rankedStudy(pool('speak',-1).filter(x=>isWord(x.c)&&!hasWordStudy(x.c))).slice(0,10)
+ if(!items.length)return toast('Heute sind keine neuen Wörter mehr offen.')
+ begin(items,'speak')
+}
+function startCallOfDay(){const c=callOfDay();begin([{c,m:'pa'},{c,m:'make'}],'mix')}
+function ringSvg(value,max){
+ const r=42,len=2*Math.PI*r,part=Math.min(1,max?value/max:0)
+ return `<svg class="dayRing" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}"/><circle class="fill" cx="50" cy="50" r="${r}" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${(len*(1-part)).toFixed(1)}"/></svg>`
+}
+function greeting(){
+ const h=new Date().getHours()
+ return (h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend')+', Na'
+}
 function home(){
- const due=reviews('daily').length+reviews('calls').length
- const fresh=rankedStudy(all().filter(isWord).map(c=>({c,m:'speak'}))).filter(x=>!hasWordStudy(x.c)).length
- const m=minutes(),s=streak()
- page(0,[home],`<div class="departure">
- <div class="sky"><h1>Na, ready for take-off?</h1></div>
- <div class="pass20">
- <div class="line"><strong>${m>=db.goal?'Tagesziel erreicht':'Dein Tagesziel'}</strong><span>${m} von ${db.goal} Min.${s?' · '+s+(s===1?' Tag':' Tage')+' in Folge':''}</span></div>
- <progress aria-label="Tagesziel" max="${db.goal}" value="${Math.min(m,db.goal)}"></progress>
- <div class="dailyStart">${btn(ic(8)+'Tagestraining starten',"start('mix')",'yellow')}</div>
- <button type="button" class="textLink" onclick="dailyMenu()">Tagestraining anpassen</button></div></div>
- <div class="lobby">
- ${resumeButton()}
- <div class="counts20">${btn('<b>'+due+' fällig</b><small>Wiederholungen</small>',"reviewMenu('due')")}${btn('<b>'+fresh+' neu</b><small>Wörter lernen</small>',"openTab(2)")}</div>
- <div class="list">${item('navy',10,'Meine Schicht','5, 10 oder 15 Minuten am Flughafen','shiftMenu()')}</div>
+ const m=minutes(),s=streak(),goalLeft=Math.max(0,db.goal-m),steps=dayPlan(),next=steps.findIndex(x=>!x.done)
+ const mood=m>=db.goal?'Tagesziel erreicht':m===0?'Bereit für heute?':goalLeft<=2?'Fast geschafft':'Gut unterwegs'
+ const open=validResume(pending)
+ let main
+ if(open){const p=pending;main=btn(ic(8)+'<span>Runde fortsetzen<small>'+esc(roundTitle(p))+' · '+((p.type==='cards'?p.index:p.i)+1)+' von '+p.items.length+'</small></span>','resumeLast()','yellow wide mainAction')}
+ else if(next>=0)main=btn(ic(8)+'Weiter mit Schritt '+(next+1),steps[next].go,'yellow wide mainAction')
+ else main=btn(ic(8)+'Weiter üben · Tagestraining',"start('mix')",'yellow wide mainAction')
+ const others=shelf.filter(validResume)
+ page(0,[home],`<div class="today">
+ <div class="hello"><small>${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</small><h1>${greeting()}</h1></div>
+ <section class="goalCard"><div class="ringBox">${ringSvg(m,db.goal)}<span><b>${m}</b><small>/ ${db.goal} Min.</small></span></div>
+ <div class="goalText"><b>${mood}</b><small>${m>=db.goal?'Alles Weitere ist ein Bonus.':'Noch '+goalLeft+(goalLeft===1?' Minute':' Minuten')+' bis zum Tagesziel'}</small>${s?`<small class="streak">${ic(15)} ${s} ${s===1?'Tag':'Tage'} in Folge</small>`:''}</div></section>
+ <h2 class="planHead">Dein Plan für heute</h2>
+ <div class="plan" role="list">${steps.map((x,i)=>`<button role="listitem" class="step ${x.done?'done':i===next?'now':''}" onclick="${x.go}"><i>${x.done?ic(19):i+1}</i><span>${x.title}<small>${x.sub}</small></span></button>`).join('')}</div>
+ ${main}
+ ${open?`<div class="roundLinks">${btn('Von vorn','restartLast()','textLink')}${btn('Runde beenden','dropRound()','textLink')}</div>`:''}
+ ${others.length?'<details class="moreRounds"><summary>Weitere Runden fortsetzen · '+others.length+'</summary>'+others.map(p=>btn(roundTitle(p)+' · '+((p.index??p.i)+1)+' / '+p.items.length,'selectRound('+shelf.indexOf(p)+')','wide reviewItem')).join('')+'</details>':''}
+ <button class="shiftBanner" onclick="shiftMenu()"><i>${ic(10)}</i><span>Meine Schicht<small>Bereit für einen Probedienst?</small></span>${ic(17)}</button>
  <button class="cloudLink" id="cloudStatus" onclick="settings()" ${cloudCalm()?'hidden':''}><span>${esc(cloudText)}</span></button></div>`)
 }
 // Der Abgleich-Hinweis erscheint auf der Startseite nur, wenn etwas zu tun ist.

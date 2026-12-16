@@ -41,3 +41,46 @@ main>.line:first-child{flex-wrap:nowrap;justify-content:space-between}
 main>label,main>.study>label{margin-top:10px}
 #addRow[hidden]{display:none}
 .choice+.lead,.chips+.lead{margin-top:10px}
+/* Version 26 · Startseite „Tagesplan“ */
+body.landing{background:var(--wash)!important}
+.landing header{background:transparent!important;color:var(--ink)!important;padding:12px 18px 0}
+.landing header .logo{color:var(--ink)!important}
+.landing header #settings{background:var(--soft)!important;color:var(--ink)!important}
+.landing nav{background:var(--wash)!important}.landing nav button{color:var(--muted)!important}.landing nav [aria-current]{background:var(--soft)!important;color:var(--ink)!important}
+@media(max-width:820px){.landing nav{background:var(--paper)!important}}
+.today{padding:4px 16px 0;max-width:640px;margin:auto}
+.hello small{display:block;color:var(--muted);font-size:.9rem;font-weight:600}
+.hello h1{margin:2px 0 14px;font-size:1.75rem;letter-spacing:-.5px}
+.goalCard{display:flex;align-items:center;gap:16px;background:var(--paper);border:1px solid var(--edge);border-radius:20px;padding:16px!important;margin:0;box-shadow:none}
+.ringBox{position:relative;flex:none;width:86px;height:86px;display:grid;place-items:center}
+.dayRing{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dayRing circle{fill:none;stroke:var(--bar);stroke-width:9}
+.dayRing .fill{stroke:#102850;stroke-linecap:round;transition:stroke-dashoffset .6s}
+[data-theme=dark] .dayRing .fill{stroke:var(--gold)}
+.ringBox span{display:flex;flex-direction:column;align-items:center;line-height:1}
+.ringBox b{font-size:1.6rem}.ringBox small{font-size:.75rem;color:var(--muted);margin-top:2px}
+.goalText{display:flex;flex-direction:column;gap:3px}.goalText b{font-size:1.15rem}.goalText small{color:var(--muted);font-size:.9rem}
+.goalText .streak{display:flex;align-items:center;gap:5px;color:#9a5b00!important;font-weight:700}
+[data-theme=dark] .goalText .streak{color:#ffc95a!important}
+.streak svg{width:16px;height:16px}
+.planHead{font-size:1.05rem;margin:22px 4px 8px}
+.plan{background:var(--paper);border:1px solid var(--edge);border-radius:20px;overflow:hidden}
+.step{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper)!important;color:var(--ink);padding:13px 16px;border-radius:0;font-weight:650;font-size:1rem;min-height:64px;box-shadow:none}
+.step+.step{border-top:1px solid var(--edge)}
+.step i{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--muted)}
+.step i svg{width:18px;height:18px}
+.step span{flex:1;min-width:0}.step small{display:block;font-weight:450;color:var(--muted);font-size:.86rem;margin-top:2px}
+.step.done i{background:#1f8a63;border-color:#1f8a63;color:#fff}
+.step.done span{color:var(--muted)}
+.step.now i{background:var(--gold);border-color:var(--gold);color:#102850}
+.mainAction{margin:16px 0 0;min-height:54px;font-size:1.02rem;border-radius:16px}
+.mainAction svg{fill:currentColor}
+.roundLinks{display:flex;justify-content:center;gap:4px}.roundLinks .textLink{width:auto;padding:6px 12px}
+.moreRounds{margin:8px 0 0}
+.shiftBanner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#102850!important;color:#fff!important;border-radius:20px;padding:14px 16px;margin:18px 0 0;font-weight:650;min-height:64px}
+.shiftBanner i{flex:none;width:36px;height:36px;border-radius:11px;background:var(--gold);color:#102850;display:grid;place-items:center}
+.shiftBanner i svg{width:20px;height:20px}.shiftBanner span{flex:1}.shiftBanner small{display:block;font-weight:450;color:#c9d5ee;font-size:.86rem}
+.shiftBanner>svg{width:18px;height:18px;opacity:.7}
+[data-theme=dark] .shiftBanner{background:#1d335a!important}
+.today .cloudLink{margin-top:12px}
+.mainAction span{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2}.mainAction small{font-weight:500;font-size:.82rem;opacity:.85;margin-top:2px}

@@ -4,6 +4,14 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 16.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 26 · Startseite als Tagesplan · 16.12.2026
+
+- Neue Startseite: Datum und Begrüßung, Ring mit den Minuten des Tagesziels und der Serie, darunter „Dein Plan für heute“ mit drei Schritten und Häkchen: Wiederholungen (fällige Aufgaben), Neue Wörter (im Rahmen des Tageslimits) und Hören und sprechen (Durchsage des Tages, eine von 16 Kurzansagen, wechselt täglich).
+- Ein gelber Hauptknopf zeigt den nächsten Schritt: offene Runde fortsetzen, sonst den nächsten offenen Schritt, nach Abschluss das gemischte Tagestraining. Meine Schicht als dunkles Band darunter. Heller, ruhiger Kopf statt dunkelblauem Bild.
+- „Tagestraining anpassen“ bleibt unter Einstellungen › Lernen › Kategorien und Durchsagen. Lernstand und Sicherungsformat unverändert.
+- Geprüft mit Node 24 über Tests/start.cjs (alle Prüfungen bestanden, neuer Test für den Tagesplan). Browserprüfung in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel: keine verdeckten Knöpfe, kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 25 · Einheitliche Bewertung mit vier Stufen · 16.12.2026
 
 - Alle Übungen bewerten jetzt mit Nochmal, Schwer, Gewusst und Leicht und zeigen, wann die Aufgabe wiederkommt. Die frühere Dreierwahl (Nochmal, Mit Hilfe, Sicher) bei Durchsagen, Gesprächen, Audiomodus, Flugdaten und Meine Schicht entfällt.

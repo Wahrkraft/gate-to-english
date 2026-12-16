@@ -78,3 +78,7 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 ## Erledigt in Version 25
 
 - [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
+
+## Erledigt in Version 26
+
+- [x] Startseite als Tagesplan mit drei Schritten, Ring für das Tagesziel und einem Hauptknopf.
