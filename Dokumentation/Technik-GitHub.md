@@ -1,0 +1,26 @@
+# Gate to English · Technik seit Version 22 (GitHub Pages)
+
+Ergänzung zur Technischen-Dokumentation.pdf (Stand Version 21). Wo sich beide widersprechen, gilt dieses Dokument.
+
+## Aufbau
+
+- **Quellcode:** öffentliches Repository Wahrkraft/gate-to-english. Quellen in `App/src`, Sprachpaket in `App/audio` (`lines.json` mit 621 Texten, `clips.json` mit 2.484 WebM/Opus-Clips als Base64, je Text die Stimmen Emma, George, Heart, Michael).
+- **Build:** `node build.cjs` in `App/` erzeugt `App/dist/`: index.html, Skripte und Styles (mit Versionsanhang `?v=…` gegen veraltete Dateien in Safari) und `speech/<pack>/<nummer>.webm`. Clip-Nummer = 4 × Textindex + Stimme. Alle Pfade sind relativ, weil die Seite im Unterordner `/gate-to-english/` liegt.
+- **Veröffentlichung:** GitHub Actions (`.github/workflows/pages.yml`). Bei jedem Push auf `main` laufen alle Prüfungen mit Node 24, danach wird `App/dist` auf GitHub Pages veröffentlicht. Pull Requests werden nur geprüft.
+- Entfallen sind Worker, D1-Datenbank, `drizzle/` und die ChatGPT-Anmeldung.
+
+## Speichermethode
+
+- **Gerät:** `localStorage`. Ohne Token wie bisher unter `gateEnglish1` (reiner Lernstand). Mit Token unter `gate-v7-github` als `{rev, dirty, data, saved, token}`. Fortsetzen unter `gate-resume-2` bzw. `gate-resume-2-github`. Der Token liegt unter `gate-github-token`, sein Ablaufdatum unter `gate-github-token-ablauf`.
+- **GitHub:** private Datei `lernstand.json` im Repository Wahrkraft/gate-to-english-daten:
+  `{"format":"gate-to-english-lernstand","rev":N,"saved":<ms>,"data":{…Lernstand ohne Geräteeinstellungen…}}`
+  Geräteeinstellungen (Stimme, deutsche Stimme, Farben, Schriftgröße) bleiben auf dem Gerät, wie bisher.
+- **Schreiben:** Die App liest zuerst den aktuellen Stand. Nur wenn dessen `rev` dem erwarteten Stand entspricht, schreibt sie über die Contents-API mit dem `sha` der gelesenen Datei. GitHub lehnt veraltete `sha` ab. Beides führt wie früher zur Konfliktauswahl. Jeder Schreibvorgang ist ein Commit mit der Nachricht „Lernstand N · …“.
+- **Abgleich:** 3 Sekunden nach einer Änderung, beim Verlassen der App, beim Zurückkehren und alle 20 Sekunden bei geöffneter App. Bei Dateien über 1 MB wird der Inhalt über die Blob-API nachgeladen.
+- **Sicherungen:** Commit-Historie von `lernstand.json`, die letzten 30 sind in der App wählbar. Die JSON-Sicherung („Sicherung herunterladen/laden“) ist unverändert kompatibel.
+
+## Prüfungen
+
+`node Tests/start.cjs` im Projektordner baut die App in einem temporären Ordner und führt aus: Build, `scripts/validate-artifact.mjs` (statische Fassung), `scripts/cloud-test.mjs` (Abgleich mit nachgebildetem GitHub, Import), `scripts/voices-test.mjs` (Stimmen, alle Clips), `pruefung.cjs`, `fortsetzen.cjs`, `inhalt.cjs` (Fingerabdruck aller Inhalte gegen `Tests/inhalt-v21.json`). Einen echten Export zusätzlich prüfen: `GATE_EXPORT=/pfad/export.json node scripts/cloud-test.mjs` im Ordner `App` nach dem Build. Echte Exporte nie ins Repository legen.
+
+Werden Inhalte bewusst geändert, den Fingerabdruck mit `node Tests/inhalt.cjs --schreiben` neu festhalten und die Änderung in der Versionshistorie nennen.

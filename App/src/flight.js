@@ -1,0 +1,281 @@
+paths.push('M4 20V8h16v12zM9 8V4h6v4M8 11v6m8-6v6','M12 16a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4zm-8-4a8 8 0 0 0 16 0M12 20v2','M20 5H4v14h16zM8 9h8M8 13h5','M4 12h16M12 4v16','M4 4h16v15l-8-5-8 5z','M3 11l7-1 6-7 2 1-3 7 6 4-1 2-7-2-4 5-2-1 1-5z','M12 20S2 14 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 6-10 12-10 12z')
+const iconBtn=(i,label,fn,cls='')=>`<button aria-label="${label}" title="${label}" onclick="${fn}" class="symbol ${cls}">${ic(i)}</button>`
+const topics8=['Check-in','Boarding','Umbuchung','Gepäcksuche','Kundenservice','Lounge','Assistenz','Orientierung']
+function appearance(){
+ let el=document.documentElement
+ if(el){el.dataset.theme=db.theme==='dark'?'dark':'light';el.style.fontSize=db.big?'115%':'100%'}
+}
+function prefs(){
+ return `<section class="prefs"><h2>Anzeige</h2>${pick('Farben','theme',[['light','Hell'],['dark','Dunkel']],db.theme||'light','db.theme=this.value;appearance();save()')}${pick('Schriftgröße','size',[[0,'Standard'],[1,'Groß']],+!!db.big,'db.big=!!+this.value;appearance();save()')}</section>`
+}
+const focusPage=()=>{document.body?.classList.add('focus');scrollTo(0,0)}
+function flightGoal(){
+ let m=minutes(),s=streak()
+ return `<div class="daily2"><div><div class="line"><strong>${m} / ${db.goal} Min.</strong>${btn(m>=db.goal?'Ziel erreicht':'Tagesziel','settings()')}</div><progress max="${db.goal}" value="${Math.min(m,db.goal)}"></progress></div><b>${ic(15)} ${s?s+(s===1?' Tag':' Tage')+'<small>in Folge</small>':'Heute<small>durchstarten</small>'}</b></div>`
+}
+const routes=[
+ [11,'Sprechen','Aufnehmen, nachsprechen und Sätze verändern','studioMenu()'],
+ [7,'Hören','Hörverständnis, Audiomodus und Flugdaten',"branch('hear')"],
+ [6,'Durchsagen','Kurzansagen, München und wechselnde Flüge','announcements()'],
+ [3,'Gespräche','Rollenspiele, spontan antworten und Rückfragen',"branch('talk')"],
+ [10,'Meine Schicht','5, 10 oder 15 Minuten am Flughafen','shiftMenu()'],
+ [2,'Vokabeln','Wörter lernen und wiederholen',"branch('words')"],
+ [12,'Arbeitsplätze','Alle acht Bereiche im Bodenservice','workplaces()']
+]
+function home(){
+ const due=reviews('daily').length+reviews('calls').length
+ const fresh=rankedStudy(all().filter(isWord).map(c=>({c,m:'speak'}))).filter(x=>!hasWordStudy(x.c)).length
+ const m=minutes()
+ page(0,[home],`<div class="departure">
+ <div class="sky"><h1>Na, ready for take-off?</h1></div>
+ <div class="pass20">
+ <div class="line"><strong>${m>=db.goal?'Tagesziel erreicht':'Dein Tagesziel'}</strong><span>${m} von ${db.goal} Min.</span></div>
+ <progress aria-label="Tagesziel" max="${db.goal}" value="${Math.min(m,db.goal)}"></progress>
+ <div class="dailyStart">${btn(ic(8)+'Tagestraining starten',"start('mix')",'yellow')}${iconBtn(5,'Kategorien und Durchsagen wählen','dailyMenu()')}</div></div></div>
+ <div class="lobby">
+ ${resumeButton()}
+ <div class="counts20">${btn('<b>'+due+' fällig</b><small>Wiederholungen</small>',"reviewMenu('due')")}${btn('<b>'+fresh+' neu</b><small>Vokabeln lernen</small>',"topic=-1;wordDirection='speak';branch('words')")}</div>
+ <h2>Direkt einsteigen</h2>
+ <div class="destinations">${routes.slice(0,6).map(([i,title,,action])=>tile(i,title,'',action)).join('')}</div>
+ <button class="cloudLink" id="cloudStatus" onclick="settings()"><span>${esc(cloudText)}</span></button>
+ <details><summary>So lernst du</summary>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst. Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste. Bereits erfasste Ergebnisse bleiben erhalten.</details></div>`)
+}
+function practice(){
+ page(1,[practice],'<h1>Üben</h1><div class="catalog">'+routes.map(r=>tile(...r)).join('')+
+ tile(9,'Gezielt wiederholen',reviews('weak').length+' zum Festigen',"reviewMenu()")+'</div>')
+}
+const heading=label=>'<h1>'+label+'</h1>'
+const topicPicker=()=>pick('Thema für Kartenübungen','topic',topicList().filter(([i])=>i!==10),topic,'topic=+this.value')
+function branch(k){
+ if(k==='words')return wordMenu()
+ const talk=k==='talk'
+ const items=talk?[
+ [3,'Spontan antworten','5 Fragen mit optionalem Zeitlimit','quickReply()'],
+ [10,'Rollenspiele','Vier Schritte pro Gespräch',"sets('dialog')"],
+ [3,'Gespräche mit Rückfragen','Du bestimmst den Verlauf','storyMenu()'],
+ [7,'Nachfragen und absichern','Missverständnisse klären','clarityMenu()'],
+ [1,'ChatGPT-Tutor','Ein freies Gespräch vorbereiten','tutor()']
+ ]:[[7,'Flugdaten üben','Flugnummern, Uhrzeiten und Buchstaben','drillMenu()']]
+ const modes=talk?['role']:['listen','audio']
+ page(1,[branch,k],heading(talk?'Gespräche':'Hören')+'<div class="catalog">'+items.map(r=>tile(...r)).join('')+'</div>'+
+ topicPicker()+'<div class="catalog">'+modes.map(m=>tile(talk?3:7,titles[m],{role:'Dem Fluggast antworten',listen:'Hören und Bedeutung nennen',audio:'Englisch, Pause, Deutsch'}[m],"start('"+m+"',topic)")).join('')+'</div>')
+}
+function studioMenu(){
+ studioTopic=topic
+ showStudioMenu()
+}
+function showStudioMenu(){
+ page(1,[showStudioMenu],heading('Sprechtraining')+topicPicker()+`<div class="quick">${tile(11,'Aufnehmen','Stimme vergleichen',"setup('record')")}${tile(1,'Shadowing','Fünf Phasen',"setup('shadow')")}${tile(12,'Sätze verändern','5 Varianten je Satz',"sets('variation')")}</div>
+ ${tile(7,'Kurz nachsprechen','Einmal hören und selbst bewerten',"start('echo',topic)")}
+ <details><summary>So funktioniert das Sprechtraining</summary><p>Beim Vergleich hörst du Vorbild, eigene Aufnahme und nochmals das Vorbild. Beim Shadowing sprichst du in fünf Phasen zunehmend selbstständig.</p>Deine Sprechzeit zählt ab der ersten abgeschlossenen Aufgabe. Die Wiederholungstermine bleiben unverändert.</details>`)
+}
+function setup(kind,selected=topic){
+ studioTopic=selected
+ page(1,[setup,kind],heading(kind==='shadow'?'Shadowing':'Aufnehmen')+pick('Thema','st',topicList().map(([i,t])=>[i,i===-1?'Alle Themen außer Durchsagen':t]),studioTopic,'studioTopic=+this.value')+`<p>${kind==='shadow'?'Hör zu, sprich zweimal nach, sprich mit und versuche es zuletzt ohne Text.':'Höre das Vorbild und nimm deine Stimme auf. Das Mikrofon wird erst bei „Aufnehmen“ aktiviert.'}</p>${btn('Runde starten',"studioStart('"+kind+"')",'yellow wide')}`)
+}
+function sets(k){
+ page(1,[sets,k],heading(k==='dialog'?'Rollenspiele':'Sätze verändern')+(k==='dialog'?tile(3,'Gespräche mit Rückfragen','Du bestimmst den Verlauf','storyMenu()'):'')+`<p>${k==='dialog'?'Du arbeitest am Flughafen. Hör zu und antworte dem Fluggast laut auf Englisch.':'Formuliere fünf Varianten eines Satzes und vergleiche deine Antworten mit dem Beispiel.'}</p><div class="groups">${(k==='dialog'?dialogues:variations).map(([name],i)=>tile(k==='dialog'?3:1,name.split(' · ')[1],topics8[i],"openSet('"+k+"',"+i+")")).join('')}</div>`)
+}
+const cardStates=c=>Object.entries(db.history).filter(([k])=>k.startsWith(c.id+':')).map(([,h])=>h.level)
+function progressOf(t){
+ let list=all().filter(c=>c.t===t),seen=list.filter(c=>cardStates(c).length).length
+ return `<progress value="${seen}" max="${list.length||1}"></progress>${seen} von ${list.length} bewertet`
+}
+function workplaces(){page(1,[workplaces],heading('Arbeitsplätze')+'<div class="grid">'+topics8.map((t,i)=>tile([10,15,12,10,3,7,16,15][i],t,progressOf(i),'desk('+i+')')).join('')+'</div>')}
+const paGroups=[[1,9],[0,1,2,3,4,8,9,10,11,14],[5,6,7],[12],[5,6,7,14],[15],[2],[0,12,13]]
+function desk(i){
+ topic=studioTopic=i
+ page(1,[desk,i],heading(topics8[i])+`<p>${progressOf(i)}</p><div class="groups">
+ ${tile(3,'Rollenspiel',dialogues[i][0].split(' · ')[1],"openSet('dialog',"+i+")")}
+ ${tile(1,'Sätze verändern',variations[i][1],"openSet('variation',"+i+")")}
+ ${tile(6,'Durchsagen','Passende Ansagen für diesen Bereich','deskCalls('+i+')')}
+ ${tile(3,'Tutor','Situation mit ChatGPT üben','scene='+i+';tutor()')}</div>
+ <h2>Karten üben</h2><div class="quick">${['role','listen','audio','echo','speak','read'].map(m=>tile(8,titles[m],'',"start('"+m+"',"+i+")")).join('')}${['record','shadow'].map(k=>tile(11,k==='record'?'Aufnehmen':'Shadowing','',"studioStart('"+k+"')")).join('')}</div>`)
+}
+function deskCalls(i){page(1,[deskCalls,i],heading('Durchsagen')+paGroups[i].map(j=>`<section><h2>${get('pa'+j).title}</h2><div class="row">${btn('Hören',"single('pa"+j+"','pa')")}${btn('Ansagen',"single('pa"+j+"','make')")}</div></section>`).join(''))}
+let pending=null,shelf=[]
+const resumeKey='gate-resume-2'+(enabled?'-'+account:'')
+function checkpoint(p){
+ pending=p
+ saveShelf()
+ try{if(p)localStorage.setItem(resumeKey,JSON.stringify(p));else localStorage.removeItem(resumeKey)}catch{}
+}
+function rememberCards(){
+ checkpoint({type:'cards',mode,shift,replySeconds,index,round,good,again,coach,part,items:queue.map(({c,m,parts,planned})=>parts?[c.id,m,1]:planned?[c.id,m,2]:[c.id,m])})
+}
+function rememberSpeech(){
+ let s=studio
+ checkpoint({type:'speech',kind:s.kind,story:s.story,group:(s.kind==='dialog'?allDialogs:variations).indexOf(s.ids[0].group),items:s.ids.map(c=>c.id),i:s.i,done:s.done,completed:s.completed,elapsed:s.elapsed,billed:s.billed})
+}
+function validResume(p){
+ if(!p||!Array.isArray(p.items)||!p.items.length||p.items.length>40)return false
+ let int=n=>Number.isSafeInteger(n)&&n>=0
+ if(p.type==='cards')return [p.index,p.round,p.good].every(int)&&p.index<p.items.length&&Array.isArray(p.again)&&Object.hasOwn(titles,p.mode)&&p.items.every(row=>Array.isArray(row)&&get(row[0])&&Object.hasOwn(titles,row[1]))&&validShift(p)
+ return p.type==='speech'&&[p.i,p.done,p.elapsed,p.billed].every(int)&&p.i<p.items.length&&(p.story?validStory(p):['dialog','variation'].includes(p.kind)?int(p.group)&&p.items.length===(p.kind==='dialog'?allDialogs:variations)[p.group]?.at(-1).length:['record','shadow'].includes(p.kind)&&p.items.every(id=>get(id)))
+}
+
+function savedSeconds(p){
+ return p.mode==='role'&&replyChoices.some(([n])=>n===p.replySeconds)?p.replySeconds:null
+}
+function roundTitle(p){
+ if(p.story)return 'Gespräch · '+stories[p.story.area][0]
+ if(p.shift)return 'Meine Schicht · '+shiftLevels[p.shift.level]
+ if(p.type==='speech'&&p.kind==='dialog'&&p.group>=8)return allDialogs[p.group][0]
+ if(p.type==='speech')return studioNames[p.kind]
+ if(savedSeconds(p)!==null)return 'Spontan antworten'
+ return get(p.items[p.index][0])?.variable?'Wechselnde Flugdaten':titles[p.mode]
+}
+function activeButton(){
+ if(!validResume(pending))return ''
+ let p=pending,card=p.type==='cards'
+ return '<div class="resume">'+tile(8,'Übung fortsetzen',roundTitle(p)+' · '+((card?p.index:p.i)+1)+' von '+p.items.length,'resumeLast()')+ '<details class="moreRound"><summary>Rundenoptionen</summary><div class="againRow">'+btn('Von vorn','restartLast()')+btn('Beenden','dropRound()')+'</div></details></div>'
+}
+function restartLast(){
+ let p=pending
+ if(!validResume(p))return home()
+ if(p.type==='speech'){
+  checkpoint(null)
+  if(p.story)return startStory(p.story.area,p.story.person)
+  if(['dialog','variation'].includes(p.kind))return openSet(p.kind,p.group)
+  return studioStart(p.kind,p.items.map(get))
+ }
+ checkpoint(null)
+ const initial=p.items.slice(0,Math.max(1,p.items.length-p.again.length))
+ begin(initial.map(([id,m,parts])=>({c:get(id),m,planned:parts===2&&isWord(get(id)),parts:parts===1&&m==='make'&&!!get(id).muc})),p.mode,savedSeconds(p),p.shift?{...p.shift,ratings:[]}:null)
+}
+function dropRound(){if(confirm('Runde beenden? Bisherige Ergebnisse bleiben erhalten.')){checkpoint(null);home()}}
+function resumeLast(){
+ let p=pending
+ if(!validResume(p))return home()
+ if(p.type==='cards'){
+ queue=p.items.map(([id,m,parts])=>({c:get(id),m,planned:parts===2&&isWord(get(id)),parts:parts===1&&m==='make'&&!!get(id).muc}));index=p.index;shift=p.shift||null;mode=p.mode;replySeconds=savedSeconds(p);coach=[0,1,3].includes(p.coach)&&current().c.muc&&current().m==='make'?p.coach:2;part=coach===0&&Number.isInteger(p.part)&&p.part>=0&&p.part<sentenceParts(current().c,'en').length?p.part:0;again=p.again;round=p.round;good=p.good;auto=mode==='audio';ask()
+ }else{
+ if(p.story)return startStory(p.story.area,p.story.person,p)
+ let k=p.kind,group=(k==='dialog'?allDialogs:variations)[p.group]
+ let ids=group?group.at(-1).map(row=>({row,group,en:k==='dialog'?row[0]:group[1]})):p.items.map(get)
+ studioStart(k,ids,p)
+ }
+}
+function pauseRound(){
+ if(studio){endTime();rememberSpeech()}else rememberCards()
+ shift=null;replySeconds=null
+ auto=false
+}
+function leaveRound(){pauseRound();home()}
+let category='all'
+const fav=id=>(db.favs||[]).includes(id)
+function star(id){
+ db.favs=fav(id)?db.favs.filter(x=>x!==id):[...(db.favs||[]),id];save();results()
+}
+function library(){
+ page(2,[library],`<div class="line"><h1>Wortschatz</h1>${btn('Neu anlegen','addCard()','primary')}</div><div class="row wordActions">${btn('Vokabeln üben',"branch('words')",'mid')}${btn('CSV importieren','csvMenu()')}</div><input type="search" aria-label="Suche" placeholder="Englisch oder Deutsch suchen" value="${esc(searchTerm)}" oninput="searchTerm=this.value;results()">
+ <div class="selectors">${pick('Thema','filter',topicList(),filter,'filter=+this.value;results()')}${pick('Auswahl','cat',[['all','Alle'],['new','Neu'],['hard','Schwierig'],['fav','Favoriten'],['tutor','Für Tutor']],category,'category=this.value;results()')}</div><div id="results"></div>`)
+ results()
+}
+function results(){
+ let list=all().filter(c=>{
+ if(filter>=0&&filter!==c.t||![c.en,c.de,c.q,c.title].join(' ').toLowerCase().includes(searchTerm.toLowerCase()))return false
+ let h=cardStates(c)
+ return category==='all'||category==='fav'&&fav(c.id)||category==='new'&&!h.length||category==='hard'&&h.includes(0)||category==='tutor'&&db.marks.includes(c.id)
+ })
+ $('#results').innerHTML=`<small>${list.length} Einträge · Text antippen zum Üben<br>Herz für Favoriten · Stern für den Tutor${filter>=0?progressOf(filter):''}</small>`+list.map(c=>`<div class="word">
+ <div class="wordline">${iconBtn(7,'Anhören',"say(get('"+c.id+"').en)")}<button class="wordtext" onclick="single('${c.id}','${c.t===10?'pa':c.q?'role':'speak'}')"><strong lang="en">${esc(c.en)}</strong><small>${esc(c.de)}</small>${c.imported?'<small>Import · '+new Date(c.imported).toLocaleDateString('de-DE')+'</small>':''}</button>
+ ${iconBtn(16,fav(c.id)?'Aus Favoriten entfernen':'Als Favorit merken',"star('"+c.id+"')",fav(c.id)?'chosen':'')}${iconBtn(9,db.marks.includes(c.id)?'Vom Tutor entfernen':'Für Tutor merken',"toggleMark('"+c.id+"',this);results()",db.marks.includes(c.id)?'chosen':'')}</div>
+ ${c.t===11?'<div class="row">'+btn('Bearbeiten',"editOwn('"+c.id+"')")+btn('Löschen',"deleteOwn('"+c.id+"')")+'</div>':''}</div>`).join('')
+}
+function editOwn(id){
+ let c=get(id)
+ if(c?.t!==11)return
+ addCard(id)
+ for(let k of ['en','de','q'])$('#'+k).value=c[k]
+ $('main h1').textContent='Eintrag bearbeiten'
+ $('main form').onsubmit=e=>{
+ e.preventDefault()
+ let [en,de,q]=['en','de','q'].map(k=>$('#'+k).value.trim())
+ if(!en||!de||all().some(x=>x.id!==id&&x.en===en&&x.de===de))return toast('Bitte einen vollständigen, eindeutigen Eintrag verwenden.')
+ Object.assign(c,{en,de,q});save();category='all';searchTerm='';library()
+ }
+}
+function deleteOwn(id){
+ if(get(id)?.t!==11||!confirm('Eigene Karte und ihre Bewertungen wirklich löschen?'))return
+ db.own=db.own.filter(c=>c.id!==id);db.marks=db.marks.filter(x=>x!==id);db.favs=(db.favs||[]).filter(x=>x!==id)
+ for(let k of Object.keys(db.history))if(k.startsWith(id+':'))delete db.history[k]
+ pruneRounds()
+ if(!db.own.length&&filter===11)filter=-1
+ if(!db.own.length&&topic===11)topic=-1
+ save();library()
+}
+function learningSummary(){
+ const now=Date.now(),tomorrow=new Date(now)
+ tomorrow.setHours(24,0,0,0)
+ const later=new Date(tomorrow);later.setDate(later.getDate()+1)
+ const dates=Object.values(db.history).map(h=>h.due).filter(Number.isFinite)
+ const words=all().filter(isWord)
+ const stable=words.filter(c=>{
+  const seen=['speak','read'].map(m=>db.history[c.id+':'+m]).filter(Boolean)
+  return seen.length&&seen.every(h=>h.level>=2&&h.last!==0)
+ }).length
+ return {stable,words:words.length,due:dates.filter(t=>t<=now).length,today:dates.filter(t=>t>now&&t<+tomorrow).length,tomorrow:dates.filter(t=>t>=+tomorrow&&t<+later).length,next:dates.reduce((a,t)=>t>now&&t<a?t:a,Infinity)}
+}
+function learningOutlook(){
+ const s=learningSummary()
+ return `<section class="outlook"><div class="line"><h2>Vokabeln gefestigt</h2><b>${s.stable} / ${s.words}</b></div>
+ <progress aria-label="Gefestigte Vokabeln" value="${s.stable}" max="${s.words||1}"></progress>
+ <small>Mindestens Stufe 2 in jeder bisher geübten Übersetzungsrichtung.</small>
+ <h2>Deine Wiederholungen</h2><div class="forecast">
+ ${btn('<b>'+s.due+'</b><small>Jetzt fällig</small>',"reviewMenu('due')")}
+ <div><b>${s.today}</b><small>Später heute</small></div><div><b>${s.tomorrow}</b><small>Morgen</small></div></div>
+ <small>${s.next===Infinity?'Weitere Termine entstehen beim Üben.':'Nächster Termin · '+stamp(s.next)}</small></section>`
+}
+function stats(){
+ let days=Object.entries(db.days),sum=k=>days.reduce((a,[,d])=>a+(d[k]||0),0),practiceSum=k=>days.reduce((a,[,d])=>a+(d.practice?.[k]||0),0)
+ let n=sum('total'),recorded=practiceSum('record'),sp=['record','shadow','dialog','variation'].reduce((a,k)=>a+practiceSum(k),0),p=n+sp,daysCount=days.length
+ let secure=all().filter(c=>{let h=cardStates(c);return h.length&&Math.min(...h)>=2}).length
+ let counts=[[sp,'Sprechübungen'],[sum('dialogs'),'Ganze Dialoge'],[sum('calls'),'Durchsagen bewertet'],[secure,'Karten gefestigt']]
+ let week=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()+i-6);return [d.toLocaleDateString('de-DE',{weekday:'short'}),db.days[day(d)]?.seconds||0]})
+ let peak=Math.max(60,...week.map(r=>r[1]))
+ let badges=[...shiftBadgeNames.map((name,i)=>[name,'Schichten',shiftTotal(),[1,5,10][i]]),['First Boarding Pass','Erste Übung',p,1],['Funkprofi','Sprechübungen',sp,20],['Ready for Take-off','Aufgaben',p,50],['Voice Professional','Aufnahmen',recorded,50],['Announcement Expert','Durchsagen bewertet',sum('calls'),30],['Frequent Flyer','Lerntage',daysCount,20],['Ground Service Expert','Bereiche mit bewerteten Karten',topics8.filter((_,i)=>cards.some(c=>c.t===i&&cardStates(c).length)).length,8],['Gate-Profi','Durchsagen bewertet',sum('calls'),10],['Vielfliegerin','Tage in Folge',bestRun(),3],['Reiseflughöhe','Selbst gewusst',sum('correct'),50],['Langstrecke','Minuten',Math.floor(sum('seconds')/60),100]]
+ page(4,[stats],`<h1>Mein Flugbuch</h1>${flightGoal()}<p>Abgeschlossene Schichten · ${shiftTotal()}</p>
+ <section><div class="line"><b>Letzte 7 Tage</b><small>${Math.floor(week.reduce((s,r)=>s+r[1],0)/60)} Min.</small></div>
+ <div class="week">${week.map(([d,v])=>`<div><small>${v&&v<60?'<1':Math.floor(v/60)}</small><i style="height:${v?Math.max(4,80*v/peak):2}px"></i><small>${d}</small></div>`).join('')}</div></section>
+ ${learningOutlook()}<div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>
+ <p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><section><div class="tag">Deine Flugroute · ${p} Aufgaben</div><div class="route">${['FRA','LHR','JFK','HND'].map((a,i)=>`<span class="${p>=[0,25,75,150][i]?'landed':''}">${a}<small>${[0,25,75,150][i]}</small></span>`).join('')}<b style="left:${Math.min(100,p<25?p/25*33:p<75?33+(p-25)/50*34:67+(p-75)/75*33)}%">${ic(15)}</b></div><small>Frankfurt · London · New York · Tokio</small></section>
+ <details><summary>Fortschritt am Arbeitsplatz</summary>${topics8.map((t,i)=>`<p><b>${t}</b>${progressOf(i)}</p>`).join('')}<small>Gefestigt bedeutet mindestens Stufe 2 in jeder bisher geübten Richtung.</small></details>
+ <details class="medals"><summary>Auszeichnungen · ${badges.filter(([,a,v,b])=>v>=b).length} / ${badges.length}</summary><div class="grid">${badges.map(([t,l,v,b])=>`<div class="tile ${v>=b?'earned':''}"><i>${ic(v>=b?9:15)}</i><span>${t}<small>${v>=b?'Erreicht':v+' / '+b} · ${l}</small></span></div>`).join('')}</div>
+ </details><details><summary>Alle Lerntage und Wiederholungen</summary><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>h.due<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
+}
+function bestRun(){
+ let best=0,n=0,prev=0
+ for(let d of Object.keys(db.days).sort()){let t=Date.parse(d);n=t-prev===86400000?n+1:1;best=Math.max(best,n);prev=t}return best
+}
+
+function saveShelf(){
+ try{localStorage.setItem(resumeKey+'-more',JSON.stringify(shelf))}catch{}
+}
+function pruneRounds(){
+ shelf=shelf.filter(validResume)
+ checkpoint(validResume(pending)?pending:null)
+}
+function clearRounds(){shelf=[];checkpoint(null)}
+function parkRound(){
+ if(validResume(pending)){
+  shelf.unshift(pending)
+  shelf=shelf.slice(0,4)
+  checkpoint(null)
+ }
+}
+function selectRound(i){
+ const p=shelf.splice(i,1)[0]
+ if(!validResume(p))return home()
+ parkRound();checkpoint(p);resumeLast()
+}
+function resumeButton(){
+ const other=shelf.filter(validResume)
+ if(!other.length)return activeButton()
+ return activeButton()+'<details '+(!pending?'open':'')+'><summary>Weitere Runden fortsetzen · '+other.length+'</summary>'+
+ other.map(p=>{
+  const label=p.type==='cards'?roundTitle(p)+' · '+esc(get(p.items[p.index][0]).title||get(p.items[p.index][0]).de.slice(0,34)):roundTitle(p)
+  return btn(label+' · '+((p.index??p.i)+1)+' / '+p.items.length,'selectRound('+shelf.indexOf(p)+')','wide reviewItem')
+ }).join('')+'</details>'
+}
+startCloud()

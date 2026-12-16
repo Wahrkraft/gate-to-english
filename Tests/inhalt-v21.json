@@ -1,0 +1,98 @@
+{
+ "topics": {
+  "anzahl": 11,
+  "sha256": "27fa9016f4d72f8497c82e15e3a0f76d00b73e5d5e760964d5c3ef6f75adb926"
+ },
+ "cards": {
+  "anzahl": 266,
+  "sha256": "153f5a017825408fa7c2e2988ae2bd2c4154ca73c3aff7c57e816723974e8f4e"
+ },
+ "words": {
+  "anzahl": 1670,
+  "sha256": "2244d8860701ace9b8b62b002dd675b77e670923cfb0f01aa162a03ddd99b63f"
+ },
+ "calls": {
+  "anzahl": 4883,
+  "sha256": "0b3de7625fa40a84500d8305209379b680a19d94833c4f08b533db41924fa2f9"
+ },
+ "mucCalls": {
+  "anzahl": 27,
+  "sha256": "f31e4527b4a6f075deafa317130aac0193e7664ee9cda0881096bf9cf2b737f6"
+ },
+ "drillNames": {
+  "anzahl": 3,
+  "sha256": "d52859012166e3994fd940d617d794d5826b72b2797b9a8899c64c8dc7762e0e"
+ },
+ "drillData": {
+  "anzahl": 15,
+  "sha256": "fa44b8ec9b74f626ab6b171c7f72a7f80e14d037416e9eae6aa9aa0c70153dc4"
+ },
+ "sentenceCuts": {
+  "anzahl": 27,
+  "sha256": "57dd8936e63ec400a479b0405876969d703ac415b46e438ad8020ddf0338fc78"
+ },
+ "callHints": {
+  "anzahl": 27,
+  "sha256": "b5c5ce982a9aff40aa4180b8e7e2d0c8f0b7d5187c77f988c71279217365356a"
+ },
+ "flightPhrases": {
+  "anzahl": 18,
+  "sha256": "9d5add8c69c4a7604ed10b3c6fc4c55cfe484b61f40bb74e6f8dba122472c739"
+ },
+ "flightVariants": {
+  "anzahl": 0,
+  "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ "variations": {
+  "anzahl": 8,
+  "sha256": "bf8b06492542a314849e71384b0b4aabac2e7b5839137f434ede715fe9a7c247"
+ },
+ "dialogues": {
+  "anzahl": 8,
+  "sha256": "79563b2b27c23dba0b027e93eb54ca43687b3ad045fe38cc096672b7b9a96e5e"
+ },
+ "shadowPhases": {
+  "anzahl": 5,
+  "sha256": "0816fddef06cb2791c11cb3a5fa97a41a192a59feb9e9d525aa203953da936b4"
+ },
+ "studioNames": {
+  "anzahl": 4,
+  "sha256": "e139a8e8d303cd2e19f9da7e5f0184c3ec1fe923fa9292df784625ac09756a56"
+ },
+ "storyAdvice": {
+  "anzahl": 5,
+  "sha256": "d403152c325922a20f1062b0d4eb9955872de22ad942dc15084f4eebd1857da8"
+ },
+ "passengerTypes": {
+  "anzahl": 5,
+  "sha256": "83a188a6e403b2e757f1ba3823b634f888b940bbd9c04a5d6322389330c0b9db"
+ },
+ "stories": {
+  "anzahl": 8,
+  "sha256": "111d1182d4f95f0d8fdeac172586cb2902f0c8cee3e75d039993a9a946c87491"
+ },
+ "claritySets": {
+  "anzahl": 2,
+  "sha256": "e8fd75af84b7f4bf5ad6b2635a12f2f5113224578c99448a8990b58d409de92e"
+ },
+ "allDialogs": {
+  "anzahl": 10,
+  "sha256": "ab55f8b3cfdfb49e8d4474a4a406f846586116c3ce0c7e183209e5f6d1357d28"
+ },
+ "titles": {
+  "anzahl": 9,
+  "sha256": "d5c2b0d91ad90c5d8a4b501d622938a3b5e6e702e9bed9a406782d25c1446119"
+ },
+ "situations": {
+  "anzahl": 11,
+  "sha256": "b76584592e157d17508c57691dd4ada065e75c823ba19efc417adcad9adaf5b2"
+ },
+ "alleKarten": {
+  "anzahl": 266,
+  "sha256": "1a8a2a38690326acd057511eb551241d364ab6774642ecd0ef141a0a4ea23c00"
+ },
+ "sprachtexte": {
+  "anzahl": 621,
+  "sha256": "74bee952db5f37965b715bd2a440d3bcc02b5ae03b2a3c6642fe6b299e6ef306"
+ }
+}
