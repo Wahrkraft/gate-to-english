@@ -1,0 +1,4 @@
+App/dist/
+node_modules/
+*.zip
+Gate-English-*.json

@@ -1,0 +1,162 @@
+# Gate to English · Versionshistorie
+
+Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd
+
+Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+
+## Version 21 · Übungen und Flugbuch · 14.12.2026
+
+- Commit `2cfd0dbdadc3941bcb34b118c6493cb7c15e2bc2`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_9cda2c7b5c4c81919223405fd5e37c9c`
+- Kompakte Karten mit eigener Übersetzungszeile, kontrastreiche Bewertungen, gefestigte Wörter und Vorschau auf Wiederholungen im Flugbuch.
+- Build, Worker-, Audio-, Cloud- und Pakettests bestanden. Helle und dunkle mobile Darstellung, große Schrift, beide Lernrichtungen und Zählweise wurden geprüft.
+- Offen bleiben der Hörtest auf dem iPhone, der Mikrofontest und der Abgleich zwischen echten Geräten.
+
+## Version 20 · Startseite und Navigation · 14.12.2026
+
+- Commit `6f8f766a1a6cf945f93d32b2334833f560d51384`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_38855154473c8191933736427474d547`
+- Dunkelblauer Kopf mit persönlicher Begrüßung, sechs direkte Einstiege, gruppierte Trainings und fünf aufklappbare Einstellungsbereiche.
+- Build, Worker-, Audio-, Cloud- und Pakettests bestanden. Mobil wurden Startseite, Auswahl, Rückweg und Fortsetzen geprüft.
+- Offen bleiben der Hörtest auf dem iPhone, der Mikrofontest und der Abgleich zwischen echten Geräten.
+
+## Version 19 · Tagestraining und Vokabeln · 14.12.2026
+
+- Commit `cbe4a7cd05e04c1f308374e7e883ef6bd5093f17`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_61a3e8ca14888191924736fe4be00a86`
+- Mehrfachauswahl im Tagestraining und Durchsagen aus, ganz, Satz für Satz oder zufällig. Der Hinweis zum Antworten ohne Hilfen entfällt.
+- Klassische Karten mit vier Bewertungsstufen und Terminanzeige nach [FSRS-6](https://github.com/open-spaced-repetition/py-fsrs/blob/main/fsrs/scheduler.py). 90 Prozent Zielwert, zehn Minuten für Nochmal. Frühere Fälligkeiten bleiben erhalten. Die bisherige Stufe liefert beim ersten Übergang eine Näherung.
+- CSV-Import mit Vorschau, Dublettenprüfung und Zeitstempel. Fällige Vokabeln vor neuem Import und älterem Bestand, zufällige Reihenfolge pro Gruppe. Getrennte Lernrichtungen mit gemeinsamem Tageslimit. [CSV-Vorlage](Vokabelvorlage.csv).
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Geprüft wurden auch die Auswahl, Intervalle, das Limit nach Unterbrechung und die JSON-Sicherung. In der mobilen Vorschau Satztraining, Bewertung und Import einer neuen Karte neben einer Dublette getestet.
+- Offen bleiben der Hörtest auf dem iPhone, der Mikrofontest und der Abgleich zwischen echten Geräten.
+
+## Version 18 · Nachfragen und absichern · 14.12.2026
+
+- Commit `e4730e4a906be221359e7ef82ca7551093d73332`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_4e9a0b80aa688191904becd5de41becf`
+- Je fünf Situationen zum höflichen Nachfragen und zum Absichern von Angaben. Musterantworten mit Übersetzungen und 24 neue Clips für die vier vorhandenen Stimmen.
+- Flughafenatmosphäre für englische Hörbeispiele mit drei Lautstärken, standardmäßig aus. Lokale Einstellung je Konto und Gerät. D1, JSON, Freigabe und bisherige Sprachclips unverändert.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Alte Clip-Zuordnung verglichen, 24 neue Clips dekodiert. Mobile Vorschau mit Lautstärkeauswahl, Fortsetzen und Wechsel zwischen den Runden geprüft.
+- Offen bleiben der Hörtest auf dem iPhone, der Mikrofontest und der Abgleich zwischen echten Geräten.
+
+## Version 17 · Gespräche mit Rückfragen · 14.12.2026
+
+- Commit `4d166dbc505c43128146bf1f1fc7bd6a8674e3cd`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_52be369cc01881918a5f04af99d6250e`
+- Acht Situationen mit fünf Fluggasttypen und vier Gesprächsschritten. Nach der ersten Antwort bestimmt die Auswahl der Lernenden den weiteren Verlauf. Der gewählte Weg bleibt beim Fortsetzen lokal erhalten.
+- Optionaler Auftrag für ein freies Rollenspiel im ChatGPT-Sprachmodus mit Feedback am Ende. Die Lernende überträgt den Auftrag selbst. Keine Änderung an D1, Sicherungsformat oder Freigabe.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. 80 Gesprächsverläufe und 40 Aufträge geprüft. Im mobilen Browser Check-in mit Gepäck, Fortsetzen und Wechsel zum Auftrag durchgespielt.
+- Offen bleiben der freie Dialog in ChatGPT, der Test auf einem echten iPhone, der Hör- und Mikrofontest und der Abgleich zwischen echten Geräten.
+
+## Version 16 · Meine Schicht am Flughafen · 14.12.2026
+
+- Commit `a4358799e0bb98d899a89547077f514ce6435d0b`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_f6d4d203952c8191add2badfa238f70c`
+- Frühschicht mit 8, 14 oder 20 Aufgaben und drei Schwierigkeitsstufen. Fluggastgespräche, wechselnde Flugdaten und Boarding bis zum letzten Aufruf. Auf der höchsten Stufe wechseln die Stimmen und ein abschaltbarer Timer startet nach der Frage.
+- Auswertung der Selbstbewertungen, gezielte Wiederholung und Abzeichen für 1, 5 und 10 Schichten. Zwischenstand lokal je Konto, Tageszähler im bestehenden Lernstand einschließlich D1 und JSON.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Alle neun Kombinationen, Fortsetzen, Neustart, Wiederholungen und Sicherung geprüft. Kurze Schicht in mobiler Browseransicht mit fiktiven Daten durchgespielt.
+- Offen bleiben der Test auf einem echten iPhone, der Hör- und Mikrofontest und der Abgleich zwischen echten Geräten.
+
+## Version 15 · Wechselnde Flugdaten und spontane Antworten · 13.12.2026
+
+- Commit `dd7779bb644e2bca49bd1229186c9f4c8e3930c6`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_c979ddff95ec8191b5ab6fd1d77923ca`
+- 216 Kombinationen aus Flug und Ziel, Verspätung sowie Gate und Abflugzeit. Sechs Flüge je Runde mit Satztraining und kompletter Wiedergabe. 72 neue Clips, verlustfreie Verpackung der WebM-Daten.
+- Fünf spontane Fragen aus acht Arbeitsbereichen. Optionaler Timer nach der Frage. Lokale Runden merken Flugvarianten und Zeitlimit. Bewertungen wie bisher in D1 und JSON.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Alle 2460 Clips bytegenau verglichen und 72 neue dekodiert. Mobile Vorschau mit Countdown, Beispielantwort, Satzmodus und Fortsetzen geprüft.
+- Offen bleiben der Hörtest aller Varianten, die Prüfung auf einem echten iPhone und der reale Geräteabgleich. Keine inhaltliche Freigabe für dienstliche Verwendung.
+
+## Version 14 · Durchsagen am Stück sprechen · 13.12.2026
+
+- Commit `21585ad0b71be2d95157e7c797218ea78989229f`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_9b3b4dd503e88191b11a4bbdae69ba0a`
+- Nach der letzten Satzlösung startet „Gesamte Durchsage anhören“ die vollständige englische Ansage. Freies Sprechen mit optionalen Texten, Aufnahme und Vergleich. Die Bewertung zählt einmal pro Durchgang.
+- Lokales Fortsetzen über coach = 3. Keine Aufnahmen im Lernstand. D1, Sicherungen und Sprachpaket unverändert.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Für alle 27 Beispiele Übergang und vollständigen Sprechtext geprüft. Mobile Browseransicht mit Fortsetzen und Rückweg getestet.
+- Offen bleiben der Hörtest aller Varianten, die Prüfung auf einem echten iPhone und der reale Geräteabgleich. Keine inhaltliche Freigabe für dienstliche Verwendung.
+
+## Version 13 · Satzweise Selbstkontrolle · 13.12.2026
+
+- Commit `e28beb89d6b174491c8084963f253567491403b7`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_5f55685488e481919313196cdcf63c6c`
+- Bei „Satz für Satz“ erscheint zunächst nur der deutsche Satz. Erst „Lösung anzeigen“ zeigt und spricht den englischen Satz. „Nächster Satz“ wechselt zur nächsten deutschen Vorgabe. Selbstbewertung nach dem letzten Satz.
+- Fortsetzen speichert weiterhin die Satzposition, die Lösung bleibt verdeckt. Speicherformat, D1 und Sprachpaket unverändert.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Für alle 27 Ansagen deutschen Einstieg und Sprachausgabe nach Freigabe geprüft. Mobile Browseransicht mit vier Sätzen einschließlich Fortsetzen getestet.
+- Offen bleiben der Hörtest aller Varianten, die Prüfung auf einem echten iPhone und der reale Geräteabgleich. Keine inhaltliche Freigabe für dienstliche Verwendung.
+
+## Version 12 · Satztraining und Flugdaten · 13.12.2026
+
+- Commit `20806c3af587bfb31b2cecc6e353c4966a1e5ba5`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_cf7eb51651a48191830bae543d2db33b`
+- Satztraining, Stichwörter und freie Wiedergabe für die 27 Münchner Ansagen. Pausen, Vergleich und 120 Sekunden Aufnahmezeit mit Restzeit. 15 Flugdatenkarten mit 60 Clips.
+- Schwächentraining nach letzter Bewertung, eigene Wiederholung der Durchsagen, Rückmeldung und bis zu fünf Runden lokal pro Konto. Bestehende Karten-IDs und D1 bleiben erhalten.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Alle neuen Clips dekodiert. Mobile Browseransicht mit Beispieldaten, Satzwechsel, Pause, Fortsetzen und Schwächenliste geprüft.
+- Offen bleiben der Hörtest aller Varianten, die Prüfung auf einem echten iPhone und der reale Geräteabgleich. Keine inhaltliche Freigabe für dienstliche Verwendung.
+
+## Version 11 · München und Lufthansa · 13.12.2026
+
+- Commit `a8938fabd4e7aa1036b6028be63de0fcc944b6bc`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_f3cb112b7dd881918a7188c38b49accb`
+- 27 zweisprachige Übungsansagen aus flughafen_durchsagen_muc_lufthansa.csv, mit fiktiven Daten und je einer Hörfrage und Beispielantwort. Bei Auswahlvarianten wird jeweils ein Beispiel verwendet. Fünf Themen, zwei Rundenarten und Einzelauswahl. Notfalltexte nur auf ausdrückliche Auswahl. Die 16 Kurzansagen behalten ihre Kennungen.
+- 320 zusätzliche Audioclips für die vier englischen Stimmen. Keine Änderung an Konten, Sicherungsformat oder D1.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Alle neuen Clips dekodiert. Beide Übungsarten für alle 27 Karten, Rückweg, Lernfortschritt und Sicherungen geprüft. Mobile Browseransicht mit Beispieldaten geprüft.
+- Offen bleiben der Hörtest aller Varianten, die Prüfung auf einem echten iPhone und der reale Geräteabgleich. Keine inhaltliche Freigabe für dienstliche Verwendung.
+
+## Version 10 · Zurückpfeil in Menüs und Übungen · 13.12.2026
+
+- Commit `9542a991378985bcc9a5b6a024c8a5af00b916c7`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_b606e14268e081919b406d1cacb4dceb`
+- Der Pfeil führt zum aufrufenden Menü. Home bleibt ein direkter Ausstieg. Karten und Sprechtraining verwenden die bestehende Fortsetzung. Der Menüpfad bleibt im Tab.
+- Geprüft mit Build, Artefakt-, Cloud-, Audio- und Pakettests. Neue Tests für verzweigte Rückwege, Fortsetzen, Abschlüsse, Formulare und Filter. Im Browser bei 390 Pixeln die Ansageübung, Fortsetzen und den Rückweg über Boarding geprüft.
+- Offen bleiben der Test auf einem echten iPhone und der reale Geräteabgleich. Freigabe und Datenformate unverändert.
+
+## Version 9 · Zahnrad für Einstellungen · 13.12.2026
+
+- Commit `c721259c6909d717960b7a22404d8e57f17b0e80`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_98eb67a8943c8191a0f0fa8bc7a0729d`
+- Das Zahnrad oben rechts ersetzt die Schieberegler. Position, Beschriftung und Funktion bleiben gleich.
+- Build, Worker-, Cloud-, Audio- und Pakettests bestanden. Öffnen der Einstellungen in 390 Pixel breiter Browseransicht geprüft. Kein Test auf einem echten iPhone.
+
+## Version 8 · Vier englische KI-Stimmen und zentrales Sprechtempo · 13.12.2026
+
+- Commit `6d72a79fb492ea11e328a9fceb48edc6e04e26d0`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_cf0b6ff6d2008191b83881b11ff35fca`
+- Emma, George, Heart und Michael sowie zyklischer Mix. 502 englische Texte mit 2.008 vorproduzierten WebM/Opus-Clips. Tempo 65, 83 und 100 Prozent mit Hörprobe. Langsamere Shadowing-Phasen bleiben erhalten.
+- Die Auswahl bleibt gerätebezogen. Das Tempo gehört weiter zum synchronisierten Lernstand. Deutsche Stimmen, D1-Bindung, Datenformat und private Freigabe bleiben erhalten.
+- Geprüft mit Node 24, Build, Worker-Validierung, Cloud-Simulation, Übungs- und Fortsetzungstests, Audiozugriff mit Teilanfragen, Dekodierung aller Clips und lokaler Mobilansicht.
+- Offen bleiben der Hörtest auf dem iPhone, der Abgleich zwischen echten Geräten und die vollständige sprachliche Kontrolle. Keine Einladung.
+
+## Version 7 · Kontogebundener Abgleich, Konfliktauswahl und automatische Sicherungen
+
+- Commit `cca97125f78773641eb36b4a72e5e609c8e6e356`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_1f93fcb225c081919f2110759ae8fcf9`
+
+## Version 6 · Home und Neustart von Runden
+
+- Commit `16c0a1499320d88977e7cd27d7b9d13bdacec0b4`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_e16311d966088191988f11adbd519422`
+
+## Version 5 · Banner und deutsche Stimmenauswahl
+
+- Commit `29390fd7ceb0d99924c5789f7e9d1e690e7d8238`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_3359205db32081918a7f83b0ec4a3fc9`
+
+## Version 4 · Fokusmodus, Arbeitsplätze, Flugbuch und Fortsetzen
+
+- Commit `16796a962feee95bdcd8dd65462acd9da2302b65`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_212607102b6c8191857ced31c350cfa6`
+
+## Version 3 · Sprechtraining und Dialoge
+
+- Commit `e0713ced9ed8f5b6d3e251e3bbbcf47704e8c4a7`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_bb0ad6af396c819197e13107961a82b5`
+
+## Version 2 · Englische Stimmenauswahl
+
+- Commit `1c605dbf4c4bec842cf3f291889dd0ca1577a7e0`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_9d12bbda24d08191858cc736f31afe64`
+
+## Version 1 · Erste Fassung mit Flughafenwortschatz und Durchsagen
+
+- Commit `1d3b69eef78315db0c4ad2ac9180b348f91cb08c`
+- Sites-Version `appgprj_6b1de77dcc488191b09c2af17b16d8dd~appgver_2f1d17b6ea74819188d503b2e6728e91`

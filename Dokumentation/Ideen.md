@@ -1,0 +1,68 @@
+# Gate to English · Vor der späteren Übergabe
+
+Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zum Versand einer Einladung.
+
+1. Auf dem bisherigen Gerät unter Einstellungen die JSON-Datei sichern und auf „Synchronisiert“ achten. Bei mehreren Ständen beide sichern und vor der Auswahl die Zahl eigener Karten und Lerntage vergleichen.
+2. Unter demselben Konto auf einem zweiten Gerät prüfen, ob eine Markierung oder ein Tagesziel erscheint. Die gemerkte Runde, Stimmen und Anzeige sind gerätebezogen.
+3. Erst nach Freigabe durch den Eigentümer die E-Mail-Adresse des gewünschten ChatGPT-Kontos bestätigen. Nur die private Nutzung als Besucherin einrichten. Das Eigentum bleibt beim bisherigen Konto. Eine Einladung kann eine E-Mail auslösen.
+4. Mit dem eigenen Konto der Lernenden einen frischen Lernstand prüfen. Keine Sicherung des Testkontos importieren. Mikrofon, englische Stimme und deutsche Lösungen auf ihrem iPhone testen.
+5. Die Übungsschicht mit mehreren Fluggästen ist seit Version 16 verfügbar.
+
+## Erledigt in Version 8
+
+- [x] Vier englische KI-Stimmen mit Hörproben und wechselnder Auswahl.
+- [x] Gemeinsame Tempoauswahl neben der Stimme in Einstellungen und Übungen.
+
+## Erledigt in Version 9
+
+- [x] Zahnrad für die Einstellungen oben rechts.
+
+## Erledigt in Version 10
+
+- [x] Pfeil oben links zum vorherigen Menü, auch in Übungen und bei mehreren möglichen Einstiegen.
+
+## Erledigt in Version 11
+
+- [x] 27 Durchsagen für München und Lufthansa mit Übersetzungen, Fragen, Antworten und vier Stimmen.
+
+## Erledigt in Version 12
+
+- [x] Schwächentraining und fällige Durchsagen, mehrere Runden, Rückmeldung.
+- [x] Satztraining mit Stichwörtern, Pause, Aufnahmevergleich und 120 Sekunden.
+- [x] Flugnummern, Uhrzeiten und Buchstabieren.
+
+## Erledigt in Version 13
+
+- [x] Englische Lösung für jeden Satz einzeln auf Wunsch anzeigen und vorlesen.
+
+## Erledigt in Version 14
+
+- [x] Nach dem Satztraining die gesamte Durchsage hören, selbst sprechen und optional aufnehmen.
+
+## Erledigt in Version 15
+
+- [x] Wechselnde Flugdaten und spontane Antworten mit optionalem Timer.
+
+## Erledigt in Version 16
+
+- [x] Meine Schicht am Flughafen mit drei Längen, drei Stufen, Selbstbewertung, Wiederholung und Abzeichen.
+
+## Erledigt in Version 17
+
+- [x] Gespräche mit Rückfragen, fünf Fluggasttypen und optionaler Gesprächsauftrag für den ChatGPT-Sprachmodus.
+
+## Erledigt in Version 18
+
+- [x] Regelbare Flughafenatmosphäre und zwei Runden für höfliches Nachfragen und das Absichern von Angaben.
+
+## Erledigt in Version 19
+
+- [x] Themenwahl und Durchsagenmodus, motivierende Rückmeldung, FSRS und Tageslimit, getrennte Richtungen, CSV-Import und Priorisierung.
+
+## Erledigt in Version 20
+
+- [x] Dunkelblauer Kopf mit persönlicher Begrüßung, sechs direkte Einstiege, gruppierte Trainings und fünf aufklappbare Einstellungsbereiche.
+
+## Erledigt in Version 21
+
+- [x] Kompakte Karten mit eigener Übersetzungszeile, kontrastreiche Bewertungen, gefestigte Wörter und Vorschau auf Wiederholungen im Flugbuch.
