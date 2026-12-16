@@ -4,6 +4,20 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 16.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 27 · Einheitliche Unterseiten · 16.12.2026
+
+- Alle Unterseiten folgen vier Vorlagen im Stil der Startseite. Schlanker Kopf: nur noch Zurückpfeil, der Seitentitel erscheint beim Scrollen klein in der Mitte. Logo und Zahnrad nur auf Home.
+- Listenseiten: Zahlen und Flugdaten (Hören/Sprechen als Umschalter, drei Zeilen mit Startknopf), Durchsagen, München · Lufthansa (fünf Themen als eigene Listen statt Akkordeons), Wechselnde Flugdaten und Nachfragen als Zeilen statt Kacheln und Knopfpaaren.
+- Start einer Übung: Spontan antworten, Meine Schicht, Wörter lernen, Frei sprechen mit ChatGPT und Fluggast-Gespräche wählen per Antippen statt Aufklappmenü. Erklärungen hinter „So geht’s“. Der gelbe Startknopf bleibt unten im Daumenbereich stehen.
+- Übungen: gleicher Kopf mit Zurück, Titel, Zähler und Home-Symbol. Rollenspiele zeigen nur noch einen Hauptknopf; „Dialogtraining“ heißt im Kopf „Rollenspiel“.
+- Ergebnis: Ring mit Häkchen, drei Zahlen (gewusst, schwer, nochmal) und als Hauptknopf der nächste Schritt des Tagesplans. Gilt für Kartenrunden, Schicht, Sprechtraining, Gespräche und Nachfragen. Das kaputte Symbol und „Meine Erfolge“ sind weg.
+- Fortschritt: Ring wie auf Home, Wochenbalken, Wiederholungen als drei Zahlen, darunter Flugroute, Arbeitsplatz, Auszeichnungen und Zahlen als aufklappbare Zeilen.
+- Einstellungen als gruppierte Liste (Lernen, Ton, App), jede Zeile zeigt den aktuellen Wert. „Neue Vokabeln pro Tag“ steht jetzt hier statt auf „Wörter lernen“. Darstellung per Umschalter.
+- Kleinere Anpassungen: gelber Speichern-Knopf bei „Neuer Eintrag“, CSV-Beispiel aufklappbar, freundlicher leerer Zustand bei „Gezielt wiederholen“, Tagestraining mit einem Hauptknopf.
+- Inhalte, Kartenkennungen, Lernstand und Sicherungsformat unverändert.
+- Geprüft mit Node 24 über Tests/start.cjs (alle Prüfungen bestanden). Browserprüfung in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel, über 30 Seiten: keine verdeckten Knöpfe, kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 26 · Startseite als Tagesplan · 16.12.2026
 
 - Neue Startseite: Datum und Begrüßung, Ring mit den Minuten des Tagesziels und der Serie, darunter „Dein Plan für heute“ mit drei Schritten und Häkchen: Wiederholungen (fällige Aufgaben), Neue Wörter (im Rahmen des Tageslimits) und Hören und sprechen (Durchsage des Tages, eine von 16 Kurzansagen, wechselt täglich).

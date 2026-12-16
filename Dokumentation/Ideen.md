@@ -79,6 +79,10 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 
 - [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
 
+## Erledigt in Version 27
+
+- [x] Unterseiten auf vier Vorlagen umgestellt: Listenseite, Start einer Übung, Übung, Ergebnis. Dazu Fortschritt und Einstellungen neu geordnet.
+
 ## Erledigt in Version 26
 
 - [x] Startseite als Tagesplan mit drei Schritten, Ring für das Tagesziel und einem Hauptknopf.

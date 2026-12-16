@@ -305,7 +305,7 @@ function finish(){
 }
 let filter=-1,searchTerm=''
 function addCard(id){
- page(2,id ? [editOwn,id] : [addCard],'<h1>Neuer Eintrag</h1><form onsubmit="event.preventDefault();storeCard()"><label>Englisch<input id="en" required maxlength="600" lang="en"></label><label>Deutsch<input id="de" required maxlength="600"></label><label>Frage des Fluggasts auf Englisch (optional)<input id="q" maxlength="400"></label><div class="row">'+btn('Speichern',"event.preventDefault();this.form.requestSubmit()",'primary')+btn('Abbrechen','event.preventDefault();library()')+'</div></form>')
+ page(2,id ? [editOwn,id] : [addCard],'<h1>Neuer Eintrag</h1><form onsubmit="event.preventDefault();storeCard()"><label>Englisch<input id="en" required maxlength="600" lang="en"></label><label>Deutsch<input id="de" required maxlength="600"></label><label>Frage des Fluggasts auf Englisch (optional)<input id="q" maxlength="400"></label><p class="hint">Mit Frage erscheint die Karte auch in den Gesprächsübungen.</p>'+btn('Abbrechen','event.preventDefault();library()','wide quiet')+btn(ic(19)+'Speichern',"event.preventDefault();this.form.requestSubmit()",'yellow wide dock')+'</form>')
 }
 function storeCard(){
  let [en,de,q]=['#en','#de','#q'].map(k=>$(k).value.trim());if(!en||!de)return toast('Beide Sprachen ausfüllen.')
@@ -395,7 +395,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=26
+const releaseNumber=27
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -446,9 +446,10 @@ function reviewMenu(kind='weak'){
  const list=reviews(kind),normal=list.filter(x=>!emergency(x.c))
  reviewList=list
  const title=kind==='weak'?'Gezielt wiederholen':kind==='due'?'Meine Wiederholungen':'Fällige Durchsagen'
- page(1,[reviewMenu,kind],heading(title)+'<p>'+(kind==='weak'?'Hier findest du Aufgaben, die du zuletzt mit „Nochmal“ oder „Schwer“ bewertet hast. Du kannst sie freiwillig vor dem nächsten Termin üben.':kind==='due'?'Hier siehst du alle fälligen Aufgaben.':'Hören und Ansagen werden getrennt gezählt.')+'</p>'+
- (normal.length?btn('Runde starten · '+Math.min(10,normal.length),'runReview(\''+kind+'\')','primary wide'):'')+
- (list.length?list.map(({c,m},i)=>btn((emergency(c)?'Notfall · nur mit Kopfhörern · ':'')+esc(c.title||c.de)+'<small>'+titles[m]+'</small>',"reviewOne('"+kind+"',"+i+")",'wide reviewItem')).join(''):'<section>Im Moment ist hier nichts offen.</section>'))
+ page(1,[reviewMenu,kind],heading(title)+'<p class="lead">'+(kind==='weak'?'Hier findest du Aufgaben, die du zuletzt mit „Nochmal“ oder „Schwer“ bewertet hast. Du kannst sie freiwillig vor dem nächsten Termin üben.':kind==='due'?'Hier siehst du alle fälligen Aufgaben.':'Hören und Ansagen werden getrennt gezählt.')+'</p>'+
+ (list.length?'<div class="list">'+list.map(({c,m},i)=>item(emergency(c)?'amber':'blue',m==='pa'||m==='listen'?7:m==='make'?6:3,(emergency(c)?'Notfall · nur mit Kopfhörern · ':'')+esc(c.title||c.de),titles[m],"reviewOne('"+kind+"',"+i+")")).join('')+'</div>':'')+
+ (normal.length?btn(ic(8)+'Runde starten · '+Math.min(10,normal.length),'runReview(\''+kind+'\')','yellow wide dock'):'')+
+ (list.length?'':'<div class="empty27"><i>'+ic(19)+'</i><b>Alles gefestigt</b><p>'+(kind==='weak'?'Gerade gibt es nichts, was dir schwerfiel. Bewerte mit „Schwer“ oder „Nochmal“, dann erscheint es hier.':'Im Moment ist hier nichts offen.')+'</p></div>'))
 }
 const emergency=c=>c.muc&&c.section===4
 function runReview(kind){
@@ -1036,7 +1037,7 @@ let importPreview=null
 function csvMenu(){
  importPreview=null
  page(2,[csvMenu],'<div class="study"><h1>CSV importieren</h1><p>Verwende UTF-8 mit Komma, Semikolon oder Tabulator. Mit den Überschriften „Englisch“ und „Deutsch“ ist die Reihenfolge egal. Ohne Überschriften steht Englisch zuerst.</p>'+
- '<section><b>Beispiel</b><p>Englisch;Deutsch<br>departure hall;Abflughalle<br>to rebook;umbuchen</p></section>'+
+ '<details class="info"><summary>Beispiel ansehen</summary><p>Englisch;Deutsch<br>departure hall;Abflughalle<br>to rebook;umbuchen</p></details>'+
  '<label class="file wide">CSV auswählen<input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden onchange="readCsv(this)"></label>'+
  '<div id="importPreview" aria-live="polite"></div><p class="hint">Nur Übungsinhalte verwenden. Gleiche Sprachpaare werden übersprungen. Bestehende Karten und Lernstände bleiben erhalten.</p></div>')
 }
