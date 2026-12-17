@@ -182,3 +182,6 @@ body.sub.focus header{display:none}
 .empty27 b{display:block;color:var(--ink);font-size:1.1rem}
 .empty27 p{margin:6px auto 0;max-width:30ch}
 [data-theme=dark] .choice button[aria-pressed=true]{background:#2c4f80!important;color:#fff}
+/* Version 27.1 · dunkle Schrift auf gelben Knöpfen, auch im Dunkelmodus */
+[data-theme=dark] :is(.yellow,.mainAction,.dock),[data-theme=dark] :is(.yellow,.mainAction,.dock) :is(span,small,b,svg){color:#102850!important}
+[data-theme=dark] :is(.yellow,.mainAction) small{opacity:.9}
