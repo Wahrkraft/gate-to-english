@@ -252,7 +252,7 @@ function ask(sameCard=false){
  if(shift)replySeconds=shift.timed&&m==='role'?10:null
  if(mode==='mix')auto=false;shown=false;if(!sameCard)opened=Date.now()
  if(coach===3&&m==='make'&&c.muc)return wholeCall(c)
- page(1,null,'<div class="study lesson"><div class="line">'+roundBack+'<b>'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+'<span>'+(index+1)+' von '+queue.length+'</span></b>'+btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')+'</div><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><section><div class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</div>'+shiftCue(c,m)+'<p>'+prompt+'</p>'+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row">'+(m==='make'||m==='speak'?'':btn(ic(7)+'Nochmal','replay()')+btn('Langsam','replay(true)'))+(m==='audio'?btn(auto?'Automatik anhalten':'Fortsetzen','pauseAudio(this)'):'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div id="ownVoice"></div><details class="tools24"><summary>Merken, Aufnehmen, Stimme wechseln</summary><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details></div>')
+ page(1,null,'<div class="study lesson"><div class="line">'+roundBack+'<b>'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+'<span>'+(index+1)+' von '+queue.length+'</span></b>'+btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')+'</div><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><section><div class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</div>'+shiftCue(c,m)+'<p>'+prompt+'</p>'+answerCue(c,m)+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row">'+(m==='make'||m==='speak'?'':btn(ic(7)+'Nochmal','replay()')+btn('Langsam','replay(true)'))+(m==='audio'?btn(auto?'Automatik anhalten':'Fortsetzen','pauseAudio(this)'):'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div id="ownVoice"></div><details class="tools24"><summary>Merken, Aufnehmen, Stimme wechseln</summary><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details></div>')
  focusPage();rememberCards();if(!['make','speak','read'].includes(m))replay()
 }
 function replay(slow=false){
@@ -395,7 +395,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=27
+const releaseNumber=28
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -733,6 +733,11 @@ function shiftTask(c){
  if(c.t===10)return 'London · '+c.title
  if(c.t===0&&['0-4','0-5','0-8','0-11'].includes(c.id))return 'Gepäck am Check-in'
  return topics[c.t]
+}
+// Seit Version 28: Wo frei geantwortet wird, zeigt die App die erwartete Antwort auf Deutsch (außer in der Schicht, die eigene Stufen hat).
+function answerCue(c,m){
+ if(shift||m!=='role'||!c.de)return ''
+ return '<p class="shiftTip answerCue">Sag auf Englisch<br><b lang="de">'+esc(c.de)+'</b></p>'
 }
 function shiftCue(c,m){
  if(!shift)return ''

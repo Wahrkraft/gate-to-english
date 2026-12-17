@@ -185,3 +185,9 @@ body.sub.focus header{display:none}
 /* Version 27.1 · dunkle Schrift auf gelben Knöpfen, auch im Dunkelmodus */
 [data-theme=dark] :is(.yellow,.mainAction,.dock),[data-theme=dark] :is(.yellow,.mainAction,.dock) :is(span,small,b,svg){color:#102850!important}
 [data-theme=dark] :is(.yellow,.mainAction) small{opacity:.9}
+/* Version 28: deutsche Antworthilfe */
+.answerCue{margin:10px 0}.answerCue b{display:block;margin-top:2px;font-size:1.05rem}
+.choiceDe{display:block;font-weight:450;font-size:.86rem;opacity:.85;margin-top:3px;white-space:normal}
+button:has(>.choiceDe){flex-direction:column;gap:0}
+.answerCue b{color:var(--ink)}
+[data-theme=dark] .answerCue{background:var(--c-amber-bg)}

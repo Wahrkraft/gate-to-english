@@ -226,8 +226,9 @@ function dialogView(c){
  let [name,role]=c.group
  if(claritySets.includes(c.group))role=c.row[4]
  return `<div class="tag">${name}</div><h3>${role}</h3>${studio.story?'<p class="hint">'+storyAdvice[studio.story.person]+'</p>':''}<div class="row"><button onclick="dialogPlay()">Anhören</button><button onclick="dialogPlay(.62)">Langsam</button></div>
- <details><summary>Gesprächspartner einblenden</summary><h2>${c.row[0]}</h2><p>${c.row[1]}</p></details><hr>${studio.story&&studio.i===0?storyChoice():'<p>Antworte laut auf Englisch.</p>'+exampleButton()}`
+ <details><summary>Gesprächspartner einblenden</summary><h2>${c.row[0]}</h2><p>${c.row[1]}</p></details><hr>${studio.story&&studio.i===0?storyChoice():(claritySets.includes(c.group)?'<p>Antworte laut auf Englisch.</p>':germanCue(c.row[3]))+exampleButton()}`
 }
+function germanCue(de){return de?'<p class="shiftTip answerCue">Sag auf Englisch<br><b lang="de">'+esc(de)+'</b></p>':'<p>Antworte laut auf Englisch.</p>'}
 function dialogPlay(rate=db.rate){studioListen(rate)}
 function exampleButton(){return '<button class="wide soft" onclick="exampleAnswer()">'+ic(7)+'Musterantwort hören</button><div id="example"></div>'}
 function exampleAnswer(){
@@ -323,8 +324,8 @@ function startStory(area,person,resume){
 }
 function storyChoice(){
  const s=studio.story,g=stories[s.area]
- return '<p>Antworte laut auf Englisch. Was passt zu deiner Antwort?</p>'+
-  [0,1].map(i=>btn(g[3+i][0],'choosePath('+i+')','wide '+(s.path===i?'primary':'mid'))).join('')+
+ return '<p>Antworte laut auf Englisch. Du kannst eine der beiden Antworten wählen. Tippe danach an, was du gesagt hast.</p>'+
+  [0,1].map(i=>btn(esc(g[3+i][0])+'<small class="choiceDe" lang="de">'+esc(get(g[3+i][1]).de)+'</small>','choosePath('+i+')','wide '+(s.path===i?'primary':'mid'))).join('')+
   '<div id="chosenReply">'+(s.path===null?'':exampleButton())+'</div>'
 }
 function choosePath(i){
