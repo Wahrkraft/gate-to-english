@@ -79,6 +79,10 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 
 - [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
 
+## Erledigt in Version 28
+
+- [x] Deutsche Antworthilfe bei freien Antworten (Spontan antworten, Kurz antworten, Rollenspiele, Gespräche mit Rückfragen).
+
 ## Erledigt in Version 27
 
 - [x] Unterseiten auf vier Vorlagen umgestellt: Listenseite, Start einer Übung, Übung, Ergebnis. Dazu Fortschritt und Einstellungen neu geordnet.

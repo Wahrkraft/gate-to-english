@@ -2,7 +2,17 @@
 
 Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gate-to-english/ (Quellcode: Wahrkraft/gate-to-english). Bis Version 21 lief sie als ChatGPT Site mit der Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd.
 
-Stand 16.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+Stand 17.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+
+## Version 28 · Deutsche Antworthilfe bei freien Antworten · 17.12.2026
+
+- Überall, wo Na dem Fluggast frei antworten soll und bisher kein inhaltlicher Anhaltspunkt stand, zeigt die App jetzt die erwartete Antwort auf Deutsch („Sag auf Englisch …“). Die Übung wird damit zur Übersetzungsübung. Betroffen: Spontan antworten, Fluggast-Gespräche › Kurz antworten (auch im Tagestraining und bei Einzelkarten aus „Wörter“), Rollenspiele und Gespräche mit Rückfragen.
+- Gespräche mit Rückfragen: Im ersten Schritt stehen beide möglichen Antworten auf Deutsch direkt in den Auswahlknöpfen.
+- Unverändert: Meine Schicht (eigene Stufen: Einsteiger mit deutschem Vorschlag, Fortgeschritten mit Tipp zum Antippen, Realitätsnah ohne Hilfe), Nachfragen und absichern (hat bereits eine deutsche Aufgabe) und Sätze verändern.
+- Alle 144 Fluggast-Karten, 32 Rollenspielschritte und die Gesprächsrouten hatten bereits eine deutsche Übersetzung; es fehlte keine. Inhalte, Kartenkennungen, Lernstand und Sicherungsformat unverändert.
+- Dunkelmodus „Runde fortsetzen“: dunkle Schrift auf dem gelben Feld war schon mit Version 27.1 erledigt und wurde erneut geprüft. Die Versionsnummer in „Über die App“ zeigt jetzt 28.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden). Browserprüfung in iPhone-SE-, iPhone-13- und PC-Größe, hell und dunkel: Hinweis sichtbar, kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Blick auf einem echten iPhone.
 
 ## Version 27 · Einheitliche Unterseiten · 16.12.2026
 
