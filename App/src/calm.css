@@ -204,3 +204,10 @@ button:has(>.choiceDe){flex-direction:column;gap:0}
 .stackBars .bars i+i{border-radius:0}.stackBars .bars i.fresh[style*="height:0"]+i.firm{border-radius:5px 5px 0 0}
 .stackKey{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin:8px 2px 0}.stackKey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 [data-theme=dark] .stack29 i.firm{background:#3fb489}[data-theme=dark] .stack29 i.fresh{background:#e0a46c}
+/* Version 30 · Willkommensbotschaft */
+.welcome{position:relative;background:#fff4f6;border:1px solid #f6d3dc;border-radius:18px;padding:14px 48px 12px 16px;margin:0 0 16px;color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
+.welcome p{margin:0 0 6px}
+.welcome .welcomeHello{font-weight:700;font-size:1.05rem}
+.welcome .welcomeSign{text-align:right;font-style:italic;font-weight:600;color:var(--muted);margin:8px 0 0}
+.welcomeClose{position:absolute;top:4px;right:4px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent!important;color:var(--muted);font-size:1.5rem;line-height:1;box-shadow:none}
+[data-theme=dark] .welcome{background:#3a2430;border-color:#5a3646}

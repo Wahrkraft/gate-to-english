@@ -4,6 +4,15 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 30 · Willkommensbotschaft von Jojo · 19.12.2026
+
+- **Liebevolle Begrüßung beim Start:** Auf der Startseite erscheint bei jedem App-Start eine zufällige Botschaft: eine Begrüßung mit wechselndem Namen (Xiao houzi, Honey, Schatz, Na, 👋🏻🐒, 😘), ein bis zwei Motivationssätze und die Unterschrift (Da bai zhu 🐷, Dein Jojo 🐷 oder Love, Jojo, dein Da bai zhu 🐷). Texte von Jochen freigegeben.
+- Sätze mit Bezug auf den Lernstand erscheinen nur, wenn sie passen: Serie ab zwei Tagen, ab zehn geübten Karten („Wörter und Sätze geübt“), „Gestern warst du auch schon da“ und nach mindestens drei Tagen Pause „Lange nicht gesehen“.
+- Die Botschaft bleibt auf der Startseite, bis Na sie mit × schließt oder eine andere Seite öffnet. War die App über eine Stunde im Hintergrund, kommt beim Zurückkehren eine neue (wichtig für die Web-App auf dem iPhone, die oft nicht neu lädt).
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert. Die Botschaft wird nicht gespeichert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neuer Test für Botschaft, Schließen, Fortschrittssätze und dass keine Wörter wie „monkey“ oder „Schwein“ vorkommen). Browserprüfung (Chrome) in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel: kein waagerechtes Scrollen, keine Skriptfehler, Schließen-Knopf 44 × 44 Pixel.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 29 · Ideen aus Mànmàn lái · 19.12.2026
 
 - **Fällig ab 6:00 Uhr:** Wiederholungen mit Tagesabstand sind ab 6:00 Uhr des Zieltags fällig, egal zu welcher Uhrzeit bewertet wurde. So steht morgens fest, was heute ansteht. „Nochmal“ bleibt bei 10 Minuten. Gespeicherte Termine bleiben unverändert, die Regel gilt beim Lesen (`dueOf`), auch für ältere Einträge.

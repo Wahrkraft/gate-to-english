@@ -64,6 +64,71 @@ function ringSvg(value,max){
  const r=42,len=2*Math.PI*r,part=Math.min(1,max?value/max:0)
  return `<svg class="dayRing" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}"/><circle class="fill" cx="50" cy="50" r="${r}" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${(len*(1-part)).toFixed(1)}"/></svg>`
 }
+// Version 30: Willkommensbotschaft von Jojo bei jedem App-Start (Begrüßung, ein bis zwei Motivationssätze, Unterschrift).
+// Sie bleibt auf der Startseite, bis Na sie schließt oder eine andere Seite öffnet. Nach über einer Stunde im Hintergrund gibt es eine neue.
+const welcomeNames=['Xiao houzi','Honey','Schatz','Na','👋🏻🐒','😘']
+const welcomeHellos=[
+ n=>{const h=new Date().getHours();return (h<11?'Good morning':h<18?'Good afternoon':'Good evening')+', '+n+'! Ready for take-off? ✈️'},
+ n=>'Hallo '+n+', schön, dass du da bist. Der Kaffee ist virtuell, aber die Liebe echt.',
+ n=>'Welcome back, '+n+'! Your gate is open.',
+ n=>n+'! Da bist du ja. Die Vokabeln haben schon nach dir gefragt.',
+ n=>'Hello '+n+', cabin crew is ready, captain is you.',
+ n=>'Ni hao, '+n+'! Heute wird Englisch geübt, Widerstand ist zwecklos. 😄',
+ n=>'Attention please: passenger '+n+', please proceed to your English lesson.',
+ n=>'Hey '+n+', ich hab dich vermisst. Die App auch.',
+ n=>n+', du schon wieder? Wie schön!',
+ n=>'Hi '+n+'! Fasten your seatbelt, here comes some English.'
+]
+const welcomeCheers=[
+ 'Du bist ja schon wieder fleißig! Ich bin stolz auf dich.',
+ 'Your English is better every day. Really!',
+ 'Jeder Tag ein bisschen mehr. Bald verstehen die Passagiere <em>dich</em> nicht mehr, weil du so schnell redest.',
+ 'Houzi, big progress! 🐒',
+ 'Ein paar Minuten heute, ein großer Schritt fürs Gate.',
+ 'Remember: mistakes are just practice in disguise.',
+ 'Die Durchsagen am Flughafen haben keine Chance gegen dich.',
+ 'You are smarter than you think and braver than you feel.',
+ 'Selbst der Pilot sagt: Diese Frau lernt schneller als ich fliege.',
+ 'Heute reicht schon eine kleine Runde. Ich glaube an dich.'
+]
+const welcomeSigns=['Da bai zhu 🐷','Dein Jojo 🐷','Love, Jojo, dein Da bai zhu 🐷']
+const welcomePick=a=>a[Math.floor(Math.random()*a.length)]
+let welcome=null,welcomeAway=0
+// Sätze mit Bezug auf Serie und Fortschritt, nur wenn sie zum Lernstand passen.
+function welcomeProgress(name){
+ const s=streak(),today=day(),yesterday=new Date();yesterday.setDate(yesterday.getDate()-1)
+ const practiced=new Set(Object.keys(db.history||{}).map(k=>k.split(':')[0])).size
+ const last=Object.keys(db.days||{}).filter(k=>k<today).sort().at(-1)
+ const gap=last?Math.round((new Date(today+'T12:00')-new Date(last+'T12:00'))/864e5):0
+ const out=[]
+ if(s>=2)out.push('Schon '+s+' Tage am Stück! Das schafft nicht mal Da bai zhu. 🐷','Day '+s+' of your streak. Unstoppable, '+name+'!')
+ if(practiced>=10)out.push(practiced+' Wörter und Sätze geübt. Mein Kopf ist beeindruckt, mein Herz sowieso.')
+ if(db.days?.[day(yesterday)])out.push('Gestern warst du auch schon da. Fleißiger houzi! 🐒')
+ if(!db.days?.[today]&&gap>=3)return ['Lange nicht gesehen! Macht nichts, die Wörter haben auf dich gewartet.']
+ return out
+}
+function makeWelcome(){
+ const name=welcomePick(welcomeNames),extra=welcomeProgress(name),lines=[]
+ if(extra.length===1&&/^Lange/.test(extra[0]))lines.push(extra[0])
+ else{
+  if(extra.length&&Math.random()<.6)lines.push(welcomePick(extra))
+  if(!lines.length||Math.random()<.5)lines.push(welcomePick(welcomeCheers))
+ }
+ return {hello:welcomePick(welcomeHellos)(name),lines,sign:welcomePick(welcomeSigns),closed:false}
+}
+function welcomeCard(){
+ if(welcome&&view!=='home'&&view!=='boot')welcome.closed=true
+ welcome??=makeWelcome()
+ if(welcome.closed)return ''
+ return `<section class="welcome" id="welcome"><button type="button" class="welcomeClose" aria-label="Botschaft schließen" onclick="closeWelcome()">×</button>
+ <p class="welcomeHello">${esc(welcome.hello)}</p>${welcome.lines.map(l=>'<p>'+l+'</p>').join('')}<p class="welcomeSign">${esc(welcome.sign)}</p></section>`
+}
+function closeWelcome(){if(welcome)welcome.closed=true;$('#welcome')?.remove?.()}
+document.addEventListener?.('visibilitychange',()=>{
+ if(document.hidden){welcomeAway=Date.now();return}
+ if(welcomeAway&&Date.now()-welcomeAway>36e5&&view==='home'){welcome=null;home()}
+ welcomeAway=0
+})
 function greeting(){
  const h=new Date().getHours()
  return (h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend')+', Na'
@@ -79,6 +144,7 @@ function home(){
  const others=shelf.filter(validResume)
  page(0,[home],`<div class="today">
  <div class="hello"><small>${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</small><h1>${greeting()}</h1></div>
+ ${welcomeCard()}
  <section class="goalCard"><div class="ringBox">${ringSvg(m,db.goal)}<span><b>${m}</b><small>/ ${db.goal} Min.</small></span></div>
  <div class="goalText"><b>${mood}</b><small>${m>=db.goal?'Alles Weitere ist ein Bonus.':'Noch '+goalLeft+(goalLeft===1?' Minute':' Minuten')+' bis zum Tagesziel'}</small>${s?`<small class="streak">${ic(15)} ${s} ${s===1?'Tag':'Tage'} in Folge</small>`:''}</div></section>
  <h2 class="planHead">Dein Plan für heute</h2>
