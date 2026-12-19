@@ -4,6 +4,16 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 33 · Genauere Wiederholplanung · 19.12.2026
+
+- **Lerntage statt 24-Stunden-Blöcke:** FSRS zählt die vergangene Zeit jetzt in Lerntagen mit Tageswechsel um 6:00 Uhr (wie Anki). Abends bewertet und am übernächsten Morgen wiederholt sind 2 Tage, nicht mehr 1. Passt zur Regel aus Version 29, dass Karten ab 6:00 Uhr des Zieltags fällig sind.
+- **Gefährdetste Karten zuerst:** Sind mehr fällige Karten da, als in eine Runde passen (10), kommen die mit der geringsten geschätzten Erinnerungswahrscheinlichkeit zuerst statt einer zufälligen Auswahl. Neue Karten bleiben zufällig gemischt.
+- **Klarerer Hinweis zu „Schwer“:** „Schwer“ heißt richtig, aber nur mit Mühe. Wer Hilfe brauchte oder falsch lag, nimmt „Nochmal“.
+- Bewusst unverändert (Entscheidung von Jochen): FSRS-6 mit Standardwerten und Ziel 90 % Behalten, kein Höchstabstand, 10 Aufgaben pro Runde, neue Vokabeln pro Tag weiter in den Einstellungen wählbar.
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neue Tests für Lerntage und Reihenfolge nach Erinnerungswahrscheinlichkeit). Kurze Browserprüfung (Chrome, headless) in iPhone-SE-, iPhone-13-, iPad- und PC-Größe für die Bewertungsleiste mit Hinweis: kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 32 · Aufgeräumte Abfragekarte · 19.12.2026
 
 - **Abfragekarte nach dem Vorbild von Mànmàn lái:** Oben nur Zurück, Fortschrittsbalken mit „3/10“, ⋯ und Home. Darunter Übungsname und Thema. Die Karte zeigt mit viel Luft nur die Aufgabe (kleine Überschrift wie „Wie sagst du das auf Englisch?“), den Text und nach dem Aufdecken die Lösung. Anhören, Langsam und im Audiomodus Pause/Fortsetzen sind runde Knöpfe.

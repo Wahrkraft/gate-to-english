@@ -197,7 +197,7 @@ function schedule(m,t,free=false){
  if(['speak','read','listen','echo'].includes(m))return rankedStudy(pool(m,t),free).slice(0,10)
  let p=pool(m,t),now=Date.now(),used=new Set()
  p=p.map(x=>({...x,r:Math.random()})).filter(x=>free||!weight(x)||dueOf(weight(x))<=now)
- const rank=x=>weight(x)&&dueOf(weight(x))<=now?dueOf(weight(x))-now:weight(x)?2e9:0
+ const rank=x=>weight(x)&&dueOf(weight(x))<=now?recallOf(weight(x),now)-1:weight(x)?2e9:0
  p.sort((a,b)=>rank(a)-rank(b)||a.r-b.r)
  return p.filter(x=>!used.has(x.c.id)&&used.add(x.c.id)).slice(0,10)
 }
@@ -422,7 +422,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=32
+const releaseNumber=33
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -887,13 +887,23 @@ function dueOf(h){
  if(!(h.level>0))return h.due
  const d=new Date(h.due);d.setHours(dayStartHour,0,0,0);return +d
 }
+// Seit Version 33: Vergangene Tage werden als Lerntage gezählt (Tageswechsel um 6:00 Uhr) statt in vollen 24 Stunden.
+// Abends bewertet und am übernächsten Morgen wiederholt sind so 2 Tage, wie bei Anki.
+function learnDay(t){const d=new Date(t-dayStartHour*3600000);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/dayMs)}
+// Seit Version 33: Geschätzte Erinnerungswahrscheinlichkeit (FSRS) für die Reihenfolge fälliger Karten.
+function recallOf(h,now){
+ const fs=h?.fs||(h&&h.level>0?{s:[.21,1,3,7,14,30,60,120][h.level]}:null)
+ if(!fs)return 0
+ const at=fs.at??(h.due-fs.s*dayMs),w=fsWeights[20]
+ return (1+(.9**(-1/w)-1)*Math.max(0,now-at)/dayMs/fs.s)**(-w)
+}
 function fsNext(h,g,now){
  const w=fsWeights,initial=r=>w[4]-Math.exp(w[5]*(r-1))+1
  let s=w[g-1],d=initial(g)
  if(h){
   // Legacy levels represent intervals, not a complete review log.
   const prior=h.fs||{s:[.21,1,3,7,14,30,60,120][h.level],d:h.last===0?8:h.last===1?7:5}
-  const elapsed=Math.max(0,Math.floor((now-(prior.at??(h.due-prior.s*dayMs)))/dayMs))
+  const elapsed=Math.max(0,learnDay(now)-learnDay(prior.at??(h.due-prior.s*dayMs)))
   const S=prior.s,D=prior.d
   d=w[7]*initial(4)+(1-w[7])*(D-w[6]*(g-3)*(10-D)/9)
   if(!elapsed){
@@ -919,7 +929,7 @@ function intervals(){
  return '<p class="rateAsk">Wie gut wusstest du es? <button type="button" class="info31" aria-label="Erklärung zur Bewertung" aria-expanded="false" onclick="toggleRateHint(this)">i</button></p><div class="grades">'+['Nochmal','Schwer','Gewusst','Leicht'].map((l,i)=>{
   const n=fsNext(h,i+1,now).delay/dayMs
   return btn(l+'<small>'+(i===0?'10 Min.':n===1?'1 Tag':n+' Tage')+'</small>','rate('+[0,1,2,4][i]+')')
- }).join('')+'</div><small class="rateHint" hidden>„Schwer“: mit Mühe oder kleiner Hilfe gewusst.'+(shift?'':' „Nochmal“ kommt am Ende der Runde noch einmal.')+'</small>'
+ }).join('')+'</div><small class="rateHint" hidden>„Schwer“: richtig, aber nur mit Mühe. Brauchtest du Hilfe oder lagst du falsch, nimm „Nochmal“.'+(shift?'':' „Nochmal“ kommt am Ende der Runde noch einmal.')+'</small>'
 }
 function validPlan(x){
  return x&&Array.isArray(x.topics)&&x.topics.every(t=>Number.isInteger(t)&&((t>=0&&t<10)||t===11))&&
@@ -957,8 +967,10 @@ function rankedStudy(items,free=false){
   if(h&&dueOf(h)>now&&!free)continue
   groups[h?dueOf(h)<=now?0:3:recent&&x.c.imported===recent?1:2].push(x)
  }
+ // Seit Version 33: Fällige Karten mit der geringsten Erinnerungswahrscheinlichkeit zuerst, neue Karten weiter zufällig.
+ groups[0]=randomOrder(groups[0]).sort((a,b)=>recallOf(weight(a),now)-recallOf(weight(b),now))
  const list=[]
- for(const x of groups.flatMap(randomOrder)){
+ for(const x of groups.map((g,i)=>i?randomOrder(g):g).flat()){
   if(seen.has(x.c.id))continue
   if(!free&&!weight(x)&&isWord(x.c)&&!hasWordStudy(x.c)){
    if(firsts.size>=left)continue
@@ -1025,7 +1037,7 @@ function wordMenu(){
  '<section id="wordSummary" class="wordSummary"></section>'+
  '<h2 class="groupHead">Sätze und Karten frei üben</h2><div class="list">'+playItem('blue',3,'Deutsch → Englisch','Alle Karten aus dem Thema',"start('speak',topic)")+playItem('blue',2,'Englisch → Deutsch','Alle Karten aus dem Thema',"start('read',topic)")+'</div>'+
  '<div class="list">'+item('navy',13,'CSV importieren','Eigene Vokabellisten übernehmen','csvMenu()')+item('navy',5,'Neue Vokabeln pro Tag · '+(db.newLimit??5),'In den Einstellungen ändern','settings()')+'</div>'+
- '<details class="info"><summary>Reihenfolge</summary><p>Fällige Karten zuerst, dann der letzte Import, danach ältere Vokabeln. Die Reihenfolge in jeder Gruppe ist zufällig. Beide Richtungen teilen sich das Tageslimit.</p></details>')
+ '<details class="info"><summary>Reihenfolge</summary><p>Fällige Karten zuerst, die am ehesten vergessenen vorne. Dann der letzte Import, danach ältere Vokabeln, jeweils in zufälliger Reihenfolge. Beide Richtungen teilen sich das Tageslimit.</p></details>')
  wordSummary()
 }
 
