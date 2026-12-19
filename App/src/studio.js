@@ -55,7 +55,7 @@ function studioStart(kind,items,resume,story=null){
  if(!ids.length)return toast('Bitte wähle ein anderes Thema.')
  if(!resume)parkRound()
  auto=false
- page(1,null,`<div class="study"><div class="line">${roundBack}<h2>${kind==="dialog"?"Rollenspiel":studioNames[kind]}</h2><button class="homeExit" onclick="leaveRound()">${ic(0)}<span class="vh">Home</span></button></div><div id="workout"></div></div>`)
+ page(1,null,kind==='record'?recordFrame():`<div class="study"><div class="line">${roundBack}<h2>${kind==="dialog"?"Rollenspiel":studioNames[kind]}</h2><button class="homeExit" onclick="leaveRound()">${ic(0)}<span class="vh">Home</span></button></div><div id="workout"></div></div>`)
  focusPage()
  studio={kind,ids,story,i:resume?.i||0,done:resume?.done||0,elapsed:resume?.elapsed||0,billed:resume?.billed||0};studioRender(resume?.completed)
 }
@@ -64,6 +64,7 @@ function studioRender(previous=false,silent=false){
  haltStudio();disposeClip();tick()
  let s=studio,c=s.ids[s.i]
  s.completed=previous;rememberSpeech()
+ if(s.kind==='record')return recordRender(c)
  el('workout').innerHTML=`<div class="line count"><b>${s.i+1} von ${s.ids.length}</b><small id="completed">${s.done} abgeschlossen</small></div><progress value="${s.i+1}" max="${s.ids.length}"></progress><section class="workout">
  ${s.kind==='record'?recordView(c):s.kind==='shadow'?shadowView(c):s.kind==='variation'?variationView(c):dialogView(c)}
  <p id="studioHint" role="status"></p><div id="studioFoot" class="row"><button ${s.story?.path===null?'hidden disabled':''} onclick="studioNext()">${s.i+1===s.ids.length?'Runde abschließen':s.story?'Nächste Rückfrage':'Weiter'}</button></div></section>`
@@ -105,16 +106,30 @@ function studioListen(rate=db.rate){
  if(studio.rec?.state==='recording')return;if(studio.kind!=='shadow'||!studio.paused)tick()
  haltStudio();playLine(studio.ids[studio.i].en,rate)
 }
-function recordView(c){
- return `<div class="tutorBox">${markButton(c)}</div><div class="phrase">${esc(c.en)}</div><p>${esc(c.de)}</p>
- <div class="row"><button id="listenRef" onclick="studioListen()">${ic(7)} Anhören</button><button class="primary" id="micButton" onclick="microphone()"><span aria-hidden="true">●</span> Aufnehmen</button></div>
- <div id="clipButtons" hidden><hr><div class="row"><button onclick="playClip()">Meine Aufnahme</button><button class="primary" onclick="compareClip()">Vergleichen</button><button onclick="deleteClip()">Löschen</button></div></div>
- <details><summary>Zur Aufnahme</summary><small>Maximal 120 Sekunden. Die App speichert die Aufnahme nur bis zum Kartenwechsel im Speicher dieses Geräts. Kein Upload.</small></details>`
+// Seit Version 38: Aufnehmen und vergleichen im Aufbau der Abfragekarte, mit großem Mikrofonknopf.
+const mic32='M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',stop32='M7 7h10v10H7z',compare32='M4 8h13l-3-3M20 16H7l3 3'
+function recordFrame(){
+ return `<div class="study quiz31 rec32"><div class="line">${roundBack}<div class="lessonBar"><progress id="recProgress" aria-label="Aktuelle Aufgabe" value="1" max="1"></progress><b class="count" id="recCount"></b></div><button type="button" class="moreTools" aria-label="Merken und Hinweise" aria-expanded="false" onclick="toggleTools(this)">${svg31(more31)}</button><button class="homeExit" onclick="leaveRound()">${ic(0)}<span class="vh">Home</span></button></div><div class="modeTitle">${studioNames.record}</div><div id="workout"></div></div>`
 }
-function deleteClip(){haltStudio();disposeClip();el('clipButtons').hidden=true;el('micButton').textContent='Aufnehmen';studioMessage('Aufnahme gelöscht.')}
+function recordRender(c){
+ const s=studio,last=s.i+1===s.ids.length
+ if(el('recProgress')){el('recProgress').max=s.ids.length;el('recProgress').value=s.i+1}
+ if(el('recCount')){el('recCount').textContent=(s.i+1)+'/'+s.ids.length;el('recCount').setAttribute?.('aria-label','Satz '+(s.i+1)+' von '+s.ids.length)}
+ el('workout').innerHTML=`<small id="completed" hidden>${s.done} abgeschlossen</small><section class="quizCard">${recordView(c)}</section>
+ <div id="micWrap" class="micWrap"><button type="button" id="micButton" class="mic32" aria-label="Aufnehmen" onclick="microphone()">${svg31(mic32)}</button><p id="micLabel">Tippen und den Satz nachsprechen</p></div>
+ <div id="clipButtons" class="clip32" hidden><button type="button" onclick="playClip()">${svg31(play31)}Meine Aufnahme</button><button type="button" class="pri" onclick="compareClip()">${svg31(compare32)}Vergleichen</button><button type="button" onclick="microphone()">${svg31(mic32)}Neu aufnehmen</button></div>
+ <p id="studioHint" role="status"></p><div id="studioFoot" class="row"><button type="button" class="next32" onclick="studioNext()">${last?'Runde abschließen':'Weiter'}</button></div>
+ <details class="tools24"><summary>Merken und Hinweise</summary><div class="row tools21">${markButton(c)}</div><p class="hint">Maximal 120 Sekunden. Die App speichert die Aufnahme nur bis zum Kartenwechsel im Speicher dieses Geräts. Kein Upload. „Vergleichen“ spielt das Vorbild, deine Aufnahme und noch einmal das Vorbild.</p></details>`
+}
+function recordView(c){
+ return `<div class="phrase" lang="en">${esc(c.en)}</div><p>${esc(c.de)}</p>
+ <div class="row roundRow"><button type="button" id="listenRef" class="round" aria-label="Anhören" onclick="studioListen()">${svg31(speaker31)}</button><button type="button" id="listenSlow" class="round slow31" onclick="studioListen(Math.min(.65,db.rate))">Langsam</button></div>`
+}
+function deleteClip(){haltStudio();disposeClip();el('clipButtons').hidden=true;el('micWrap').hidden=false;micControls(false);studioMessage('Aufnahme gelöscht.')}
 function micControls(active){
- el('listenRef').disabled=active;el('micButton').disabled=false
- el('micButton').classList?.toggle('recording',active);el('micButton').textContent=active?'Aufnahme stoppen':'Aufnehmen'
+ el('listenRef').disabled=active;if(el('listenSlow'))el('listenSlow').disabled=active;el('micButton').disabled=false
+ el('micButton').classList?.toggle('recording',active);el('micButton').innerHTML=svg31(active?stop32:mic32);el('micButton').setAttribute?.('aria-label',active?'Aufnahme stoppen':'Aufnehmen')
+ if(el('micLabel'))el('micLabel').textContent=active?'Aufnahme läuft · zum Stoppen tippen':'Tippen und den Satz nachsprechen'
  el('studioFoot').hidden=active
 }
 async function microphone(){
@@ -124,7 +139,7 @@ async function microphone(){
  clearTimeout(studioTimer);el('micButton').disabled=true;s.rec.stop();s.stream.getTracks().forEach(t=>t.stop());return
  }
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return studioMessage('Aufnahme wird hier nicht unterstützt. Öffne den privaten Link direkt im Browser.')
- haltStudio();disposeClip();el('clipButtons').hidden=true
+ haltStudio();disposeClip();el('clipButtons').hidden=true;el('micWrap').hidden=false
  let epoch=studioEpoch
  el('micButton').disabled=true;el('listenRef').disabled=true
  el('studioFoot').hidden=true;studioMessage('Warte auf Mikrofonfreigabe …')
@@ -141,12 +156,12 @@ async function microphone(){
  clearTimeout(studioTimer);micControls(false)
  if(!parts.length)return studioMessage('Kein Ton aufgenommen. Bitte erneut versuchen.')
  s.url=URL.createObjectURL(new Blob(parts,{type:rec.mimeType||parts[0].type}))
- s.player=new Audio(s.url);el('clipButtons').hidden=false
+ s.player=new Audio(s.url);el('clipButtons').hidden=false;el('micWrap').hidden=true
  studioMessage('Vergleichen spielt das Vorbild, deine Aufnahme und noch einmal das Vorbild.')
  completeStudio()
  }
  rec.start();micControls(true);studioMessage('Aufnahme läuft …')
- studioTimer=setTimeout(()=>{if(epoch===studioEpoch&&rec.state==='recording')microphone()},120000);clockRecording(rec,el("micButton"))
+ studioTimer=setTimeout(()=>{if(epoch===studioEpoch&&rec.state==='recording')microphone()},120000);clockRecording(rec,el("micLabel"))
  }catch{if(epoch===studioEpoch){disposeClip();micControls(false);studioMessage('Kein Mikrofonzugriff. Erlaube das Mikrofon für diese Seite in den Browsereinstellungen.')}}
 }
 function playClip(after){
