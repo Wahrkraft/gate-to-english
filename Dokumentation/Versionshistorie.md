@@ -2,7 +2,18 @@
 
 Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gate-to-english/ (Quellcode: Wahrkraft/gate-to-english). Bis Version 21 lief sie als ChatGPT Site mit der Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd.
 
-Stand 17.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+
+## Version 29 · Ideen aus Mànmàn lái · 19.12.2026
+
+- **Fällig ab 6:00 Uhr:** Wiederholungen mit Tagesabstand sind ab 6:00 Uhr des Zieltags fällig, egal zu welcher Uhrzeit bewertet wurde. So steht morgens fest, was heute ansteht. „Nochmal“ bleibt bei 10 Minuten. Gespeicherte Termine bleiben unverändert, die Regel gilt beim Lesen (`dueOf`), auch für ältere Einträge.
+- **Dein Stapel auf der Startseite:** Säulen für heute, die nächsten sechs Tage und „Später“. Dunkelgrün gefestigte Aufgaben, hellorange erste Wiederholungen frisch gelernter Aufgaben. „Heute noch N fällig“ und „Nächste 10 wiederholen“.
+- **Tutor-Nachbereitung als Importliste:** Der Unterrichtsauftrag bittet am Ende um eine Zusammenfassung und eine Liste „Englisch;Deutsch“. Unter „CSV importieren“ lässt sich die ganze ChatGPT-Antwort einfügen; Text vor und nach der Liste, Aufzählungszeichen und Codeblöcke werden ignoriert. Im Auftrag stand noch „German or Chinese“, das ist korrigiert.
+- **Web-App-Manifest** mit Icons 192/512 (auch maskable), damit die App auf PC und Mac als eigene App installierbar ist und vom Home-Bildschirm als eigene App startet.
+- **Abgleich führt zusammen:** Haben zwei Geräte geübt, entsteht keine Auswahl „Zwei Stände“ mehr. Einstellungen wie das Tagesziel kommen vom Gerät, das zusammenführt, eigene Karten und Markierungen aus beiden Ständen, je Karte und Richtung der zuletzt geübte Verlauf, je Lerntag der höhere Wert. Nach einer Wiederherstellung (neue Epoche in `lernstand.json`) wird nicht zusammengeführt, dort bleibt die bisherige Auswahl. Gelöschte eigene Karten können durch ein Gerät mit altem Stand wieder auftauchen.
+- Lernstand- und Sicherungsformat kompatibel (neues optionales Feld `epoch` außerhalb von `data`). Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neue Tests für 6:00-Regel, Stapel, Tutor-Liste, Einfügen, Zusammenführen und Epoche). Browserprüfung (Chrome) in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel: kein waagerechtes Scrollen, keine Skriptfehler, Einfügen und „Nächste 10 wiederholen“ funktionieren.
+- Offen bleiben der Blick auf einem echten iPhone und ein Abgleichtest mit zwei echten Geräten.
 
 ## Version 28 · Deutsche Antworthilfe bei freien Antworten · 17.12.2026
 

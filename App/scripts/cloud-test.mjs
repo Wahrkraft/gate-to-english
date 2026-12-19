@@ -1,6 +1,6 @@
 // Prüft den Lernstand-Abgleich über GitHub mit einem nachgebildeten Daten-Repository.
 // Abgedeckt: lokaler Betrieb ohne Token, Einrichtung, Übernahme alter Gerätedaten, Abgleich zwischen Geräten,
-// Konfliktauswahl, Wiederherstellung älterer Stände, Fehlermeldungen und der vollständige Import einer JSON-Sicherung.
+// automatisches Zusammenführen, Konfliktauswahl nach Wiederherstellung, Wiederherstellung älterer Stände, Fehlermeldungen und der vollständige Import einer JSON-Sicherung.
 // Optional: GATE_EXPORT=/pfad/zur/Sicherung.json prüft zusätzlich einen echten Export (wird nicht gespeichert).
 import fs from 'node:fs'
 import vm from 'node:vm'
@@ -122,29 +122,47 @@ assert.equal(fresh.gateEnglish1,undefined)
 p=await device(gh,fresh)
 assert.equal(p('db.goal'),11);assert.equal(p('remote'),null)
 
-// 6. Abgleich und Konfliktauswahl zwischen zwei Geräten.
-await a('db.goal=21;db.voice="test";save();syncCloud()')
+// 6. Seit Version 29: Haben beide Geräte geübt, werden die Stände ohne Rückfrage zusammengeführt.
+const k1=a('cards[0].id')+':speak',k2=a('cards[1].id')+':speak'
+await a(`db.goal=21;db.voice="test";db.own.push({id:'u7',en:'Gate B12',de:'Flugsteig B12',q:'',t:11});db.marks.push('u7');db.history['${k1}']={level:2,last:2,due:Date.now()+86400000,fs:{s:3,d:5,at:Date.now()-5000}};db.days['2026-12-01']={total:4,seconds:60,passive:0,correct:3,calls:0};save();syncCloud()`)
 assert.equal(a('revision'),2)
-await x('db.goal=32;save();syncCloud()')
-assert.equal(x('remote.data.goal'),21)
-assert.equal(x('db.goal'),32)
-assert.match(x('cloudText'),/Zwei Stände/)
-x('settings()');assert(x.nodes.main.innerHTML.includes('GitHub-Stand übernehmen'))
-x('resolveCloud(false)')
-await wait(x)
-assert.equal(x('db.goal'),21)
-assert.equal(x('db.voice'),'')
+await x(`db.goal=32;db.history['${k2}']={level:1,last:1,due:Date.now()+86400000,fs:{s:1,d:6,at:Date.now()}};db.history['${k1}']={level:0,last:0,due:Date.now()+600000,fs:{s:.2,d:8,at:Date.now()}};db.days['2026-12-01']={total:2,seconds:90,passive:1,correct:1,calls:0};save();syncCloud()`)
+assert.equal(x('remote'),null,'keine Konfliktauswahl')
+assert.equal(x('db.goal'),32,'Einstellung dieses Geräts bleibt')
+assert.equal(x('db.own.some(c=>c.id==="u7")&&db.marks.includes("u7")'),true,'Karte und Markierung vom anderen Gerät')
+assert.equal(x(`db.history['${k1}'].last`),0,'zuletzt geübter Verlauf gewinnt')
+assert.equal(x(`!!db.history['${k2}']`),true)
+assert.deepEqual(JSON.parse(x('JSON.stringify(db.days["2026-12-01"])')),{total:4,seconds:90,passive:1,correct:3,calls:0})
+await x('syncCloud()')
+assert.equal(gh.state().rev,3);assert.equal(gh.state().data.goal,32);assert.equal(gh.state().data.own.length,2)
+await a('syncCloud()')
+assert.equal(a('db.goal'),32);assert.equal(a('db.voice'),'test');assert.equal(a(`db.history['${k1}'].last`),0)
+// Bei gleichem Stand ohne Unterschied wird einfach übernommen.
 await x('db.goal=12;save();syncCloud()')
 await a('syncCloud()')
 assert.equal(a('db.goal'),12)
 assert.equal(a('db.voice'),'test')
 
-// 7. Gerätestand behalten statt GitHub-Stand.
-await a('db.goal=40;save();syncCloud()')
+// 7. Nach einer Wiederherstellung (neue Epoche) wird nicht zusammengeführt: Auswahl wie bisher.
+a.nodes['#snapshots']={innerHTML:'x'}
+await a(`inspectBackup('${gh.commits[0].sha}')`)
+const restoredEpoch=gh.state().epoch
+assert.match(restoredEpoch,/^[0-9a-f]{8}$/)
 await x('db.goal=41;save();syncCloud()')
+assert.match(x('cloudText'),/Zwei Stände/)
+x('settings()');assert(x.nodes.main.innerHTML.includes('GitHub-Stand übernehmen'))
 x('resolveCloud(true)');await wait(x)
-assert.equal(gh.state().data.goal,41)
+assert.equal(gh.state().data.goal,41);assert.equal(gh.state().epoch,restoredEpoch)
 await a('syncCloud()');assert.equal(a('db.goal'),41)
+await a('db.goal=40;save();syncCloud()')
+await x('db.goal=39;save();syncCloud()')
+assert.match(x('cloudText'),/Änderungen ausstehend/,'gleiche Epoche: zusammenführen')
+await x('syncCloud()');assert.equal(gh.state().data.goal,39)
+await a(`inspectBackup('${gh.commits[0].sha}')`)
+await x('db.goal=38;save();syncCloud()')
+x('resolveCloud(false)');await wait(x)
+assert.equal(x('db.goal'),39);assert.equal(x('cloudEpoch'),gh.state().epoch)
+await a('syncCloud()')
 
 // 8. Ältere Stände anzeigen und wiederherstellen.
 await a('showBackups()')
