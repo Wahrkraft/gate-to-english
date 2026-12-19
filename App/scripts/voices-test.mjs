@@ -34,6 +34,12 @@ assert.deepEqual(spoken.map(u=>u.rate),[.65,1,.65])
 const lines=run('voicePack.lines')
 for(const line of run('[...cards.flatMap(c=>[c.en,c.q,c.a]),...variations.flatMap(g=>[g[1],...g[3].map(r=>r[2])]),...dialogues.flatMap(g=>g[2].flatMap(r=>[r[0],r[2]]))].filter(Boolean)'))assert(lines.includes(line),line)
 for(const phrase of run('flightPhrases.map(row=>row[2])'))assert(lines.includes(phrase))
+// Seit Version 36: alle englischen Durchsagen der Wochenreise als KI-Clips.
+for(const line of run('tripSpeechLines()'))assert(lines.includes(line),line)
+run("db.voice='ki:1';tripListen(tripSpoken.push([tripCalls[2][0][0],tripHolding[0]])-1)")
+assert(played.at(-1)[0].endsWith('/'+(4*lines.indexOf(run('speakable(tripCalls[2][0][0])'))+1)+'.webm'))
+run('narrator.onended()')
+assert(played.at(-1)[0].endsWith('/'+(4*lines.indexOf(run('speakable(tripHolding[0])'))+1)+'.webm'))
 run("db.voice='ki:mix';drawFlights('pa')")
 const firstVoice=+played.at(-1)[0].split('/').pop().split('.')[0]%4
 for(let n=0;n<3;n++){

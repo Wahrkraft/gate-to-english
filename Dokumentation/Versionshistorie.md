@@ -4,6 +4,16 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 36 · Reisedurchsagen mit KI-Stimmen · 19.12.2026
+
+- **Geprüft:** Alle bisherigen Durchsagen, Karten, Dialoge und Flugdaten der App hatten bereits Clips in den vier KI-Stimmen. Nur die englischen Durchsagen der Wochenreise (seit Version 31) liefen über die Systemstimme.
+- **Neu eingesprochen:** 24 Texte mit Emma, George, Heart und Michael (96 Clips, Kokoro v1.0 wie die vorhandenen Stimmen, WebM/Opus 16 kbit/s): 16 Abflug- und Ankunftsdurchsagen, die Warteschleife und 7 Rückblicke auf die Vorwoche. Namen wie Xiao houzi, Da bai zhu, Changchun, Tanghulu und Xiaolongbao mit angepasster Aussprache. Das Sprachpaket hat jetzt 645 Texte und 2.580 Clips; die bisherigen Clips und ihre Nummern sind unverändert.
+- „Anhören“ spielt die gewählte KI-Stimme (auch im Stimmenmix und mit dem eingestellten Tempo). Die Montagsdurchsage spielt Rückblick und Abflug nacheinander. Die Warteschleife hat jetzt auch einen Anhören-Knopf.
+- Die Begrüßung und die Upgrades werden nur gelesen, nicht vorgelesen.
+- Inhaltsfingerabdruck neu festgehalten (621 → 645 Sprachtexte, Karten unverändert). Lernstand, Sicherungsformat und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neuer Test, dass alle Reisedurchsagen im Sprachpaket liegen und Anhören die richtigen Clips spielt). Wiedergabe in Chrome geprüft.
+- Offen bleibt das Anhören auf einem echten iPhone.
+
 ## Version 35 · Flugzeug auf der Wochenreise · 19.12.2026
 
 - **Das Flugzeug fliegt:** Auf der Route der Wochenreise (Startseite und „Deine Wochenreise“) steht jetzt ein kleines Flugzeug über einem Himmel mit Wolken. Es steht anteilig zwischen zwei Flughäfen, so sieht Na schon nach wenigen Aufgaben, dass es vorangeht. Beim Öffnen fliegt es mit einem kleinen Hüpfer von der zuletzt gezeigten Stelle zur aktuellen, die geflogene Strecke wächst mit. Danach schwebt es leicht. Bei „Bewegung reduzieren“ auf dem iPhone bleibt es ruhig stehen.
