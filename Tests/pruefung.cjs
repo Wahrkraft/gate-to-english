@@ -182,12 +182,15 @@ run("synth.getVoices=()=>[];chooseGerman('region:de-AT')")
 assert.equal(spoke.at(-1).lang,'de-AT')
 console.log('Banner, German audio, voice preference, backup and fallback OK')
 
-// Version 29: Tagesabstände sind ab 6:00 Uhr des Zieltags fällig, „Nochmal“ bleibt minutengenau.
+// Version 29/37: Tagesabstände sind ab 5:00 Uhr des Zieltags fällig (vor 5 Uhr zählt zum Vortag), „Nochmal“ bleibt minutengenau.
 {
  const late=new Date(2026,11,19,21,30).getTime(),early=new Date(2026,11,19,3,0).getTime()
- assert.equal(new Date(run('dueOf({level:1,due:'+late+'})')).getHours(),6)
- assert.equal(run('dueOf({level:1,due:'+late+'})'),new Date(2026,11,19,6,0).getTime())
- assert.equal(run('dueOf({level:2,due:'+early+'})'),new Date(2026,11,19,6,0).getTime())
+ assert.equal(new Date(run('dueOf({level:1,due:'+late+'})')).getHours(),5)
+ assert.equal(run('dueOf({level:1,due:'+late+'})'),new Date(2026,11,19,5,0).getTime())
+ assert.equal(run('dueOf({level:2,due:'+early+'})'),new Date(2026,11,18,5,0).getTime())
+ assert.equal(run('dueOf({level:2,due:'+new Date(2026,11,19,5,0).getTime()+'})'),new Date(2026,11,19,5,0).getTime())
+ assert.equal(run('day(learnDate('+new Date(2026,11,20,4,59).getTime()+'))'),'2026-12-19')
+ assert.equal(run('day(learnDate('+new Date(2026,11,20,5,0).getTime()+'))'),'2026-12-20')
  assert.equal(run('dueOf({level:0,due:'+late+'})'),late)
  assert.equal(run('dueOf(undefined)'),Infinity)
  // Dein Stapel: fällige Aufgaben zählen für heute, spätere nach Tagen, alles nach 7 Tagen unter „Später“.
@@ -204,7 +207,7 @@ console.log('Banner, German audio, voice preference, backup and fallback OK')
  assert(nodes['#importPreview'].innerHTML.includes('2 neu')&&nodes['#importPreview'].innerHTML.includes('0 ungültig'),nodes['#importPreview'].innerHTML)
  ctx.TextEncoder=TextEncoder;const before=run('db.own.length');run('commitCsv()');assert.equal(run('db.own.length'),before+2)
  assert(run("db.own.some(c=>c.en==='quiet corner seat'&&c.de==='ruhiger Eckplatz')"))
- console.log('Due at 6:00, stack, tutor list and paste import OK')
+ console.log('Due at 5:00, stack, tutor list and paste import OK')
 }
 
 })

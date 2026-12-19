@@ -318,8 +318,8 @@ r("db.dailyPlan={topics:[11],calls:'off'};db=validate(JSON.parse(JSON.stringify(
 assert(r("db.history[firstId+':speak'].due===prevDue&&db.dailyPlan.calls==='off'&&db.newLimit===5&&db.own[0].imported>firstBatch"))
 r("Date.now=()=>prevDue+1")
 assert(r("wordPlan('speak')[0].c.id===firstId"))
-// Version 33: Lerntage mit Tageswechsel um 6 Uhr, gefährdetste fällige Karten zuerst
-assert(r("(()=>{const ev=new Date(2026,11,19,22).getTime(),m2=new Date(2026,11,21,7).getTime(),early=new Date(2026,11,20,5).getTime();return learnDay(m2)-learnDay(ev)===2&&learnDay(early)===learnDay(ev)})()"))
+// Version 33: Lerntage mit Tageswechsel um 5 Uhr, gefährdetste fällige Karten zuerst
+assert(r("(()=>{const ev=new Date(2026,11,19,22).getTime(),m2=new Date(2026,11,21,7).getTime(),early=new Date(2026,11,20,4,30).getTime();return learnDay(m2)-learnDay(ev)===2&&learnDay(early)===learnDay(ev)})()"))
 assert(r("(()=>{const t=new Date(2026,11,19,22).getTime(),c={fs:{s:2.3065,d:2.1,at:t}};return fsNext(c,3,new Date(2026,11,21,7).getTime()).fs.s===fsNext(c,3,t+2*dayMs).fs.s})()"))
 assert(r("(()=>{const n=100*dayMs;return recallOf({fs:{s:2,at:n-4*dayMs}},n)<recallOf({fs:{s:30,at:n-31*dayMs}},n)&&recallOf({level:2,due:n-dayMs},n)<1})()"))
 console.log('Daily filters, CSV, FSRS, directions, cap, resume and backup passed')
