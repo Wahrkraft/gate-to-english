@@ -4,6 +4,16 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 38 · Aufgeräumtes „Aufnehmen und vergleichen“ · 20.12.2026
+
+- **Aufbau wie die Abfragekarte:** Oben Zurück, Fortschritt „1/10“, ⋯ und Home, darunter der Übungsname. Die Karte zeigt nur den englischen Satz, die Übersetzung sowie Anhören und Langsam als runde Knöpfe.
+- **Großer roter Mikrofonknopf** unter der Karte („Tippen und den Satz nachsprechen“). Während der Aufnahme wird er zum Stopp-Knopf mit Restzeit.
+- **Nach der Aufnahme drei Kacheln:** Meine Aufnahme, Vergleichen (hervorgehoben) und Neu aufnehmen. „Löschen“ entfällt, eine neue Aufnahme ersetzt die alte.
+- Merken und der Hinweis zur Aufnahme liegen hinter ⋯. Die Zahl „abgeschlossen“ steht nur noch am Rundenende.
+- Lernstand, Sicherungsformat, Inhalte und Zählung der Übung unverändert. Von Jochen als Variante A ausgewählt.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden) und Chrome mit simuliertem Mikrofon in 320, 390, 820 und 1366 Pixeln Breite, hell und dunkel: vor, während und nach der Aufnahme kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Test mit echtem Mikrofon auf dem iPhone.
+
 ## Version 37 · Lerntag beginnt um 5:00 Uhr · 19.12.2026
 
 - **Tageswechsel um 5:00 Uhr statt 6:00 Uhr:** Der alte Tag dauert bis 4:59 Uhr. Um 5:00 Uhr beginnt der neue Lerntag mit allen an diesem Tag fälligen Wiederholungen und dem neuen Kontingent an Vokabeln. Wunsch von Jochen.

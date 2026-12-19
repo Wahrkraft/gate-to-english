@@ -311,3 +311,27 @@ body.landing{background:linear-gradient(#0d2748 285px,var(--wash) 285px)}
 .quiz31 .paAnswer small{display:block;font-size:.75rem;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted,#506582);margin-bottom:2px}
 .quiz31 .paText{font-size:1.05rem;line-height:1.45;font-weight:550;color:var(--ink,#102850);margin:6px 0 2px}
 .quiz31 .paText+p{font-size:.92rem;color:var(--muted,#506582)}
+/* Version 38: Aufnehmen und vergleichen */
+.focus .rec32 section.quizCard{min-height:min(42vh,360px)}
+.rec32 .quizCard .phrase{font-size:1.55rem}
+.rec32 .quizCard>p{color:var(--muted,#506582);margin:4px 0 12px}
+.rec32 .micWrap{text-align:center;margin:6px 0 0}
+.rec32 .micWrap[hidden],.rec32 .clip32[hidden]{display:none}
+.rec32 .mic32{width:84px;height:84px;min-height:84px;padding:0;border-radius:50%;background:#d94b4b;color:#fff;box-shadow:0 6px 18px #d94b4b55}
+.rec32 .mic32 svg{width:34px;height:34px}
+.rec32 .mic32.recording{background:#b02f2f;animation:pulse32 1.4s ease-in-out infinite}
+@keyframes pulse32{50%{box-shadow:0 0 0 12px #d94b4b33}}
+.rec32 #micLabel{color:var(--muted,#506582);font-size:.92rem;margin:8px 0 0}
+.rec32 .clip32{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rec32 .clip32 button{flex-direction:column;gap:4px;min-height:72px;padding:8px 4px;font-size:.9rem;line-height:1.25;background:var(--soft,#e6eefb);color:var(--ink,#102850)}
+.rec32 .clip32 .pri{background:var(--blue,#102850);color:#fff}
+[data-theme=dark] .rec32 .clip32 .pri{background:#8fc4ff;color:#0b1830}
+.rec32 #studioHint{text-align:center;color:var(--muted,#506582);font-size:.9rem;margin:8px 0 0;min-height:1.4em}
+.rec32 #studioFoot{margin:10px 0 0}
+.rec32 #studioFoot[hidden]{display:none}
+.rec32 .next32{width:100%;min-height:52px;background:var(--blue,#102850);color:#fff}
+[data-theme=dark] .rec32 .next32{background:#2f63a8}
+.rec32 #micButton.mic32,[data-theme=dark] .rec32 #micButton.mic32:not(.recording){background:#d94b4b;color:#fff;border-radius:50%;min-height:84px;padding:0}
+.rec32 #micButton.mic32.recording{background:#a12539;color:#fff}
+.rec32 #studioFoot{position:static;background:none;padding:0}
+@media(max-width:355px){.rec32 .clip32 button{font-size:.8rem;padding:8px 2px}}
