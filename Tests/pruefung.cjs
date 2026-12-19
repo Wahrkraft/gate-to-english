@@ -124,18 +124,24 @@ for(let k of ['dialog','variation'])for(let i=0;i<8;i++){
 }
 assert.equal(run("studioDay().practice.dialog"),32)
 assert.equal(run("studioDay().practice.variation"),40)
-run("studioStart('shadow',[cards[0]]);toggleShadow();toggleShadow()")
+run("db.rate=.65;studioStart('shadow',[cards[0],cards[1]]);toggleShadow();toggleShadow()")
+assert.equal(spoke.at(-1).rate,.9)
 for(let j=0;j<4;j++){
  assert.equal(run('studio.step'),j)
+ if(j)assert.equal(spoke.at(-1).rate,1)
  spoke.at(-1).onend()
  for(let n=0;n<60&&run('studio.step')===j;n++)timers.pop()()
 }
 assert.equal(run('studio.step'),4)
 assert.equal(nodes['#shadowLine'].textContent,'…')
 for(let i=0;i<60&&nodes['#shadowLine'].textContent==='…';i++)timers.pop()()
+assert.equal(spoke.at(-1).rate,1)
 spoke.at(-1).onend()
 assert.equal(run('studio.done'),1)
-run('studioNext();stats()')
+run('studioNext()')
+assert.equal(spoke.at(-1).rate,1)
+run('repeatShadow()');assert.equal(spoke.at(-1).rate,1)
+run('closeStudio();db.rate=.83;stats()')
 Object.assign(ctx,{URL,Blob,Audio:class{pause(){} removeAttribute(){} async play(){}},navigator:{mediaDevices:{async getUserMedia(){return {getTracks:()=>[{stop(){}}]}}}},MediaRecorder:class{start(){this.state='recording'}stop(){this.state='inactive';this.ondataavailable({data:new Blob(['sample'])});this.onstop()}}})
 ;(async()=>{
 run("window.MediaRecorder=MediaRecorder;studioStart('record',[cards[0]])")

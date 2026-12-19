@@ -188,8 +188,12 @@ function suspendStudio(){
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)suspendStudio();else if(studio)tick()})
 window.addEventListener?.('pagehide',suspendStudio)
 const shadowPhases=[
- ['Zuhören',.5],['Nachsprechen',.5],['Nachsprechen',.75],['Gleichzeitig mitsprechen',1],['Selbstständig sprechen',1]
+ ['Zuhören',1],['Nachsprechen',1],['Nachsprechen',1],['Gleichzeitig mitsprechen',1],['Selbstständig sprechen',1]
 ]
+// Seit Version 39: Shadowing hat ein eigenes Tempo. Nur die erste Wiedergabe der Runde läuft mit 90 %,
+// danach bleibt alles bis zum Ende der Übung bei 100 %, unabhängig vom allgemeinen Sprechtempo.
+const shadowWarmRate=.9
+const shadowRate=()=>studio.warm?1:shadowWarmRate
 function shadowView(c){
  studio.step=0;studio.paused=false
  return `<div class="tutorBox">${markButton(c)}</div>
@@ -203,13 +207,13 @@ function toggleShadow(){
 }
 function repeatShadow(){
  if(!studio.paused)toggleShadow()
- studioListen(Math.min(.68,db.rate))
+ studioListen(1)
 }
 function shadowPlay(){
  haltStudio()
  let s=studio,c=s.ids[s.i],token=studioEpoch
  tick();s.paused=false;el('shadowSwitch').textContent='Anhalten'
- let j=s.step,[label,phaseRate]=shadowPhases[j],rate=Math.min(phaseRate,db.rate)
+ let j=s.step,[label,phaseRate]=shadowPhases[j],rate=j===0?Math.min(phaseRate,shadowRate()):phaseRate
  el('phases').innerHTML=shadowPhases.map((_,i)=>'<i class="'+(i<=j?'on':'')+'"></i>').join('');el('shadowPhase').textContent=(j+1)+' / 5 · '+label+' · '+Math.round(rate*100)+' %'
  el('shadowLine').textContent=j===4?'…':c.en
  studioMessage(j===4?'Sag den Satz ohne Hilfe.':label)
@@ -222,9 +226,9 @@ function shadowPlay(){
  let delay=Math.min(48,Math.max(4,Math.ceil(c.en.trim().split(/\s+/).length*.65)+2))
  if(j===4)return wait(delay,'Jetzt du',()=>{
  el('shadowLine').textContent=c.en;studioMessage('Vergleiche mit dem Vorbild.')
- playLine(c.en,db.rate,()=>{completeStudio();wait(3,'Geschafft',studioNext)})
+ playLine(c.en,1,()=>{completeStudio();wait(3,'Geschafft',studioNext)})
  })
- playLine(c.en,rate,()=>j===1||j===2?wait(delay,'Jetzt nachsprechen',advance):wait(2,'Weiter',advance))
+ playLine(c.en,rate,()=>{s.warm=true;j===1||j===2?wait(delay,'Jetzt nachsprechen',advance):wait(2,'Weiter',advance)})
 }
 const studioNames={record:'Aufnehmen und vergleichen',shadow:'Shadowing',variation:'Sätze verändern',dialog:'Dialogtraining'}
 let studioTopic=-1
