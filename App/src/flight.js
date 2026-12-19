@@ -38,7 +38,7 @@ function areaBar(redraw){
  return `<div class="chips" role="group" aria-label="Bereich">${areaList().map(([i,t])=>`<button type="button" aria-pressed="${i===topic}" onclick="topic=studioTopic=${i};if(${i}>=0&&${i}<8)scene=storyArea=${i};${redraw}">${i===-1?'Alle Bereiche':esc(t)}</button>`).join('')}</div>`
 }
 // Version 26: Startseite als Tagesplan mit drei Schritten und einem Hauptknopf.
-const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return +d}
+const todayStart=()=>{const d=learnDate();d.setHours(dayStartHour,0,0,0);return +d}
 function callOfDay(){
  const calls=cards.filter(c=>c.t===10&&!c.muc&&!emergency(c))
  return calls[Math.floor(Date.parse(day())/86400000)%calls.length]
@@ -96,7 +96,7 @@ const welcomePick=a=>a[Math.floor(Math.random()*a.length)]
 let welcome=null,welcomeAway=0
 // Sätze mit Bezug auf Serie und Fortschritt, nur wenn sie zum Lernstand passen.
 function welcomeProgress(name){
- const s=streak(),today=day(),yesterday=new Date();yesterday.setDate(yesterday.getDate()-1)
+ const s=streak(),today=day(),yesterday=learnDate();yesterday.setDate(yesterday.getDate()-1)
  const practiced=new Set(Object.keys(db.history||{}).map(k=>k.split(':')[0])).size
  const last=Object.keys(db.days||{}).filter(k=>k<today).sort().at(-1)
  const gap=last?Math.round((new Date(today+'T12:00')-new Date(last+'T12:00'))/864e5):0
@@ -169,7 +169,7 @@ const tripUpgrades=[
  ['Extra-Snack an Bord! 🍪','Für besonders fleißige Fluggäste gibt es heute eine Portion mehr.'],
  ['Priority Boarding! 🎟️','Du darfst als Erste einsteigen. Die anderen müssen warten.']]
 const tripTasks=d=>(d?.total||0)+Object.values(d?.practice||{}).reduce((a,b)=>a+(+b||0),0)
-function weekKey(d=new Date()){const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);return day(m)}
+function weekKey(d=learnDate()){const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);return day(m)}
 const tripHops=n=>Math.min(tripStops.length-1,Math.floor(n/tripStep))
 // Alle Wochen mit Aufgaben, Schlüssel = Montag der Woche.
 function tripWeeks(){
@@ -190,7 +190,7 @@ function souvenirs(){
 }
 // Warteschleife: heute und gestern noch nicht geübt, die Serie hält aber noch (ein freier Tag pro Woche).
 function holdingPattern(){
- const y=new Date();y.setDate(y.getDate()-1)
+ const y=learnDate();y.setDate(y.getDate()-1)
  return !db.days?.[day()]&&!db.days?.[day(y)]&&streak()>0
 }
 function tripSeen(){try{const [w,h]=(localStorage.getItem('gate-trip-seen')||'').split(':');return {week:w,hops:+h}}catch{return {week:'',hops:0}}}
@@ -330,14 +330,14 @@ function stackCounts(){
   const t=dueOf(h)
   if(!Number.isFinite(t))continue
   if(t<=now)dueNow++
-  const i=Math.min(7,Math.max(0,Math.floor((new Date(t).setHours(0,0,0,0)-start)/86400000+.5)))
+  const i=Math.min(7,Math.max(0,learnDay(t)-learnDay(now)))
   cols[i][h.level>1?'firm':'fresh']++
  }
  return {cols,dueNow}
 }
 function stackView(){
  const {cols,dueNow}=stackCounts(),max=Math.max(1,...cols.map(x=>x.firm+x.fresh))
- const label=i=>{if(i===0)return 'Heute';if(i===7)return 'Später';const d=new Date();d.setDate(d.getDate()+i);return d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}
+ const label=i=>{if(i===0)return 'Heute';if(i===7)return 'Später';const d=learnDate();d.setDate(d.getDate()+i);return d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}
  const bar=(x,i)=>{
   const n=x.firm+x.fresh,h=v=>n?Math.max(v?4:0,Math.round(v/max*64)):0
   return `<div class="${i===7?'later':''}" aria-label="${label(i)}: ${n}"><b>${n||''}</b><span class="bars"><i class="fresh" style="height:${h(x.fresh)}px"></i><i class="firm" style="height:${h(x.firm)}px"></i></span><small>${label(i)}</small></div>`
@@ -600,7 +600,7 @@ function stats(){
  let n=sum('total'),recorded=practiceSum('record'),sp=['record','shadow','dialog','variation'].reduce((a,k)=>a+practiceSum(k),0),p=n+sp,daysCount=days.length
  let secure=all().filter(c=>{let h=cardStates(c);return h.length&&Math.min(...h)>=2}).length
  let counts=[[sp,'Sprechübungen'],[sum('dialogs'),'Ganze Dialoge'],[sum('calls'),'Durchsagen bewertet'],[secure,'Karten gefestigt']]
- let week=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()+i-6);return [d.toLocaleDateString('de-DE',{weekday:'short'}),db.days[day(d)]?.seconds||0]})
+ let week=Array.from({length:7},(_,i)=>{let d=learnDate();d.setDate(d.getDate()+i-6);return [d.toLocaleDateString('de-DE',{weekday:'short'}),db.days[day(d)]?.seconds||0]})
  let peak=Math.max(60,...week.map(r=>r[1]))
  let badges=[...shiftBadgeNames.map((name,i)=>[name,'Schichten',shiftTotal(),[1,5,10][i]]),['First Boarding Pass','Erste Übung',p,1],['Funkprofi','Sprechübungen',sp,20],['Ready for Take-off','Aufgaben',p,50],['Voice Professional','Aufnahmen',recorded,50],['Announcement Expert','Durchsagen bewertet',sum('calls'),30],['Frequent Flyer','Lerntage',daysCount,20],['Ground Service Expert','Bereiche mit bewerteten Karten',topics8.filter((_,i)=>cards.some(c=>c.t===i&&cardStates(c).length)).length,8],['Gate-Profi','Durchsagen bewertet',sum('calls'),10],['Vielfliegerin','Tage in Folge',bestRun(),3],['Reiseflughöhe','Selbst gewusst',sum('correct'),50],['Langstrecke','Minuten',Math.floor(sum('seconds')/60),100]]
  const m=minutes(),st=streak(),weekMin=Math.floor(week.reduce((s,r)=>s+r[1],0)/60)

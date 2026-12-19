@@ -4,6 +4,14 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 37 · Lerntag beginnt um 5:00 Uhr · 19.12.2026
+
+- **Tageswechsel um 5:00 Uhr statt 6:00 Uhr:** Der alte Tag dauert bis 4:59 Uhr. Um 5:00 Uhr beginnt der neue Lerntag mit allen an diesem Tag fälligen Wiederholungen und dem neuen Kontingent an Vokabeln. Wunsch von Jochen.
+- Gilt überall gleich: Fälligkeit (`dueOf`), FSRS-Lerntage, Tageslimit für neue Wörter, Tagesstatistik, Serie und Warteschleife, Wochenreise, „Dein Stapel“ und die Wochenübersicht unter Fortschritt. Wer z. B. um 3 Uhr nachts übt, übt noch für den Vortag.
+- Gespeicherte Termine bleiben unverändert; die Regel gilt beim Lesen. Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; Tests für 4:59/5:00 Uhr ergänzt). Kurze Browserprüfung (Chrome, headless) in iPhone- und PC-Größe für Startseite mit Stapel und Bewertung: kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 36 · Reisedurchsagen mit KI-Stimmen · 19.12.2026
 
 - **Geprüft:** Alle bisherigen Durchsagen, Karten, Dialoge und Flugdaten der App hatten bereits Clips in den vier KI-Stimmen. Nur die englischen Durchsagen der Wochenreise (seit Version 31) liefen über die Systemstimme.

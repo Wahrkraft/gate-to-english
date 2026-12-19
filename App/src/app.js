@@ -5,7 +5,7 @@ const btn=(label,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+label+'
 const defaults=()=>({history:{},marks:[],days:{},goal:5,rate:.83,voice:'',pause:5,own:[]})
 let db=defaults(),storageOK=true
 
-const all=()=>[...cards,...db.own],get=id=>flightVariants.get(id)||all().find(c=>c.id===id),day=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+const all=()=>[...cards,...db.own],get=id=>flightVariants.get(id)||all().find(c=>c.id===id),day=(d=learnDate())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 function save(){changedCloud()}
 let toastID
 function toast(s){clearTimeout(toastID);$('#toast').textContent=s;toastID=setTimeout(()=>$('#toast').textContent='',2900)}
@@ -205,7 +205,7 @@ const minutes=()=>Math.floor((db.days[day()]?.seconds||0)/60)
 // Seit Version 31 mit Warteschleife: Ein fehlender Tag pro Woche (Montag bis Sonntag) unterbricht die Serie nicht.
 function streak(){
  const has=d=>!!db.days[day(d)],used=new Set()
- let d=new Date(),n=0
+ let d=learnDate(),n=0
  if(!has(d))d.setDate(d.getDate()-1)
  for(;;){
   if(has(d)){n++;d.setDate(d.getDate()-1);continue}
@@ -424,7 +424,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=36
+const releaseNumber=37
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -881,17 +881,20 @@ window.addEventListener?.('pagehide',stopHall)
 // FSRS-6, default parameters, 90% target. See open-spaced-repetition/py-fsrs.
 const fsWeights=[.212,1.2931,2.3065,8.2956,6.4133,.8334,3.0194,.001,1.8722,.1666,.796,1.4835,.0614,.2629,1.6483,.6014,1.8729,.5425,.0912,.0658,.1542]
 const dayMs=86400000
-// Seit Version 29: Wiederholungen mit Tagesabstand sind ab 6:00 Uhr des Zieltags fällig, egal zu welcher Uhrzeit
+// Seit Version 29: Wiederholungen mit Tagesabstand sind ab Tagesbeginn des Zieltags fällig, egal zu welcher Uhrzeit
 // bewertet wurde. „Nochmal“ (Stufe 0) bleibt minutengenau. Gespeicherte Termine bleiben unverändert.
-const dayStartHour=6
+// Seit Version 37 beginnt der Lerntag um 5:00 Uhr (vorher 6:00). Bis 4:59 Uhr zählt alles zum Vortag:
+// Fälligkeit, neue Wörter pro Tag, Serie, Wochenreise und Statistik.
+const dayStartHour=5
+function learnDate(t){return new Date((t===undefined?new Date():new Date(t)).getTime()-dayStartHour*3600000)}
 function dueOf(h){
  if(!h)return Infinity
  if(!(h.level>0))return h.due
- const d=new Date(h.due);d.setHours(dayStartHour,0,0,0);return +d
+ const d=learnDate(h.due);d.setHours(dayStartHour,0,0,0);return +d
 }
-// Seit Version 33: Vergangene Tage werden als Lerntage gezählt (Tageswechsel um 6:00 Uhr) statt in vollen 24 Stunden.
+// Seit Version 33: Vergangene Tage werden als Lerntage gezählt (Tageswechsel um 5:00 Uhr, seit Version 37) statt in vollen 24 Stunden.
 // Abends bewertet und am übernächsten Morgen wiederholt sind so 2 Tage, wie bei Anki.
-function learnDay(t){const d=new Date(t-dayStartHour*3600000);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/dayMs)}
+function learnDay(t){const d=learnDate(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/dayMs)}
 // Seit Version 33: Geschätzte Erinnerungswahrscheinlichkeit (FSRS) für die Reihenfolge fälliger Karten.
 function recallOf(h,now){
  const fs=h?.fs||(h&&h.level>0?{s:[.21,1,3,7,14,30,60,120][h.level]}:null)
