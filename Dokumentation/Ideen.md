@@ -79,6 +79,10 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 
 - [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
 
+## Erledigt in Version 31
+
+- [x] Wochenreise München–Changchun mit Durchsagen von Kapitän Da bai zhu, Souvenir-Vitrine, zufälligem Upgrade und Warteschleife (Version 31).
+
 ## Erledigt in Version 29
 
 - [x] Aus Mànmàn lái übernommen: fällig ab 6:00 Uhr, „Dein Stapel“ auf der Startseite, Tutor-Nachbereitung als Importliste mit Einfügen, Web-App-Manifest, automatisches Zusammenführen beim Abgleich.
