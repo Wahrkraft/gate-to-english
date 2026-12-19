@@ -377,7 +377,7 @@ function understandMenu(){
  btn(ic(8)+'Runde starten',"start(listenMode,topic)",'yellow wide dock'))
 }
 function echoMenu(){
- const info={echo:'Einmal hören, laut nachsprechen und selbst bewerten.',record:'Vorbild hören, eigene Stimme aufnehmen und vergleichen. Das Mikrofon startet erst bei „Aufnehmen“.',shadow:'Fünf Phasen: zuhören, zweimal nachsprechen, mitsprechen und zuletzt ohne Text.'}
+ const info={echo:'Einmal hören, laut nachsprechen und selbst bewerten.',record:'Vorbild hören, eigene Stimme aufnehmen und vergleichen. Das Mikrofon startet erst bei „Aufnehmen“.',shadow:'Fünf Phasen: zuhören, zweimal nachsprechen, mitsprechen und zuletzt ohne Text. Fast normales Tempo zum Einstieg, danach normal.'}
  page(1,[echoMenu],heading('Nachsprechen')+areaBar('echoMenu()')+
  choice('Stufe',[['echo','Einmal'],['record','Mit Aufnahme'],['shadow','Shadowing']],echoMode,"echoMode=#;echoMenu()")+
  `<p class="lead">${info[echoMode]}</p>`+

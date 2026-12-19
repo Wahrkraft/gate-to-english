@@ -4,6 +4,14 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 39 · Shadowing fast im Normaltempo · 20.12.2026
+
+- **Neues Tempo beim Shadowing:** Nur die allererste Wiedergabe einer Runde (Phase 1 „Zuhören“ der ersten Karte) läuft mit 90 %. Danach laufen alle Phasen, alle weiteren Karten und „Anhören“ mit 100 %, bis die Übung beendet ist. Bisher begann jede Karte mit 50 %, dann 75 %, und alles war zusätzlich auf das allgemeine Sprechtempo (Standard 83 %) begrenzt. Wunsch von Jochen, als Variante „Einmal 90 %, dann 100 %“ ausgewählt.
+- Shadowing richtet sich damit nicht mehr nach der allgemeinen Tempo-Einstellung. Die übrigen Übungen und der Knopf „Langsam“ bleiben unverändert. Wird die erste Wiedergabe vor ihrem Ende angehalten, beginnt sie beim Fortsetzen wieder mit 90 %.
+- Bewusste Inhaltsänderung: Die Tempowerte in `shadowPhases` stehen jetzt auf 100 % (Fingerabdruck in `Tests/inhalt-v21.json` neu festgehalten). Lernstand, Sicherungsformat, Karten und Zählung unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; Tempo-Test für 90 %/100 % ergänzt) und Chrome (headless) in 320, 390, 820 und 1366 Pixeln Breite: Anzeige „1 / 5 · Zuhören · 90 %“, kein waagerechtes Scrollen.
+- Offen bleibt der Hörtest auf dem iPhone.
+
 ## Version 38 · Aufgeräumtes „Aufnehmen und vergleichen“ · 20.12.2026
 
 - **Aufbau wie die Abfragekarte:** Oben Zurück, Fortschritt „1/10“, ⋯ und Home, darunter der Übungsname. Die Karte zeigt nur den englischen Satz, die Übersetzung sowie Anhören und Langsam als runde Knöpfe.
