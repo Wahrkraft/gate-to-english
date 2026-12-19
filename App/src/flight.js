@@ -86,8 +86,38 @@ function home(){
  ${main}
  ${open?`<div class="roundLinks">${btn('Von vorn','restartLast()','textLink')}${btn('Runde beenden','dropRound()','textLink')}</div>`:''}
  ${others.length?'<details class="moreRounds"><summary>Weitere Runden fortsetzen · '+others.length+'</summary>'+others.map(p=>btn(roundTitle(p)+' · '+((p.index??p.i)+1)+' / '+p.items.length,'selectRound('+shelf.indexOf(p)+')','wide reviewItem')).join('')+'</details>':''}
+ ${stackView()}
  <button class="shiftBanner" onclick="shiftMenu()"><i>${ic(10)}</i><span>Meine Schicht<small>Bereit für einen Probedienst?</small></span>${ic(17)}</button>
  <button class="cloudLink" id="cloudStatus" onclick="settings()" ${cloudCalm()?'hidden':''}><span>${esc(cloudText)}</span></button></div>`)
+}
+// Version 29: „Dein Stapel“ zeigt die Wiederholungen von heute, der nächsten sechs Tage und „Später“.
+// Dunkel: gefestigte Aufgaben, hell: erste Wiederholungen frisch gelernter Aufgaben (Stufe 0 oder 1).
+function stackCounts(){
+ const start=todayStart(),cols=Array.from({length:8},()=>({firm:0,fresh:0}))
+ let dueNow=0
+ const now=Date.now()
+ for(const [key,h] of Object.entries(db.history)){
+  const [id,m]=key.split(':'),c=get(id)
+  if(!c||emergency(c)||!['pa','make','listen','speak','role','audio','echo','read'].includes(m))continue
+  const t=dueOf(h)
+  if(!Number.isFinite(t))continue
+  if(t<=now)dueNow++
+  const i=Math.min(7,Math.max(0,Math.floor((new Date(t).setHours(0,0,0,0)-start)/86400000+.5)))
+  cols[i][h.level>1?'firm':'fresh']++
+ }
+ return {cols,dueNow}
+}
+function stackView(){
+ const {cols,dueNow}=stackCounts(),max=Math.max(1,...cols.map(x=>x.firm+x.fresh))
+ const label=i=>{if(i===0)return 'Heute';if(i===7)return 'Später';const d=new Date();d.setDate(d.getDate()+i);return d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}
+ const bar=(x,i)=>{
+  const n=x.firm+x.fresh,h=v=>n?Math.max(v?4:0,Math.round(v/max*64)):0
+  return `<div class="${i===7?'later':''}" aria-label="${label(i)}: ${n}"><b>${n||''}</b><span class="bars"><i class="fresh" style="height:${h(x.fresh)}px"></i><i class="firm" style="height:${h(x.firm)}px"></i></span><small>${label(i)}</small></div>`
+ }
+ return `<section class="stack29"><div class="line"><h2>Dein Stapel</h2><small>${dueNow?'Heute noch '+dueNow+' fällig':'Heute nichts mehr fällig'}</small></div>
+ <div class="stackBars" role="img" aria-label="Wiederholungen der nächsten Tage">${cols.map(bar).join('')}</div>
+ <p class="stackKey"><span><i class="firm"></i>Wiederholung</span><span><i class="fresh"></i>Frisch gelernt</span></p>
+ ${dueNow?btn('Nächste '+Math.min(10,dueNow)+' wiederholen',"runReview('due')",'textLink'):''}</section>`
 }
 // Der Abgleich-Hinweis erscheint auf der Startseite nur, wenn etwas zu tun ist.
 function cloudCalm(){return enabled&&/^(Synchronisiert|Lokal gespeichert|Änderungen ausstehend|Verbinde|Prüfe|GitHub-Stand übernommen)/.test(cloudText)}
@@ -319,7 +349,7 @@ function learningSummary(){
  const now=Date.now(),tomorrow=new Date(now)
  tomorrow.setHours(24,0,0,0)
  const later=new Date(tomorrow);later.setDate(later.getDate()+1)
- const dates=Object.values(db.history).map(h=>h.due).filter(Number.isFinite)
+ const dates=Object.values(db.history).map(dueOf).filter(Number.isFinite)
  const words=all().filter(isWord)
  const stable=words.filter(c=>{
   const seen=['speak','read'].map(m=>db.history[c.id+':'+m]).filter(Boolean)
@@ -354,7 +384,7 @@ function stats(){
  ${learningOutlook()}<h2 class="groupHead">Mehr</h2><details class="rowDetails"><summary><i>${ic(15)}</i><span>Deine Flugroute<small>${p} Aufgaben · ${['Frankfurt','London','New York','Tokio'][[0,25,75,150].filter(x=>p>=x).length-1]}</small></span></summary><section class="plain"><div class="tag">Deine Flugroute · ${p} Aufgaben</div><div class="route">${['FRA','LHR','JFK','HND'].map((a,i)=>`<span class="${p>=[0,25,75,150][i]?'landed':''}">${a}<small>${[0,25,75,150][i]}</small></span>`).join('')}<b style="left:${Math.min(100,p<25?p/25*33:p<75?33+(p-25)/50*34:67+(p-75)/75*33)}%">${ic(15)}</b></div><small>Frankfurt · London · New York · Tokio</small></section></details>
  <details class="rowDetails"><summary><i>${ic(12)}</i><span>Fortschritt am Arbeitsplatz<small>Acht Bereiche</small></span></summary>${topics8.map((t,i)=>`<p><b>${t}</b>${progressOf(i)}</p>`).join('')}<small>Gefestigt bedeutet mindestens Stufe 2 in jeder bisher geübten Richtung.</small></details>
  <details class="medals rowDetails"><summary><i>${ic(9)}</i><span>Auszeichnungen<small>${badges.filter(([,a,v,b])=>v>=b).length} von ${badges.length} erreicht</small></span></summary><div class="grid">${badges.map(([t,l,v,b])=>`<div class="tile ${v>=b?'earned':''}"><i>${ic(v>=b?9:15)}</i><span>${t}<small>${v>=b?'Erreicht':v+' / '+b} · ${l}</small></span></div>`).join('')}</div>
- </details><details class="rowDetails"><summary><i>${ic(4)}</i><span>Zahlen und Lerntage<small>${daysCount} Lerntage · ${shiftTotal()} Schichten</small></span></summary><p>Abgeschlossene Schichten · ${shiftTotal()}</p><div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>h.due<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
+ </details><details class="rowDetails"><summary><i>${ic(4)}</i><span>Zahlen und Lerntage<small>${daysCount} Lerntage · ${shiftTotal()} Schichten</small></span></summary><p>Abgeschlossene Schichten · ${shiftTotal()}</p><div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>dueOf(h)<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
 }
 function bestRun(){
  let best=0,n=0,prev=0

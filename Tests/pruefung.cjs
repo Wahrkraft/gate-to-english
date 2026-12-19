@@ -182,4 +182,29 @@ run("synth.getVoices=()=>[];chooseGerman('region:de-AT')")
 assert.equal(spoke.at(-1).lang,'de-AT')
 console.log('Banner, German audio, voice preference, backup and fallback OK')
 
+// Version 29: Tagesabstände sind ab 6:00 Uhr des Zieltags fällig, „Nochmal“ bleibt minutengenau.
+{
+ const late=new Date(2026,11,19,21,30).getTime(),early=new Date(2026,11,19,3,0).getTime()
+ assert.equal(new Date(run('dueOf({level:1,due:'+late+'})')).getHours(),6)
+ assert.equal(run('dueOf({level:1,due:'+late+'})'),new Date(2026,11,19,6,0).getTime())
+ assert.equal(run('dueOf({level:2,due:'+early+'})'),new Date(2026,11,19,6,0).getTime())
+ assert.equal(run('dueOf({level:0,due:'+late+'})'),late)
+ assert.equal(run('dueOf(undefined)'),Infinity)
+ // Dein Stapel: fällige Aufgaben zählen für heute, spätere nach Tagen, alles nach 7 Tagen unter „Später“.
+ run("db.history={};const d0=cards.find(c=>c.t<10);db.history[d0.id+':speak']={level:3,last:2,due:Date.now()-1000};db.history[cards[2].id+':read']={level:1,last:1,due:Date.now()+2*86400000};db.history[cards[3].id+':speak']={level:4,last:2,due:Date.now()+30*86400000}")
+ const s=JSON.parse(run('JSON.stringify(stackCounts())'))
+ assert.equal(s.dueNow,1);assert.equal(s.cols[0].firm,1);assert.equal(s.cols[2].fresh,1);assert.equal(s.cols[7].firm,1)
+ run('home()');assert(nodes.main.innerHTML.includes('Dein Stapel')&&nodes.main.innerHTML.includes('Nächste 1 wiederholen')&&nodes.main.innerHTML.includes('Später'))
+ // Tutor: kein Chinesisch mehr, Nachbereitung als Importliste, Einfügen mit Text vor und nach der Liste.
+ run('tutor()');assert(!nodes['#text'].value.includes('Chinese')&&nodes['#text'].value.includes('Englisch;Deutsch'))
+ assert(nodes.main.innerHTML.includes('csvMenu(true)'))
+ run('csvMenu(true)');assert(nodes.main.innerHTML.includes('pasteCsv()'))
+ nodes['#pasteCsv']={value:'Great lesson!\n\n```\nEnglisch;Deutsch\n- quiet corner seat;ruhiger Eckplatz\nlost umbrella desk;Schalter für vergessene Schirme\n```\n\nSee you next time.'}
+ run('pasteCsv()')
+ assert(nodes['#importPreview'].innerHTML.includes('2 neu')&&nodes['#importPreview'].innerHTML.includes('0 ungültig'),nodes['#importPreview'].innerHTML)
+ ctx.TextEncoder=TextEncoder;const before=run('db.own.length');run('commitCsv()');assert.equal(run('db.own.length'),before+2)
+ assert(run("db.own.some(c=>c.en==='quiet corner seat'&&c.de==='ruhiger Eckplatz')"))
+ console.log('Due at 6:00, stack, tutor list and paste import OK')
+}
+
 })

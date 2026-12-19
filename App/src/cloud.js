@@ -8,7 +8,7 @@ const enabled=!!ghToken
 const account=enabled?'github':''
 const legacyOwner=true
 const scoped=enabled?'gate-v7-'+account:'gateEnglish1'
-let revision=0,dirty=false,remote=null,inFlight=false,gen=0,workTimer,loading=enabled,localReady=false,lastSaved=0
+let revision=0,cloudEpoch='',dirty=false,remote=null,inFlight=false,gen=0,workTimer,loading=enabled,localReady=false,lastSaved=0
 let cloudText=enabled?'Verbinde …':'Nur auf diesem Gerät · Abgleich einrichten',view='home',lastCheck=0,tabStale=false
 const stamp=n=>new Date(n).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})
 const daysLeft=()=>ghExpiry?Math.ceil((Date.parse(ghExpiry+'T23:59:59')-Date.now())/86400000):NaN
@@ -42,7 +42,7 @@ function persistCloud(){
    tabStale=true;storageOK=false;statusCloud('Weiterer Tab aktiv · bitte JSON sichern und neu laden');return
   }
   let token=crypto.randomUUID()
-  localStorage.setItem(scoped,JSON.stringify({rev:revision,dirty,data:db,saved:lastSaved,token}))
+  localStorage.setItem(scoped,JSON.stringify({rev:revision,epoch:cloudEpoch,dirty,data:db,saved:lastSaved,token}))
   lastCheck=token;storageOK=true
  }catch{storageOK=false}
 }
@@ -58,7 +58,7 @@ function loadDevice(){
   text=localStorage.getItem(scoped)
   if(enabled&&text){
    let entry=JSON.parse(text)
-   db=validate({gate:1,db:entry.data});revision=entry.rev;dirty=entry.dirty;lastSaved=entry.saved||0;lastCheck=entry.token;localReady=true
+   db=validate({gate:1,db:entry.data});revision=entry.rev;cloudEpoch=typeof entry.epoch==='string'?entry.epoch:'';dirty=entry.dirty;lastSaved=entry.saved||0;lastCheck=entry.token;localReady=true
   }else if(!enabled||legacyOwner){
    let old=JSON.parse(localStorage.getItem('gateEnglish1')||'null')
    if(old){db=validate({gate:1,db:old});localReady=true;dirty=enabled;persistCloud()}
@@ -91,13 +91,13 @@ async function readState(ref){
  let text=fromBase64(f.encoding==='base64'&&f.content?f.content:(await github('/git/blobs/'+f.sha)).content)
  let row=JSON.parse(text)
  if(!Number.isSafeInteger(row?.rev)||row.rev<1||!row.data)throw Error('400')
- return {rev:row.rev,saved:row.saved,data:row.data,sha:f.sha}
+ return {rev:row.rev,saved:row.saved,epoch:typeof row.epoch==='string'?row.epoch:'',data:row.data,sha:f.sha}
 }
 // Schreibt nur, wenn GitHub noch den erwarteten Stand hat. Sonst 409 wie beim früheren Server.
 async function writeState(rev,data){
  let current=await readState()
  if((current?.rev||0)!==rev)throw Error('409')
- let saved=Date.now(),text=JSON.stringify({format:'gate-to-english-lernstand',rev:rev+1,saved,data},null,1)
+ let saved=Date.now(),text=JSON.stringify({format:'gate-to-english-lernstand',rev:rev+1,saved,...(cloudEpoch?{epoch:cloudEpoch}:{}),data},null,1)
  if(new TextEncoder().encode(text).length>1800000)throw Error('413')
  await github('/contents/'+cloudFile,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Lernstand '+(rev+1)+' · '+describe(data),content:toBase64(text),...(current?{sha:current.sha}:{})})})
  return {rev:rev+1,saved}
@@ -127,7 +127,7 @@ function disconnectCloud(){
 }
 function applyCloud(row){
  let next=checked(row.data)
- db=next;revision=row.rev;lastSaved=row.saved;dirty=false;remote=null;localReady=true;persistCloud()
+ db=next;revision=row.rev;cloudEpoch=row.epoch||'';lastSaved=row.saved;dirty=false;remote=null;localReady=true;persistCloud()
  pruneRounds()
  if(topic===11&&!db.own.length)topic=filter=-1
 }
@@ -155,6 +155,11 @@ async function syncCloud(manual=false){
     let verified=checked(row.data)
     if(dirty){
      if(JSON.stringify({...verified,...devicePrefs(db)})===JSON.stringify(db)){applyCloud(row)}
+     else if(revision&&(row.epoch||'')===cloudEpoch){
+      // Seit Version 29: Beide Geräte haben geübt. Die Stände werden ohne Rückfrage zusammengeführt.
+      db=checked(mergeStates(payload(),verified));revision=row.rev;gen++;persistCloud();pruneRounds()
+      statusCloud('Änderungen ausstehend');redraw=true
+     }
      else{remote={...row,data:verified};statusCloud('Zwei Stände · Einstellungen öffnen');return}
     }else if(stillCurrent()){
      applyCloud(row);redraw=true
@@ -171,9 +176,29 @@ async function syncCloud(manual=false){
   if(dirty&&!remote&&!tabStale&&cloudText==='Änderungen ausstehend')workTimer=setTimeout(()=>syncCloud(),500)
  }
 }
+// Führt zwei Lernstände zusammen (seit Version 29). Einstellungen von diesem Gerät, Karten und Markierungen
+// aus beiden Ständen, je Karte und Richtung der zuletzt geübte Verlauf, je Lerntag der höhere Zählerstand.
+function mergeStates(mine,theirs){
+ const later=(a,b)=>!a?b:!b?a:((b.fs?.at||0)>(a.fs?.at||0)?b:a)
+ const history={...theirs.history}
+ for(const [k,h] of Object.entries(mine.history))history[k]=later(h,history[k])
+ const days={...theirs.days}
+ for(const [k,d] of Object.entries(mine.days)){
+  const o=days[k]
+  if(!o){days[k]=d;continue}
+  const m={...o,...d}
+  for(const f of Object.keys(m))if(typeof m[f]==='number')m[f]=Math.max(d[f]||0,o[f]||0)
+  if(d.practice||o.practice){m.practice={...o.practice,...d.practice};for(const f of Object.keys(m.practice))m.practice[f]=Math.max(d.practice?.[f]||0,o.practice?.[f]||0)}
+  days[k]=m
+ }
+ const ids=new Set(mine.own.map(c=>c.id))
+ const own=mine.own.concat(theirs.own.filter(c=>!ids.has(c.id)))
+ const union=(a=[],b=[])=>[...new Set([...a,...b])]
+ return {...theirs,...mine,own,days,history,marks:union(mine.marks,theirs.marks),favs:union(mine.favs,theirs.favs)}
+}
 function resolveCloud(local){
  if(!remote||inFlight||!confirm(local?'Den aktuellen GitHub-Stand durch diesen Gerätestand ersetzen?':'Den lokalen Lernstand durch den GitHub-Stand ersetzen?'))return
- if(local){revision=remote.rev;remote=null;changedCloud();syncCloud()}
+ if(local){revision=remote.rev;cloudEpoch=remote.epoch||'';remote=null;changedCloud();syncCloud()}
  else{applyCloud(remote);clearRounds();statusCloud('GitHub-Stand übernommen');home();syncCloud()}
 }
 async function showBackups(){
@@ -189,7 +214,10 @@ async function inspectBackup(ref){
   let row=await readState(ref),next=checked(row.data)
   if(!$('#snapshots')||dirty||inFlight||remote)return
   if(!confirm('Stand '+row.rev+' vom '+stamp(row.saved)+' übernehmen? '+describe(next)+'. Der aktuelle Lernstand wird ersetzt.'))return
-  db=next;clearRounds();topic=filter=-1;changedCloud();home();await syncCloud()
+  // Neue Epoche: Andere Geräte übernehmen den wiederhergestellten Stand, statt ihn mit ihrem alten zusammenzuführen.
+  // Die Wiederherstellung ersetzt bewusst den neuesten Stand, auch wenn dieses Gerät ihn noch nicht kannte.
+  let latest=await readState();if(latest)revision=Math.max(revision,latest.rev)
+  db=next;cloudEpoch=crypto.randomUUID().slice(0,8);clearRounds();topic=filter=-1;changedCloud();home();await syncCloud()
  }catch{toast('Dieser Stand konnte nicht geladen werden.')}
 }
 function startCloud(){

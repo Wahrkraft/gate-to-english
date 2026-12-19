@@ -31,7 +31,7 @@ Auf einem eingerichteten Gerät: Zahnrad › Daten und Sicherung › **Sicherung
 
 ## 4. Gut zu wissen
 
-- **Zwei Stände:** Wurde auf zwei Geräten ohne Verbindung geübt, fragt die App unter Einstellungen, welcher Stand gelten soll. Vorher lässt sich der Gerätestand als JSON sichern.
+- **Zwei Geräte geübt:** Seit Version 29 führt die App die Stände selbst zusammen (eigene Karten, Markierungen und Lernverläufe beider Geräte bleiben erhalten). Nur nach einer Wiederherstellung oder beim ersten Einrichten eines bereits benutzten Geräts fragt sie unter Einstellungen, welcher Stand gelten soll. Vorher lässt sich der Gerätestand als JSON sichern.
 - **Ältere Stände:** Jeder Abgleich ist ein eigener Commit im Daten-Repository. Unter **Automatische Sicherungen** stehen die letzten 30 zum Zurückholen bereit. Ältere sind auf GitHub in der Historie von `lernstand.json`.
 - **Ablauf:** 30 Tage vor dem Ablaufdatum zeigt die App einen Hinweis. Dann auf GitHub beim Token **Regenerate token** wählen (Einstellungen bleiben gleich), auf jedem Gerät **Zugangsschlüssel entfernen** und den neuen eintragen. Der Lernstand bleibt dabei erhalten.
 - **Gerät verloren:** Auf GitHub den Token löschen (**Delete**). Er funktioniert dann sofort nirgends mehr. Danach einen neuen erzeugen und auf den übrigen Geräten eintragen.
