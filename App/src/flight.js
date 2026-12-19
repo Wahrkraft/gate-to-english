@@ -202,20 +202,33 @@ function tripNews(){
  if(seen.week===s.week&&seen.hops>=s.hops)return null
  tripMark(s)
  const [en,de]=welcomePick(tripCalls[s.hops])
- let pre=['','']
- if(seen.week!==s.week&&s.hops===0&&s.last>=0)pre=s.last===tripStops.length-1?['Last week we made it all the way to Changchun! ','Letzte Woche haben wir es bis Changchun geschafft! ']:s.last>0?['Last week we reached '+tripStops[s.last].city.replace('München','Munich').replace('Lissabon','Lisbon').replace('Tokio','Tokyo').replace('Peking','Beijing')+'. Not bad at all! ','Letzte Woche sind wir bis '+tripStops[s.last].city+' gekommen. Gar nicht schlecht! ']:pre
- return {stop:s.hops,en:pre[0]+en,de:pre[1]+de,closed:false}
+ const pre=seen.week!==s.week&&s.hops===0&&s.last>0?tripLastWeek(s.last):null
+ return {stop:s.hops,parts:pre?[pre[0],en]:[en],en:pre?pre[0]+' '+en:en,de:pre?pre[1]+' '+de:de,closed:false}
 }
-const speakable=s=>s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim()
+// Rückblick auf die Vorwoche in der Montagsdurchsage (ab Frankfurt).
+const tripEnglish=['Munich','Frankfurt','Lisbon','Bangkok','Tokyo','Shanghai','Beijing','Changchun']
+function tripLastWeek(i){
+ return i===tripStops.length-1?['Last week we made it all the way to Changchun!','Letzte Woche haben wir es bis Changchun geschafft!']
+  :['Last week we reached '+tripEnglish[i]+'. Not bad at all!','Letzte Woche sind wir bis '+tripStops[i].city+' gekommen. Gar nicht schlecht!']
+}
+// Seit Version 36 liegen alle englischen Reisedurchsagen als KI-Clips im Sprachpaket (ohne Emojis).
+function tripSpeechLines(){
+ return [...tripCalls.flat().map(x=>x[0]),tripHolding[0],...tripEnglish.slice(1).map((_,i)=>tripLastWeek(i+1)[0])].map(speakable)
+}
+const speakable=s=>s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+([.,!?])/g,'$1').replace(/\s{2,}/g,' ').trim()
 function tripCallBox(n,closable){
  const st=tripStops[n.stop]
  return `<div class="tripCall" id="tripCall">${closable?`<button type="button" class="welcomeClose" aria-label="Durchsage schließen" onclick="closeTripCall()">×</button>`:''}
  <p class="tripCallHead">📢 ${n.stop?'Ankunft in '+st.city:'Abflug in München'}</p><p lang="en">${esc(n.en)}</p>
  <details><summary>Auf Deutsch</summary><p>${esc(n.de)}</p></details>
- <button type="button" class="textLink" onclick="tripListen(${tripSpoken.push(n.en)-1})">▶ Anhören</button></div>`
+ <button type="button" class="textLink" onclick="tripListen(${tripSpoken.push(n.parts||[n.en])-1})">▶ Anhören</button></div>`
 }
 let tripSpoken=[]
-function tripListen(i){if(tripSpoken[i])say(speakable(tripSpoken[i]))}
+function tripListen(i){
+ const parts=(tripSpoken[i]||[]).map(speakable)
+ const next=k=>{if(k<parts.length)say(parts[k],'en',()=>next(k+1))}
+ next(0)
+}
 function closeTripCall(){if(tripNotice)tripNotice.closed=true;$('#tripCall')?.remove?.()}
 // Seit Version 35 fliegt ein kleines Flugzeug auf der Route: Es steht anteilig zwischen zwei Flughäfen
 // und fliegt beim Öffnen von der zuletzt gezeigten Stelle zur aktuellen (Gerät: gate-trip-plane).
@@ -263,7 +276,7 @@ function tripPage(){
  tripNotice={...n,closed:true}
  page(4,[tripPage],`${heading('Deine Wochenreise')}<p class="lead">Jeden Montag startet der Flieger in München. Alle ${tripStep} geübten Aufgaben geht es einen Flughafen weiter, bis nach Changchun.</p>
  <section class="tripCard"><span class="line"><b>Diese Woche</b><small>${s.cards} Aufgaben</small></span>${tripRoute(s)}<small>${tripLine(s)}</small></section>
- ${holdingPattern()?`<div class="tripCall"><p class="tripCallHead">📢 Warteschleife</p><p lang="en">${esc(tripHolding[0])}</p><details><summary>Auf Deutsch</summary><p>${esc(tripHolding[1])}</p></details><p class="hint">Ein freier Tag pro Woche unterbricht deine Serie nicht.</p></div>`:''}
+ ${holdingPattern()?`<div class="tripCall"><p class="tripCallHead">📢 Warteschleife</p><p lang="en">${esc(tripHolding[0])}</p><details><summary>Auf Deutsch</summary><p>${esc(tripHolding[1])}</p></details><button type="button" class="textLink" onclick="tripListen(${tripSpoken.push([tripHolding[0]])-1})">▶ Anhören</button><p class="hint">Ein freier Tag pro Woche unterbricht deine Serie nicht.</p></div>`:''}
  <h2 class="groupHead">Letzte Durchsage</h2>${tripCallBox(n,false)}
  <h2 class="groupHead">Deine Souvenir-Vitrine</h2>${vitrine()}
  <p class="hint">${weeks.length} ${weeks.length===1?'Woche':'Wochen'} unterwegs · ${home}× in Changchun angekommen</p>`)
