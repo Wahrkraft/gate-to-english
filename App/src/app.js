@@ -903,7 +903,7 @@ function intervals(){
  const now=Date.now(),h=weight(current())
  return '<p>Wie gut konntest du dich erinnern?</p><div class="grades">'+['Nochmal','Schwer','Gewusst','Leicht'].map((l,i)=>{
   const n=fsNext(h,i+1,now).delay/dayMs
-  return btn(l+'<small>in '+(i===0?'10 Minuten':n===1?'1 Tag':n+' Tagen')+'</small>','rate('+[0,1,2,4][i]+')')
+  return btn(l+'<small>'+(i===0?'10 Min.':n===1?'1 Tag':n+' Tage')+'</small>','rate('+[0,1,2,4][i]+')')
  }).join('')+'</div><small>„Schwer“: mit Mühe oder kleiner Hilfe gewusst.'+(shift?'':' „Nochmal“ kommt am Ende der Runde noch einmal.')+'</small>'
 }
 function validPlan(x){

@@ -156,18 +156,19 @@ main>.line{margin-bottom:10px}main>.line h2{font-size:1.15rem}
 .dailyStart .symbol{width:46px;min-width:46px;background:#fff;color:#102850}
 .dailyStart .yellow{min-width:0;padding:12px;line-height:1.28}
 .topicChecks,.grades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.grades{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .topicChecks label{display:flex;align-items:center;gap:8px;font-size:.95rem;overflow-wrap:anywhere;min-height:48px;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:13px;padding:8px;margin:0}
 .topicChecks input{width:19px;height:19px;margin:0;flex:none;accent-color:#245d9f}
-.grades button{min-height:68px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;line-height:1.3}
-.grades small{color:inherit;font-weight:500;font-size:.9rem}
-.grades button:nth-child(1){background:#ffe5de;color:#8f2f24}
-.grades button:nth-child(2){background:#ffedc8;color:#784300}
-.grades button:nth-child(3){background:#cdf1e5;color:#085841}
-.grades button:nth-child(4){background:#dfedff;color:#184886}
+.grades button{min-height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;line-height:1.25;font-size:.95rem}
+.grades small{color:inherit;font-weight:500;font-size:.84rem;white-space:nowrap}
+.grades button:nth-child(1){background:#ffedc8;color:#784300}
+.grades button:nth-child(2){background:#ffe5de;color:#8f2f24}
+.grades button:nth-child(3){background:#dfedff;color:#184886}
+.grades button:nth-child(4){background:#cdf1e5;color:#085841}
 #wordSummary{text-align:left}
 #wordSummary button,.wordActions{margin:0 0 10px}
 #importPreview{overflow-wrap:anywhere}
-@media(max-width:355px){.topicChecks{grid-template-columns:1fr}}
+@media(max-width:355px){.topicChecks{grid-template-columns:1fr}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Home and main navigation */
 body{--teal:#086756;--mint:#ddf6f0;--ice:#e1efff;--wash:#f3f7fb;--depth:0 3px 12px #16345c08;background:var(--wash);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -249,7 +250,7 @@ body.landing{background:linear-gradient(#0d2748 285px,var(--wash) 285px)}
 .focus .study .rating{gap:6px;margin-bottom:0}
 .focus .study .rating button{padding:10px 4px;min-width:0;font-size:.94rem}
 .focus .study .grades{margin:8px 0}
-.focus .study .grades button{min-height:60px;padding:7px 3px}
+.focus .study .grades button{min-height:58px;padding:7px 2px}
 .focus .lesson #soundPause:not([hidden]){background:var(--soft);color:var(--ink);padding:7px 16px;min-height:44px;width:auto;margin:0 auto 6px}
 .focus .lesson .tools21{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .focus .lesson .tools21 button{min-width:0;min-height:46px;font-size:.92rem;padding:9px 5px;line-height:1.3}
@@ -262,9 +263,9 @@ body.landing{background:linear-gradient(#0d2748 285px,var(--wash) 285px)}
 .focus .study .rating button:first-child{background:#ffebe5;color:#8f2f24}
 .focus .study .rating button:last-child{background:#dcf6ef;color:#075c4b}
 [data-theme=dark] .focus .grades button{color:#d9ecff;background:#23466e}
-[data-theme=dark] .focus :is(.rating,.grades) button:first-child{background:#562d34;color:#ffcec5}
-[data-theme=dark] .focus .grades button:nth-child(2){background:#503b22;color:#ffe0ac}
-[data-theme=dark] .focus .grades button:nth-child(3),[data-theme=dark] .focus .rating button:last-child{background:#174943;color:#a6f1dc}
+[data-theme=dark] .focus .rating button:first-child,[data-theme=dark] .focus .grades button:nth-child(2){background:#562d34;color:#ffcec5}
+[data-theme=dark] .focus .grades button:nth-child(1){background:#503b22;color:#ffe0ac}
+[data-theme=dark] .focus .grades button:nth-child(4),[data-theme=dark] .focus .rating button:last-child{background:#174943;color:#a6f1dc}
 .outlook h2,.line h2{font-size:1.11rem}
 .outlook .line{margin:0}
 .outlook progress{margin:10px 0}
