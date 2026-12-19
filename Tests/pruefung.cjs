@@ -15,7 +15,7 @@ for(let m of run('Object.keys(titles)')){
  assert(run("classic(current())"))
  run("reveal();rate(0)");assert.equal(run('queue.length'),11)
  assert.equal(run('weight(queue[0]).due-weight(queue[0]).fs.at'),600000)
- run("reveal()");assert(nodes['#answer'].innerHTML.includes('Leicht')&&!nodes['#answer'].innerHTML.includes('Mit Hilfe'));run("shown=false")
+ run("reveal()");assert(nodes['#rateBar'].innerHTML.includes('Leicht')&&!nodes['#rateBar'].innerHTML.includes('Mit Hilfe'));run("shown=false")
  for(let i=1;i<11;i++)run("reveal();rate(2)")
  assert(nodes.main.innerHTML.includes('Well done'))
 }
@@ -76,7 +76,7 @@ console.log('266 cards, 144 dialogues, all modes, repeat, autoplay, add, tutor a
 run("db.history['pa0:pa']={level:3,last:1,due:Date.now()-1};db.history['pa1:make']={level:5,last:2,due:Date.now()-1}")
 assert(run("reviews('weak').some(x=>x.c.id==='pa0')&&!reviews('weak').some(x=>x.c.id==='pa1')"))
 run("single('pa0','pa');reveal()")
-assert(nodes['#answer'].innerHTML.includes('Gewusst')&&nodes['#answer'].innerHTML.includes('Leicht')&&!nodes['#answer'].innerHTML.includes('Sicher'))
+assert(nodes['#rateBar'].innerHTML.includes('Gewusst')&&nodes['#rateBar'].innerHTML.includes('Leicht')&&!nodes['#rateBar'].innerHTML.includes('Sicher'))
 run("rate(2)")
 assert(run("db.history['pa0:pa'].fs&&db.history['pa0:pa'].last===2&&db.history['pa0:pa'].due>Date.now()+86400000"))
 assert(run("validate(JSON.parse(JSON.stringify({gate:1,db}))).history['pa0:pa'].fs.s>1"))

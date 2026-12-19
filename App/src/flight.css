@@ -161,8 +161,8 @@ main>.line{margin-bottom:10px}main>.line h2{font-size:1.15rem}
 .topicChecks input{width:19px;height:19px;margin:0;flex:none;accent-color:#245d9f}
 .grades button{min-height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;line-height:1.25;font-size:.95rem}
 .grades small{color:inherit;font-weight:500;font-size:.84rem;white-space:nowrap}
-.grades button:nth-child(1){background:#ffedc8;color:#784300}
-.grades button:nth-child(2){background:#ffe5de;color:#8f2f24}
+.grades button:nth-child(1){background:#ffe5de;color:#8f2f24}
+.grades button:nth-child(2){background:#ffedc8;color:#784300}
 .grades button:nth-child(3){background:#dfedff;color:#184886}
 .grades button:nth-child(4){background:#cdf1e5;color:#085841}
 #wordSummary{text-align:left}
@@ -263,8 +263,8 @@ body.landing{background:linear-gradient(#0d2748 285px,var(--wash) 285px)}
 .focus .study .rating button:first-child{background:#ffebe5;color:#8f2f24}
 .focus .study .rating button:last-child{background:#dcf6ef;color:#075c4b}
 [data-theme=dark] .focus .grades button{color:#d9ecff;background:#23466e}
-[data-theme=dark] .focus .rating button:first-child,[data-theme=dark] .focus .grades button:nth-child(2){background:#562d34;color:#ffcec5}
-[data-theme=dark] .focus .grades button:nth-child(1){background:#503b22;color:#ffe0ac}
+[data-theme=dark] .focus :is(.rating,.grades) button:first-child{background:#562d34;color:#ffcec5}
+[data-theme=dark] .focus .grades button:nth-child(2){background:#503b22;color:#ffe0ac}
 [data-theme=dark] .focus .grades button:nth-child(4),[data-theme=dark] .focus .rating button:last-child{background:#174943;color:#a6f1dc}
 .outlook h2,.line h2{font-size:1.11rem}
 .outlook .line{margin:0}
@@ -282,3 +282,28 @@ body.landing{background:linear-gradient(#0d2748 285px,var(--wash) 285px)}
 .week i{background:var(--accent);width:48%;border-radius:6px}
 .week div:last-child i{background:var(--teal)}
 @media(max-width:420px){.outlook{padding:14px}.forecast small{font-size:.775rem}.focus .study .shortPhrase{font-size:1.65rem}.focus .study section{padding:16px 13px}}
+
+/* Version 32: Abfragekarte nach dem Vorbild von Mànmàn lái */
+.focus .quiz31>.line:first-child{min-height:0;padding-block:4px;gap:10px;flex-wrap:nowrap}
+.quiz31 .lessonBar{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.quiz31 .lessonBar progress{flex:1;min-width:0;height:9px;margin:0}
+.quiz31 .count{font-size:.95rem;font-weight:650;color:var(--muted,#506582);white-space:nowrap}
+.quiz31 .moreTools{flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:var(--paper,#fff);box-shadow:var(--depth,none)}
+.quiz31 .moreTools svg{stroke-width:3.2}
+.quiz31 .modeTitle{text-align:center;font-weight:650;color:var(--accent,#245d9f);margin:8px 0 10px;line-height:1.35}
+.quiz31 .modeTitle .tag{display:block;font-size:.8rem;margin-top:1px;color:var(--muted,#506582);font-weight:600}
+.focus .quiz31 section.quizCard{min-height:min(54vh,470px);display:flex;flex-direction:column;justify-content:center;padding:24px 18px;margin:0 0 10px}
+.quiz31 .cue{font-weight:700;letter-spacing:1.4px;font-size:.8rem;text-transform:uppercase;color:var(--accent,#245d9f);margin:0 0 4px}
+.focus .quiz31 .answer{border-top:1px solid var(--edge);margin-top:14px;padding-top:14px}
+.focus .quiz31 .roundRow{gap:12px;margin-block:10px}
+.focus .quiz31 .round{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;background:var(--soft,#e6eefb);color:var(--ink,#102850)}
+.focus .quiz31 .round.slow31{width:auto;padding:0 18px;border-radius:26px;font-size:.92rem}
+.quiz31 #rateBar:empty{display:none}
+.quiz31 #rateBar{padding:0 2px}
+.quiz31 .rateAsk{text-align:center;color:var(--muted,#506582);margin:4px 0 6px;font-size:.95rem}
+.quiz31 .info31,.quizCard .info31{width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;font-size:.8rem;font-weight:750;vertical-align:1px;background:var(--soft,#e6eefb);color:var(--ink,#102850)}
+.focus .quiz31 #rateBar .grades{margin:0}
+.quiz31 .rateHint{display:block;text-align:center;margin:8px 0 0}
+.quiz31 .rateHint[hidden]{display:none}
+.quiz31 .skip31{margin-top:10px;min-height:44px}
+.quiz31 .tools24:not([open]){display:none}
