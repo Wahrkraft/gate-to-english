@@ -4,6 +4,16 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 32 · Aufgeräumte Abfragekarte · 19.12.2026
+
+- **Abfragekarte nach dem Vorbild von Mànmàn lái:** Oben nur Zurück, Fortschrittsbalken mit „3/10“, ⋯ und Home. Darunter Übungsname und Thema. Die Karte zeigt mit viel Luft nur die Aufgabe (kleine Überschrift wie „Wie sagst du das auf Englisch?“), den Text und nach dem Aufdecken die Lösung. Anhören, Langsam und im Audiomodus Pause/Fortsetzen sind runde Knöpfe.
+- **Bewertung unter der Karte:** „Wie gut wusstest du es?“ mit den vier Knöpfen in einer Reihe (ab iPhone-Breite, auf sehr schmalen Geräten unter 356 Pixeln 2 × 2). Zeiten kurz: „10 Min.“, „1 Tag“, „2 Tage“. Die Erklärung zu „Schwer“ und „Nochmal“ öffnet sich über das kleine i.
+- **Neue Farbsystematik:** Nochmal rot, Schwer gelb, Gewusst blau, Leicht grün (hell und dunkel). Von Jochen so gewünscht.
+- **Werkzeuge hinter ⋯:** Merken, Aufnehmen und Stimme wechseln öffnen sich über den ⋯-Knopf oben und erscheinen unter der Bewertung.
+- Lernstand, Sicherungsformat, Inhalte, Kartenkennungen und FSRS-Planung unverändert. „Am Stück sprechen“ und die Rollenspiele behalten ihren Aufbau, bekommen aber die neue Bewertungsreihe.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; Bewertungstests prüfen jetzt die Leiste unter der Karte). Browserprüfung (Chrome) in iPhone-SE-1-, iPhone-13-, iPad- und PC-Größe, hell und dunkel, Sprechen, Audiomodus, Gespräch und Durchsagen: kein waagerechtes Scrollen, keine Skriptfehler, alle Knöpfe im Bild.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 31 · Wochenreise nach Changchun · 19.12.2026
 
 - **Wochenreise statt alter Flugroute:** Jeden Montag startet der Flieger in München. Alle 20 geübten Aufgaben einer Woche (Montag bis Sonntag) fliegt er einen Flughafen weiter: München, Frankfurt, Lissabon, Bangkok, Tokio, Shanghai, Peking, Changchun (140 Aufgaben). Er fliegt nie zurück. Gezählt werden wie im Flugbuch alle bewerteten Aufgaben und Sprechübungen des Tages. Auf der Startseite steht die Reise als Karte unter dem Hauptknopf, ein Tippen öffnet „Deine Wochenreise“. Unter Fortschritt ersetzt sie die alte Flugroute (Frankfurt, London, New York, Tokio).
