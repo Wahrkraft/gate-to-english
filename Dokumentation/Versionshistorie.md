@@ -4,6 +4,13 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 34 · Antwort bei Durchsagen hervorgehoben · 19.12.2026
+
+- **Durchsagen verstehen:** Nach dem Aufdecken steht die Antwort auf die Frage groß und farbig in einem eigenen Feld („Antwort“). Der gesprochene Durchsagetext folgt kleiner in normaler Schrift, die deutsche Übersetzung darunter noch etwas kleiner. Wunsch von Jochen nach dem ersten Blick auf dem iPhone.
+- Steht über der Karte zweimal dasselbe (z. B. „Durchsagen / Durchsagen“), wird das Thema nicht mehr wiederholt.
+- Lernstand, Inhalte und Planung unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden) und Chrome in iPhone-Größe hell und dunkel.
+
 ## Version 33 · Genauere Wiederholplanung · 19.12.2026
 
 - **Lerntage statt 24-Stunden-Blöcke:** FSRS zählt die vergangene Zeit jetzt in Lerntagen mit Tageswechsel um 6:00 Uhr (wie Anki). Abends bewertet und am übernächsten Morgen wiederholt sind 2 Tage, nicht mehr 1. Passt zur Regel aus Version 29, dass Karten ab 6:00 Uhr des Zieltags fällig sind.
