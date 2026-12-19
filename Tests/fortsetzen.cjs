@@ -383,6 +383,12 @@ assert(r("db.days={};{let d=new Date(2026,11,17,12);for(const k of [0,2,4])db.da
 assert(r("db.days={};{let d=new Date();d.setDate(d.getDate()-2);db.days[day(d)]={seconds:60}};holdingPattern()"))
 assert(r("db.days={};{let d=new Date();d.setDate(d.getDate()-3);db.days[day(d)]={seconds:60}};!holdingPattern()"))
 console.log('Weekly trip, announcements, souvenirs, upgrade and holding pattern OK')
+// Version 35: Flugzeug auf der Route, anteilig zwischen zwei Flughäfen, fliegt von der zuletzt gezeigten Stelle.
+r("db.days={};db.days[day(new Date(weekKey()+'T12:00'))]={seconds:60,total:70};localStorage.setItem('gate-trip-plane',tripState().week+':40');tripPage()")
+assert(nodes.main.innerHTML.includes('class="tripPlane" data-to="50" style="left:28.6%"'))
+r("localStorage.setItem('gate-trip-plane','2000-01-03:120')");assert(r("tripPlaneFrom(tripState())===0"))
+r("localStorage.setItem('gate-trip-plane',tripState().week+':300')");assert(r("tripPlaneFrom(tripState())===70"))
+console.log('Plane on the weekly route OK')
 
 r("db=defaults();db.history={'w0-0:read':{due:Date.now()-1,last:2,level:3},'w0-0:speak':{due:Date.now()+86400000,last:1,level:1},'w0-1:speak':{due:Date.now()+86400000,last:2,level:4}};stats()")
 assert(r("learningSummary().stable===1&&learningSummary().due===1&&learningSummary().words===64"))

@@ -80,6 +80,10 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 - [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
 - [x] Aufgeräumte Abfragekarte wie in Mànmàn lái, Bewertung in einer Reihe unter der Karte (Version 32).
 
+## Erledigt in Version 35
+
+- [x] Kleines Flugzeug fliegt auf der Wochenreise von Flughafen zu Flughafen.
+
 ## Erledigt in Version 31
 
 - [x] Wochenreise München–Changchun mit Durchsagen von Kapitän Da bai zhu, Souvenir-Vitrine, zufälligem Upgrade und Warteschleife (Version 31).
