@@ -4,6 +4,13 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 35 · Flugzeug auf der Wochenreise · 19.12.2026
+
+- **Das Flugzeug fliegt:** Auf der Route der Wochenreise (Startseite und „Deine Wochenreise“) steht jetzt ein kleines Flugzeug über einem Himmel mit Wolken. Es steht anteilig zwischen zwei Flughäfen, so sieht Na schon nach wenigen Aufgaben, dass es vorangeht. Beim Öffnen fliegt es mit einem kleinen Hüpfer von der zuletzt gezeigten Stelle zur aktuellen, die geflogene Strecke wächst mit. Danach schwebt es leicht. Bei „Bewegung reduzieren“ auf dem iPhone bleibt es ruhig stehen.
+- Die zuletzt gezeigte Stelle liegt nur auf dem Gerät (`gate-trip-plane`). Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neuer Test für Position und Startpunkt des Flugzeugs). Browserprüfung (Chrome) in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel: kein waagerechtes Scrollen, keine Skriptfehler, Flug als Bildfolge kontrolliert.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 34 · Antwort bei Durchsagen hervorgehoben · 19.12.2026
 
 - **Durchsagen verstehen:** Nach dem Aufdecken steht die Antwort auf die Frage groß und farbig in einem eigenen Feld („Antwort“). Der gesprochene Durchsagetext folgt kleiner in normaler Schrift, die deutsche Übersetzung darunter noch etwas kleiner. Wunsch von Jochen nach dem ersten Blick auf dem iPhone.

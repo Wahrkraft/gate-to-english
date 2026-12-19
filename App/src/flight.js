@@ -217,8 +217,29 @@ function tripCallBox(n,closable){
 let tripSpoken=[]
 function tripListen(i){if(tripSpoken[i])say(speakable(tripSpoken[i]))}
 function closeTripCall(){if(tripNotice)tripNotice.closed=true;$('#tripCall')?.remove?.()}
+// Seit Version 35 fliegt ein kleines Flugzeug auf der Route: Es steht anteilig zwischen zwei Flughäfen
+// und fliegt beim Öffnen von der zuletzt gezeigten Stelle zur aktuellen (Gerät: gate-trip-plane).
+const tripPlaneSvg='<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="currentColor" d="M7 25l5 1 7-7-11-6 3-2 14 3 6-6q5-2 3 3l-6 7 3 14-2 2-6-11-7 7 1 5-2 1-4-6-6-3z"/></svg>'
+const tripSpan=tripStep*(tripStops.length-1)
+function tripPlaneFrom(s){
+ try{const [w,f]=(localStorage.getItem('gate-trip-plane')||'').split(':');return w===s.week?Math.min(+f||0,s.cards):0}catch{return 0}
+}
 function tripRoute(s,small){
- return `<div class="tripRoute${small?' small':''}" role="img" aria-label="Flugroute dieser Woche: ${s.hops} von 7 Etappen">${tripStops.map((x,i)=>`<span class="${i<=s.hops?'on':''}${i===s.hops?' here':''}"><i></i>${small?'':'<small>'+x.code+'</small>'}</span>`).join('')}</div>`
+ const pct=n=>Math.round(Math.min(n,tripSpan)/tripSpan*1000)/10
+ const to=pct(s.cards),from=pct(tripPlaneFrom(s))
+ tripFly()
+ return `<div class="tripRoute${small?' small':''}" role="img" aria-label="Flugroute dieser Woche: ${s.hops} von 7 Etappen, Flugzeug bei ${tripStops[s.hops].city}">
+ <div class="tripTrack"><em class="tripTrail" data-to="${to}" style="width:${from}%"></em>${tripStops.map((x,i)=>`<span class="${i<=s.hops?'on':''}${i===s.hops?' here':''}" style="left:${Math.round(i/(tripStops.length-1)*1000)/10}%"><i></i>${small?'':'<small>'+x.code+'</small>'}</span>`).join('')}
+ <b class="tripPlane" data-to="${to}" style="left:${from}%">${tripPlaneSvg}</b></div></div>`
+}
+// Nach dem Zeichnen der Seite: Flugzeug zur aktuellen Stelle fliegen lassen und die Stelle merken.
+function tripFly(){
+ const s=tripState()
+ setTimeout(()=>{
+  document.querySelectorAll?.('.tripPlane').forEach(p=>{if(p.style.left!==p.dataset.to+'%'){p.classList.add('flying');p.style.left=p.dataset.to+'%';setTimeout(()=>p.classList.remove('flying'),1700)}})
+  document.querySelectorAll?.('.tripTrail').forEach(e=>e.style.width=e.dataset.to+'%')
+  try{localStorage.setItem('gate-trip-plane',s.week+':'+s.cards)}catch{}
+ },80)
 }
 function tripLine(s){
  if(s.hops===tripStops.length-1)return 'Angekommen in Changchun! 🎉'
