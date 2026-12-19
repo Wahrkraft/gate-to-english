@@ -129,6 +129,133 @@ document.addEventListener?.('visibilitychange',()=>{
  if(welcomeAway&&Date.now()-welcomeAway>36e5&&view==='home'){welcome=null;home()}
  welcomeAway=0
 })
+// Version 31: Wochenreise von München nach Changchun. Jede Woche (Montag bis Sonntag) startet in München,
+// alle 20 geübten Aufgaben fliegt der Flieger einen Flughafen weiter. Durchsagen von Kapitän Da bai zhu,
+// Souvenir-Vitrine über alle Wochen, zufälliges Upgrade am Rundenende, Warteschleife für einen freien Tag pro Woche.
+// Alles wird aus db.days berechnet; nur „schon angesagt“ liegt auf dem Gerät (gate-trip-seen).
+const tripStep=20
+const tripStops=[
+ {code:'MUC',city:'München',items:[['🥨','Brezel']]},
+ {code:'FRA',city:'Frankfurt',items:[['🌭','Frankfurter Würstchen']]},
+ {code:'LIS',city:'Lissabon',items:[['🥧','Pastel de nata']]},
+ {code:'BKK',city:'Bangkok',items:[['🛺','Tuk-Tuk']]},
+ {code:'HND',city:'Tokio',items:[['🍣','Sushi']]},
+ {code:'PVG',city:'Shanghai',items:[['🥟','Xiaolongbao']]},
+ {code:'PEK',city:'Peking',items:[['🦆','Peking-Ente']]},
+ {code:'CGQ',city:'Changchun',items:[['🍡','Tanghulu'],['🍢','Spießchen']]}]
+const tripCalls=[
+ [["Good morning, Xiao houzi! This is your captain, Da bai zhu. Our flight to Changchun departs today. Please fasten your seatbelt and keep your snacks close. 🐷","Guten Morgen, Xiao houzi! Hier spricht dein Kapitän, Da bai zhu. Unser Flug nach Changchun startet heute. Bitte anschnallen und die Snacks griffbereit halten."],
+  ["Welcome aboard Gate to English Airlines. Today's crew: one captain 🐷 and one very clever passenger 🐒. Let's go!","Willkommen an Bord von Gate to English Airlines. Die Crew heute: ein Kapitän und ein sehr kluger Fluggast. Los geht's!"]],
+ [["Ladies and gentlemen, welcome to Frankfurt. The weather is grey, but our passenger is shining. Honey, the sausages here are called Frankfurters. The captain would like two. 🐷","Meine Damen und Herren, willkommen in Frankfurt. Das Wetter ist grau, aber unser Fluggast strahlt. Honey, die Würstchen heißen hier Frankfurter. Der Kapitän hätte gern zwei."],
+  ["We have landed in Frankfurt, the busiest airport in Germany. Today the busiest person is you, Schatz.","Wir sind in Frankfurt gelandet, dem größten Flughafen Deutschlands. Heute bist du die Fleißigste, Schatz."]],
+ [["Welcome to Lisbon! Local temperature: perfect. Xiao houzi, please don't steal all the pastéis de nata. The captain wants one too. 🐷","Willkommen in Lissabon! Temperatur: perfekt. Xiao houzi, bitte nicht alle Pastéis de nata klauen. Der Kapitän möchte auch eins."],
+  ["Lisbon, here we are! Seven hills, yellow trams and one passenger who learns faster than the plane flies.","Lissabon, da sind wir! Sieben Hügel, gelbe Straßenbahnen und ein Fluggast, der schneller lernt, als das Flugzeug fliegt."]],
+ [["Welcome to Bangkok, ladies and gentlemen. It is hot outside, but not as hot as your English. 🔥","Willkommen in Bangkok, meine Damen und Herren. Draußen ist es heiß, aber nicht so heiß wie dein Englisch."],
+  ["Bangkok! Please remember: tuk-tuks don't have seatbelts, so hold on to the captain. 🐷","Bangkok! Bitte denk dran: Tuk-Tuks haben keine Gurte, also halt dich am Kapitän fest."]],
+ [["Welcome to Tokyo. Our arrival was exactly on time, just like your practice today. The captain bows to you. 🙇‍♂️🐷","Willkommen in Tokio. Wir sind pünktlich gelandet, genau wie dein Üben heute. Der Kapitän verbeugt sich vor dir."],
+  ["Tokyo! Ten million people and only one Xiao houzi. Please don't feed the sushi to the captain.","Tokio! Zehn Millionen Menschen und nur ein Xiao houzi. Bitte das Sushi nicht an den Kapitän verfüttern."]],
+ [["Ladies and gentlemen, welcome to Shanghai. The skyline is beautiful, but the view from the cockpit is better: there's you. 😘","Meine Damen und Herren, willkommen in Shanghai. Die Skyline ist schön, aber die Aussicht aus dem Cockpit ist schöner: Da bist du."],
+  ["Shanghai! Careful, the xiaolongbao are hot. The captain has already burned his tongue. 🐷","Shanghai! Vorsicht, die Xiaolongbao sind heiß. Der Kapitän hat sich schon die Zunge verbrannt."]],
+ [["Welcome to Beijing. We are almost home. One more flight, Honey!","Willkommen in Peking. Wir sind fast zu Hause. Nur noch ein Flug, Honey!"],
+  ["Beijing! The Great Wall is long, but your list of learned words is getting longer.","Peking! Die Große Mauer ist lang, aber deine Liste gelernter Wörter wird noch länger."]],
+ [["Ladies and gentlemen, welcome home to Changchun! The tanghulu are ready, the skewers are on the grill. Captain Da bai zhu is very proud of you. 🐷❤️🐒","Meine Damen und Herren, willkommen zu Hause in Changchun! Die Tanghulu sind fertig, die Spießchen liegen auf dem Grill. Kapitän Da bai zhu ist sehr stolz auf dich."],
+  ["Changchun! Mission complete. 140 cards, 7 flights, one amazing passenger. The captain would like to invite you to dinner.","Changchun! Mission erfüllt. 140 Karten, 7 Flüge, ein großartiger Fluggast. Der Kapitän möchte dich zum Essen einladen."]]]
+const tripHolding=["We are in a holding pattern. No problem, the captain is waiting with coffee. ☕","Wir drehen eine Warteschleife. Kein Problem, der Kapitän wartet mit Kaffee."]
+const tripUpgrades=[
+ ['Upgrade auf Business Class! 🥂','Der Kapitän findet, du hast dir heute mehr Beinfreiheit verdient.'],
+ ['Lounge-Pass erhalten! ☕','Kaffee, Kekse und ein bequemer Sessel. Gönn dir eine Pause, Xiao houzi.'],
+ ['Fensterplatz für dich! 🪟','Die beste Aussicht für den besten Fluggast. 🐒'],
+ ['Besuch im Cockpit! 👨‍✈️','Da bai zhu zeigt dir die Knöpfe. Bitte keinen davon drücken. 🐷'],
+ ['Extra-Snack an Bord! 🍪','Für besonders fleißige Fluggäste gibt es heute eine Portion mehr.'],
+ ['Priority Boarding! 🎟️','Du darfst als Erste einsteigen. Die anderen müssen warten.']]
+const tripTasks=d=>(d?.total||0)+Object.values(d?.practice||{}).reduce((a,b)=>a+(+b||0),0)
+function weekKey(d=new Date()){const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);return day(m)}
+const tripHops=n=>Math.min(tripStops.length-1,Math.floor(n/tripStep))
+// Alle Wochen mit Aufgaben, Schlüssel = Montag der Woche.
+function tripWeeks(){
+ const w={}
+ for(const [k,d] of Object.entries(db.days||{})){const key=weekKey(new Date(k+'T12:00'));w[key]=(w[key]||0)+tripTasks(d)}
+ return w
+}
+function tripState(){
+ const weeks=tripWeeks(),now=weekKey(),cards=weeks[now]||0,hops=tripHops(cards)
+ const prevDay=new Date(now+'T12:00');prevDay.setDate(prevDay.getDate()-7)
+ const last=weeks[weekKey(prevDay)]
+ return {week:now,cards,hops,next:hops<tripStops.length-1?(hops+1)*tripStep-cards:0,last:last?tripHops(last):-1}
+}
+function souvenirs(){
+ const counts=tripStops.map(()=>0)
+ for(const n of Object.values(tripWeeks()))if(n>0)for(let i=0;i<=tripHops(n);i++)counts[i]++
+ return counts
+}
+// Warteschleife: heute und gestern noch nicht geübt, die Serie hält aber noch (ein freier Tag pro Woche).
+function holdingPattern(){
+ const y=new Date();y.setDate(y.getDate()-1)
+ return !db.days?.[day()]&&!db.days?.[day(y)]&&streak()>0
+}
+function tripSeen(){try{const [w,h]=(localStorage.getItem('gate-trip-seen')||'').split(':');return {week:w,hops:+h}}catch{return {week:'',hops:0}}}
+function tripMark(s){try{localStorage.setItem('gate-trip-seen',s.week+':'+s.hops)}catch{}}
+let tripNotice=null
+// Liefert eine neue Durchsage, wenn seit der letzten Anzeige eine Woche begonnen hat oder ein Flughafen erreicht wurde.
+function tripNews(){
+ const s=tripState(),seen=tripSeen()
+ if(seen.week===s.week&&seen.hops>=s.hops)return null
+ tripMark(s)
+ const [en,de]=welcomePick(tripCalls[s.hops])
+ let pre=['','']
+ if(seen.week!==s.week&&s.hops===0&&s.last>=0)pre=s.last===tripStops.length-1?['Last week we made it all the way to Changchun! ','Letzte Woche haben wir es bis Changchun geschafft! ']:s.last>0?['Last week we reached '+tripStops[s.last].city.replace('München','Munich').replace('Lissabon','Lisbon').replace('Tokio','Tokyo').replace('Peking','Beijing')+'. Not bad at all! ','Letzte Woche sind wir bis '+tripStops[s.last].city+' gekommen. Gar nicht schlecht! ']:pre
+ return {stop:s.hops,en:pre[0]+en,de:pre[1]+de,closed:false}
+}
+const speakable=s=>s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim()
+function tripCallBox(n,closable){
+ const st=tripStops[n.stop]
+ return `<div class="tripCall" id="tripCall">${closable?`<button type="button" class="welcomeClose" aria-label="Durchsage schließen" onclick="closeTripCall()">×</button>`:''}
+ <p class="tripCallHead">📢 ${n.stop?'Ankunft in '+st.city:'Abflug in München'}</p><p lang="en">${esc(n.en)}</p>
+ <details><summary>Auf Deutsch</summary><p>${esc(n.de)}</p></details>
+ <button type="button" class="textLink" onclick="tripListen(${tripSpoken.push(n.en)-1})">▶ Anhören</button></div>`
+}
+let tripSpoken=[]
+function tripListen(i){if(tripSpoken[i])say(speakable(tripSpoken[i]))}
+function closeTripCall(){if(tripNotice)tripNotice.closed=true;$('#tripCall')?.remove?.()}
+function tripRoute(s,small){
+ return `<div class="tripRoute${small?' small':''}" role="img" aria-label="Flugroute dieser Woche: ${s.hops} von 7 Etappen">${tripStops.map((x,i)=>`<span class="${i<=s.hops?'on':''}${i===s.hops?' here':''}"><i></i>${small?'':'<small>'+x.code+'</small>'}</span>`).join('')}</div>`
+}
+function tripLine(s){
+ if(s.hops===tripStops.length-1)return 'Angekommen in Changchun! 🎉'
+ return s.cards+' von 140 Aufgaben · nächster Halt '+tripStops[s.hops+1].city+' in '+s.next
+}
+function tripCard(){
+ if(tripNotice&&view!=='home'&&view!=='boot')tripNotice.closed=true
+ if(!tripNotice||tripNotice.closed)tripNotice=tripNews()||tripNotice
+ const s=tripState(),hold=holdingPattern()
+ return `<section class="tripCard"><button type="button" class="tripOpen" onclick="tripPage()"><span class="line"><b>✈️ Deine Wochenreise</b><small>${tripStops[s.hops].city}</small></span>${tripRoute(s,true)}<small>${tripLine(s)}</small></button>
+ ${tripNotice&&!tripNotice.closed?tripCallBox(tripNotice,true):hold?`<p class="tripHold">🛫 Warteschleife: Wenn du heute übst, hält deine Serie.</p>`:''}</section>`
+}
+function vitrine(){
+ const c=souvenirs(),cells=tripStops.flatMap((x,i)=>x.items.map(([e,name])=>[e,name,x.city,c[i]]))
+ return `<section class="vitrine"><div class="shelves">${cells.map(([e,name,city,n])=>`<div class="${n?'':'off'}"><b aria-hidden="true">${e}</b><span>${name}<small>${city}</small></span>${n?'<i>×'+n+'</i>':'<small>noch offen</small>'}</div>`).join('')}</div></section>`
+}
+function tripPage(){
+ const s=tripState(),weeks=Object.values(tripWeeks()).filter(n=>n>0),home=weeks.filter(n=>tripHops(n)===tripStops.length-1).length
+ const n=tripNotice&&tripNotice.stop===s.hops?tripNotice:{stop:s.hops,en:welcomePick(tripCalls[s.hops])[0],de:''}
+ if(!n.de)n.de=tripCalls[s.hops].find(x=>x[0]===n.en)[1]
+ tripNotice={...n,closed:true}
+ page(4,[tripPage],`${heading('Deine Wochenreise')}<p class="lead">Jeden Montag startet der Flieger in München. Alle ${tripStep} geübten Aufgaben geht es einen Flughafen weiter, bis nach Changchun.</p>
+ <section class="tripCard"><span class="line"><b>Diese Woche</b><small>${s.cards} Aufgaben</small></span>${tripRoute(s)}<small>${tripLine(s)}</small></section>
+ ${holdingPattern()?`<div class="tripCall"><p class="tripCallHead">📢 Warteschleife</p><p lang="en">${esc(tripHolding[0])}</p><details><summary>Auf Deutsch</summary><p>${esc(tripHolding[1])}</p></details><p class="hint">Ein freier Tag pro Woche unterbricht deine Serie nicht.</p></div>`:''}
+ <h2 class="groupHead">Letzte Durchsage</h2>${tripCallBox(n,false)}
+ <h2 class="groupHead">Deine Souvenir-Vitrine</h2>${vitrine()}
+ <p class="hint">${weeks.length} ${weeks.length===1?'Woche':'Wochen'} unterwegs · ${home}× in Changchun angekommen</p>`)
+}
+// Am Rundenende: neue Durchsage, sonst ab und zu ein zufälliges Upgrade.
+function tripResult(){
+ const n=tripNews()
+ if(n){tripNotice={...n,closed:true};return tripCallBox(n,false)}
+ if(Math.random()>=.2)return ''
+ const [t,l]=welcomePick(tripUpgrades)
+ return `<div class="tripUpgrade"><b>${t}</b><small>${l}</small></div>`
+}
+
 function greeting(){
  const h=new Date().getHours()
  return (h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend')+', Na'
@@ -152,6 +279,7 @@ function home(){
  ${main}
  ${open?`<div class="roundLinks">${btn('Von vorn','restartLast()','textLink')}${btn('Runde beenden','dropRound()','textLink')}</div>`:''}
  ${others.length?'<details class="moreRounds"><summary>Weitere Runden fortsetzen · '+others.length+'</summary>'+others.map(p=>btn(roundTitle(p)+' · '+((p.index??p.i)+1)+' / '+p.items.length,'selectRound('+shelf.indexOf(p)+')','wide reviewItem')).join('')+'</details>':''}
+ ${tripCard()}
  ${stackView()}
  <button class="shiftBanner" onclick="shiftMenu()"><i>${ic(10)}</i><span>Meine Schicht<small>Bereit für einen Probedienst?</small></span>${ic(17)}</button>
  <button class="cloudLink" id="cloudStatus" onclick="settings()" ${cloudCalm()?'hidden':''}><span>${esc(cloudText)}</span></button></div>`)
@@ -447,7 +575,7 @@ function stats(){
  <div class="goalText"><b>${m>=db.goal?'Tagesziel erreicht':m?'Gut unterwegs':'Heute durchstarten'}</b><small>${weekMin} Min. in den letzten 7 Tagen</small>${st?`<small class="streak">${ic(15)} ${st} ${st===1?'Tag':'Tage'} in Folge</small>`:''}</div></section>
  <section class="weekCard"><div class="line"><b>Letzte 7 Tage</b><small>${weekMin} Min.</small></div>
  <div class="week">${week.map(([d,v])=>`<div><small>${v&&v<60?'<1':Math.floor(v/60)}</small><i style="height:${v?Math.max(4,80*v/peak):2}px"></i><small>${d}</small></div>`).join('')}</div></section>
- ${learningOutlook()}<h2 class="groupHead">Mehr</h2><details class="rowDetails"><summary><i>${ic(15)}</i><span>Deine Flugroute<small>${p} Aufgaben · ${['Frankfurt','London','New York','Tokio'][[0,25,75,150].filter(x=>p>=x).length-1]}</small></span></summary><section class="plain"><div class="tag">Deine Flugroute · ${p} Aufgaben</div><div class="route">${['FRA','LHR','JFK','HND'].map((a,i)=>`<span class="${p>=[0,25,75,150][i]?'landed':''}">${a}<small>${[0,25,75,150][i]}</small></span>`).join('')}<b style="left:${Math.min(100,p<25?p/25*33:p<75?33+(p-25)/50*34:67+(p-75)/75*33)}%">${ic(15)}</b></div><small>Frankfurt · London · New York · Tokio</small></section></details>
+ ${learningOutlook()}<h2 class="groupHead">Mehr</h2><div class="list">${item('navy',15,'Deine Wochenreise',tripStops[tripState().hops].city+' · '+tripState().cards+' Aufgaben diese Woche · Souvenirs','tripPage()')}</div>
  <details class="rowDetails"><summary><i>${ic(12)}</i><span>Fortschritt am Arbeitsplatz<small>Acht Bereiche</small></span></summary>${topics8.map((t,i)=>`<p><b>${t}</b>${progressOf(i)}</p>`).join('')}<small>Gefestigt bedeutet mindestens Stufe 2 in jeder bisher geübten Richtung.</small></details>
  <details class="medals rowDetails"><summary><i>${ic(9)}</i><span>Auszeichnungen<small>${badges.filter(([,a,v,b])=>v>=b).length} von ${badges.length} erreicht</small></span></summary><div class="grid">${badges.map(([t,l,v,b])=>`<div class="tile ${v>=b?'earned':''}"><i>${ic(v>=b?9:15)}</i><span>${t}<small>${v>=b?'Erreicht':v+' / '+b} · ${l}</small></span></div>`).join('')}</div>
  </details><details class="rowDetails"><summary><i>${ic(4)}</i><span>Zahlen und Lerntage<small>${daysCount} Lerntage · ${shiftTotal()} Schichten</small></span></summary><p>Abgeschlossene Schichten · ${shiftTotal()}</p><div class="numbers">${counts.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="hint">Aus Kartenübungen · ${sum('spoken')} selbst bewertete Sprechversuche mit Sätzen</p><p>${daysCount} Lerntage · ${Math.floor(sum('seconds')/60)} Min.</p><p>${sum('correct')} von ${n-sum('passive')} Bewertungen selbst gewusst · ${sum('passive')} nur gehört</p><p>${Object.values(db.history).filter(h=>dueOf(h)<=Date.now()).length} Wiederholungen fällig</p>${days.sort().reverse().map(([k,d])=>`<p>${k.split('-').reverse().join('.')} · ${Math.floor(d.seconds/60)} Min. · ${d.total+Object.values(d.practice||{}).reduce((a,b)=>a+b,0)} Aufgaben</p>`).join('')}</details>`)
@@ -496,6 +624,7 @@ function resultView(title,sub,nums,body,actions){
  <h1>${title}</h1><p class="lead">${sub}</p><small class="goalLine">${m} von ${db.goal} Min. heute</small></div>
  ${nums.length?'<div class="nums">'+nums.map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')+'</div>':''}
  ${body||''}
+ ${tripResult()}
  ${rest.length?'<div class="list">'+rest.map(([l,fn,icon,sub2])=>item('navy',icon??17,l,sub2||'',fn)).join('')+'</div>':''}
  ${btn((main[2]===undefined?ic(8):ic(main[2]))+main[0],main[1],'yellow wide dock')}</div>`
 }
@@ -503,3 +632,4 @@ function nextPlanAction(){
  const steps=dayPlan(),next=steps.findIndex(x=>!x.done)
  return next>=0?['Weiter mit Schritt '+(next+1)+' · '+steps[next].title,steps[next].go]:['Zur Startseite','home()',0]
 }
+

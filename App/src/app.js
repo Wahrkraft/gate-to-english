@@ -202,7 +202,19 @@ function schedule(m,t,free=false){
  return p.filter(x=>!used.has(x.c.id)&&used.add(x.c.id)).slice(0,10)
 }
 const minutes=()=>Math.floor((db.days[day()]?.seconds||0)/60)
-function streak(){let d=new Date(),n=0;if(!db.days[day(d)])d.setDate(d.getDate()-1);while(db.days[day(d)]){n++;d.setDate(d.getDate()-1)}return n}
+// Seit Version 31 mit Warteschleife: Ein fehlender Tag pro Woche (Montag bis Sonntag) unterbricht die Serie nicht.
+function streak(){
+ const has=d=>!!db.days[day(d)],used=new Set()
+ let d=new Date(),n=0
+ if(!has(d))d.setDate(d.getDate()-1)
+ for(;;){
+  if(has(d)){n++;d.setDate(d.getDate()-1);continue}
+  const prev=new Date(d);prev.setDate(prev.getDate()-1)
+  const w=weekKey(d)
+  if(has(prev)&&!used.has(w)){used.add(w);d=prev;continue}
+  return n
+ }
+}
 function goal(){let n=minutes(),s=streak();return '<div class="pass"><div><div class="line"><b>'+n+' / '+db.goal+' Min.</b>'+btn('Ziel ändern','settings()')+'</div><progress value="'+Math.min(db.goal,n)+'" max="'+db.goal+'"></progress><small>'+(n>=db.goal?'Tagesziel erreicht!':'Heute in deinem Tempo')+'</small></div><div><b>'+s+(s===1?' Tag':' Tage')+'</b><small>in Folge</small></div></div>'}
 const mucGroups=['Im Terminal','Boarding','Flugänderungen','Ankunft und Gepäck','Notfälle']
 function mucAnnouncements(){
@@ -395,7 +407,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=30
+const releaseNumber=31
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+

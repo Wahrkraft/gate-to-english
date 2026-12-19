@@ -4,6 +4,18 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 31 · Wochenreise nach Changchun · 19.12.2026
+
+- **Wochenreise statt alter Flugroute:** Jeden Montag startet der Flieger in München. Alle 20 geübten Aufgaben einer Woche (Montag bis Sonntag) fliegt er einen Flughafen weiter: München, Frankfurt, Lissabon, Bangkok, Tokio, Shanghai, Peking, Changchun (140 Aufgaben). Er fliegt nie zurück. Gezählt werden wie im Flugbuch alle bewerteten Aufgaben und Sprechübungen des Tages. Auf der Startseite steht die Reise als Karte unter dem Hauptknopf, ein Tippen öffnet „Deine Wochenreise“. Unter Fortschritt ersetzt sie die alte Flugroute (Frankfurt, London, New York, Tokio).
+- **Durchsagen von Kapitän Da bai zhu 🐷:** Beim Abflug am Montag (mit Rückblick auf die Vorwoche) und bei jeder Ankunft erscheint eine von zwei englischen Durchsagen pro Stadt, mit deutscher Übersetzung zum Aufklappen und „Anhören“. Sie kommt am Ende einer Runde oder auf der Startseite und wird pro Gerät nur einmal gezeigt. Die Frankfurt-Durchsage nennt Frankfurter Würstchen statt Apfelwein, passend zum Souvenir. Texte von Jochen freigegeben.
+- **Souvenir-Vitrine:** Brezel, Frankfurter Würstchen, Pastel de nata, Tuk-Tuk, Sushi, Xiaolongbao, Peking-Ente, Tanghulu und Spießchen (Emojis). Jede Woche, die eine Stadt erreicht, zählt ein Souvenir dazu (×N). Noch fehlende sind blass zu sehen.
+- **Zufälliges Upgrade:** Am Ende einer Runde erscheint mit etwa 20 Prozent Wahrscheinlichkeit eine kleine Überraschung (Business Class, Lounge-Pass, Fensterplatz, Cockpit-Besuch, Extra-Snack, Priority Boarding), sofern keine Durchsage ansteht.
+- **Warteschleife:** Ein fehlender Tag pro Woche (Montag bis Sonntag) unterbricht die Serie nicht mehr. Ist gestern und heute noch nichts geübt, zeigt die Startseite „Warteschleife: Wenn du heute übst, hält deine Serie.“ Die Auszeichnung „Vielfliegerin“ zählt weiter nur lückenlose Tage.
+- Bewusst nicht umgesetzt: Gutscheine, Rückenwind, Wörter in der Landessprache.
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert. Alles wird aus den Lerntagen berechnet; nur „Durchsage schon gezeigt“ liegt auf dem Gerät (`gate-trip-seen`).
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neuer Test für Wochenbeginn, Etappen, Durchsagen, Vitrine, Upgrade-Texte und Warteschleife). Browserprüfung (Chrome) in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel, für Startseite, Wochenreise, Fortschritt und Ergebnis: kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Blick auf einem echten iPhone.
+
 ## Version 30 · Willkommensbotschaft von Jojo · 19.12.2026
 
 - **Liebevolle Begrüßung beim Start:** Auf der Startseite erscheint bei jedem App-Start eine zufällige Botschaft: eine Begrüßung mit wechselndem Namen (Xiao houzi, Honey, Schatz, Na, 👋🏻🐒, 😘), ein bis zwei Motivationssätze und die Unterschrift (Da bai zhu 🐷, Dein Jojo 🐷 oder Love, Jojo, dein Da bai zhu 🐷). Texte von Jochen freigegeben.

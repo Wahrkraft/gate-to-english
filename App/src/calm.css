@@ -211,3 +211,38 @@ button:has(>.choiceDe){flex-direction:column;gap:0}
 .welcome .welcomeSign{text-align:right;font-style:italic;font-weight:600;color:var(--muted);margin:8px 0 0}
 .welcomeClose{position:absolute;top:4px;right:4px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent!important;color:var(--muted);font-size:1.5rem;line-height:1;box-shadow:none}
 [data-theme=dark] .welcome{background:#3a2430;border-color:#5a3646}
+/* Version 31 · Wochenreise, Durchsagen, Vitrine, Upgrade */
+.tripCard{display:block;background:var(--paper);border:1px solid var(--edge);border-radius:18px;padding:12px 14px;margin:16px 0}
+.tripCard .line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tripCard>small,.tripOpen>small{display:block;color:var(--muted);font-size:.86rem;margin-top:4px}
+.tripOpen{display:block;width:100%;background:transparent!important;color:var(--ink);text-align:left;padding:0;box-shadow:none;border-radius:0;min-height:44px;font-weight:400}
+.tripOpen .line small{color:var(--muted)}
+.tripRoute{display:flex;align-items:flex-start;justify-content:space-between;margin:10px 0 2px;position:relative}
+.tripRoute:before{content:"";position:absolute;left:6px;right:6px;top:6px;height:2px;background:var(--edge)}
+.tripRoute span{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}
+.tripRoute span:first-child{align-items:flex-start}.tripRoute span:last-child{align-items:flex-end}
+.tripRoute i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:2px solid var(--edge);box-sizing:border-box;z-index:1}
+.tripRoute span.on i{background:#245d9f;border-color:#245d9f}
+.tripRoute span.here i{width:18px;height:18px;margin-top:-2px;background:#ffce48;border-color:#102850}
+.tripRoute small{font-size:.66rem;color:var(--muted);margin-top:3px;letter-spacing:.2px}
+[data-theme=dark] .tripRoute span.on i{background:#9cc8ff;border-color:#9cc8ff}
+.tripCall{position:relative;background:#eef5ff;border:1px solid #cfe0f7;border-radius:16px;padding:12px 48px 10px 14px;margin:10px 0 6px;line-height:1.45;overflow-wrap:anywhere}
+.tripCall p{margin:0 0 6px}.tripCall .tripCallHead{font-weight:700}
+.tripCall details,.tripCall summary{background:none!important}
+.tripCall details{margin:2px 0 4px;color:var(--muted);background:none;border:0;padding:0;border-radius:0;box-shadow:none}.tripCall summary{cursor:pointer;font-size:.88rem;min-height:32px;display:flex;align-items:center}
+.tripCall .textLink{min-height:40px;padding:6px 0;background:none;color:#245d9f;justify-content:flex-start}
+[data-theme=dark] .tripCall .textLink{color:#9cc8ff}
+[data-theme=dark] .tripCall{background:#1b2d48;border-color:#2c4569}
+.tripHold{margin:10px 0 0;font-size:.9rem;color:var(--muted)}
+.tripUpgrade{background:#fff6d6;border:1px solid #f2dd92;border-radius:16px;padding:12px 14px;margin:12px 0;text-align:center}
+.tripUpgrade b{display:block;font-size:1.05rem}.tripUpgrade small{display:block;color:var(--muted);margin-top:4px}
+[data-theme=dark] .tripUpgrade{background:#4a3a12;border-color:#6b5520}
+.vitrine{background:linear-gradient(#fdfefe,#e9f0f6);border:3px solid #8a6a4a;border-radius:16px;padding:6px 8px;box-shadow:inset 0 0 0 3px #ffffff99}
+[data-theme=dark] .vitrine{background:linear-gradient(#22344f,#182740);border-color:#6d5137;box-shadow:none}
+.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4px}
+.shelves>div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 2px 6px;border-bottom:5px solid #a07d58;font-size:.78rem;line-height:1.2;min-width:0}
+.shelves>div b{font-size:2.2rem;line-height:1.15}
+.shelves>div span{overflow-wrap:anywhere}.shelves>div span small{display:block;color:var(--muted);font-size:.72rem}
+.shelves>div>i{font-style:normal;background:#245d9f;color:#fff;border-radius:9px;padding:0 7px;font-size:.72rem;margin-top:3px}
+.shelves>div>small{color:var(--muted);font-size:.7rem;margin-top:3px}
+.shelves>div.off b{filter:grayscale(1);opacity:.3}.shelves>div.off span{color:var(--muted)}
