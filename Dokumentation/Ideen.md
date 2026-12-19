@@ -78,6 +78,7 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 ## Erledigt in Version 25
 
 - [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
+- [x] Aufgeräumte Abfragekarte wie in Mànmàn lái, Bewertung in einer Reihe unter der Karte (Version 32).
 
 ## Erledigt in Version 31
 

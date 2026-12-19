@@ -105,7 +105,7 @@ function say(s,lang='en',done,slow=false,segment=null,voice){
  else system()
 }
 async function record(){
- if(rec?.state==='recording'){rec.stop();return}if(auto)pauseAudio(document.querySelector('.study section .row button:last-child'))
+ if(rec?.state==='recording'){rec.stop();return}if(auto)pauseAudio($('#autoBtn'))
  let e=epoch;clearTimeout(timer);serial++;stopSpeech()
  if(replySeconds!==null&&!shown)$('#replyClock').textContent='Timer pausiert. Tippe nach deiner Antwort auf „Beispielantwort“.'
  try{
@@ -264,7 +264,7 @@ function ask(sameCard=false){
  if(shift)replySeconds=shift.timed&&m==='role'?10:null
  if(mode==='mix')auto=false;shown=false;if(!sameCard)opened=Date.now()
  if(coach===3&&m==='make'&&c.muc)return wholeCall(c)
- page(1,null,'<div class="study lesson"><div class="line">'+roundBack+'<b>'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+'<span>'+(index+1)+' von '+queue.length+'</span></b>'+btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')+'</div><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><section><div class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</div>'+shiftCue(c,m)+'<p>'+prompt+'</p>'+answerCue(c,m)+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row">'+(m==='make'||m==='speak'?'':btn(ic(7)+'Nochmal','replay()')+btn('Langsam','replay(true)'))+(m==='audio'?btn(auto?'Automatik anhalten':'Fortsetzen','pauseAudio(this)'):'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div id="ownVoice"></div><details class="tools24"><summary>Merken, Aufnehmen, Stimme wechseln</summary><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details></div>')
+ page(1,null,'<div class="study lesson quiz31"><div class="line">'+roundBack+'<div class="lessonBar"><progress aria-label="Aktuelle Aufgabe" max="'+queue.length+'" value="'+(index+1)+'"></progress><b class="count" aria-label="Aufgabe '+(index+1)+' von '+queue.length+'">'+(index+1)+'/'+queue.length+'</b></div><button type="button" class="moreTools" aria-label="Merken, Aufnehmen, Stimme wechseln" aria-expanded="false" onclick="toggleTools(this)">'+svg31(more31)+'</button>'+btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')+'</div><div class="modeTitle">'+(shift?'Schicht':replySeconds===null?titles[m]:'Spontan')+' <span class="tag">'+(shift?shiftLevels[shift.level]:c.variable?'Wechselnde Flugdaten':c.muc?'München · Lufthansa · Übung':drillNames[c.drill]||topics[c.t]||'Eigene Karte')+'</span></div><section class="quizCard">'+shiftCue(c,m)+(m==='pa'?'<p>'+prompt+'</p>':'<div class="cue">'+prompt+'</div>')+answerCue(c,m)+replyPanel()+(m==='make'&&c.muc?'<div id="guide">'+supportPanel(c)+'</div>':'')+(text&&coach!==0?'<div id="fullText" class="phrase'+(text.length<35?' shortPhrase':'')+'">'+esc(text)+'</div>':'')+'<div class="row roundRow">'+(m==='make'||m==='speak'?'':roundBtn(speaker31,'Nochmal anhören','replay()')+'<button type="button" class="round slow31" onclick="replay(true)">Langsam</button>')+(m==='audio'?'<button type="button" id="autoBtn" class="round" onclick="pauseAudio(this)" aria-label="'+(auto?'Automatik anhalten':'Fortsetzen')+'">'+svg31(auto?pause31:play31)+'</button>':'')+'</div>'+(m==='role'?'<details><summary>Fluggast lesen</summary>'+esc(c.q)+'</details>':'')+'<button id="soundPause" class="wide" onclick="toggleSound()" hidden>Pause</button><div id="answer">'+btn(m==='role'?'Beispielantwort':'Lösung anzeigen','reveal()','yellow wide')+'</div></section><div id="rateBar"></div><div id="ownVoice"></div><details class="tools24"><summary>Merken, Aufnehmen, Stimme wechseln</summary><div class="row tools21">'+markButton(c)+'<button id="record" onclick="record()">'+ic(11)+'Aufnehmen</button></div><p class="hint">Aufnahme nur zum Vergleich, maximal 120 Sekunden. Beim Kartenwechsel wird sie verworfen.</p><div id="speakers">'+voicePanel()+'</div>'+(m==='audio'?'<div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>':'')+'</details></div>')
  focusPage();rememberCards();if(!['make','speak','read'].includes(m))replay()
 }
 function replay(slow=false){
@@ -272,17 +272,32 @@ function replay(slow=false){
  if(replySeconds!==null&&!shown)$('#replyClock').textContent='Hör zuerst zu.'
  say(m==='role'?c.q:c.en,'en',()=>{if(replySeconds!==null)startClock();else if(auto&&shown)playTranslation();else if(auto&&!shown)timer=setTimeout(()=>reveal(true),db.pause*1000)},slow,null,shift?.level===2&&m==='role'?index%4:undefined)
 }
-function pauseAudio(b){auto=!auto;clearTimeout(timer);serial++;stopSpeech();b.textContent=auto?'Automatik anhalten':'Fortsetzen';if(auto){if(shown)playTranslation();else replay()}}
+function pauseAudio(b){auto=!auto;clearTimeout(timer);serial++;stopSpeech();if(b){b.innerHTML=svg31(auto?pause31:play31);b.setAttribute('aria-label',auto?'Automatik anhalten':'Fortsetzen')}if(auto){if(shown)playTranslation();else replay()}}
 function playTranslation(){say(current().c.de,'de',()=>{if(auto)timer=setTimeout(()=>rate(3),1800)})}
 // Seit Version 25 bewerten alle Übungen mit denselben vier Stufen und planen die Wiederholung mit FSRS.
 function ratingButtons(){return intervals()}
+// Seit Version 32: Abfragekarte nach dem Vorbild von Mànmàn lái. Die Bewertung steht unter der Karte, Werkzeuge hinter dem ⋯-Knopf.
+const svg31=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+const speaker31='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8',pause31='M9 6v12M15 6v12',play31='M8 5l11 7-11 7z',more31='M5 12h.01M12 12h.01M19 12h.01'
+const roundBtn=(d,label,action)=>'<button type="button" class="round" aria-label="'+label+'" onclick="'+action+'">'+svg31(d)+'</button>'
+function showRating(extra=''){
+ const bar=$('#rateBar');if(!bar)return
+ bar.innerHTML=ratingButtons()+extra
+ bar.scrollIntoView?.({block:'nearest'})
+}
+function toggleTools(b){
+ const d=$('.tools24');if(!d)return
+ d.open=!d.open;b?.setAttribute('aria-expanded',d.open)
+ if(d.open)d.scrollIntoView?.({block:'nearest',behavior:'smooth'})
+}
+function toggleRateHint(b){const h=b.closest('#rateBar,section')?.querySelector('.rateHint');if(h){h.hidden=!h.hidden;b.setAttribute('aria-expanded',!h.hidden)}}
 function reveal(automatic=false){
  if(replySeconds!==null){$('#replyPanel').hidden=true}
  if(coach===0&&current().m==='make'&&current().c.muc)return revealPart()
  clearTimeout(timer);serial++;stopSpeech();shown=true
  let {c,m}=current()
- $('#answer').innerHTML='<div class="answer">'+(m==='pa'?'<b>'+esc(c.a)+'</b>':'')+(m==='read'?'<div class="phrase" lang="de">'+esc(c.de)+'</div>':'<div class="phrase" lang="en">'+esc(c.en)+'</div>'+(m==='speak'?'':'<p>'+esc(c.de)+'</p>'))+'<div class="row">'+btn(ic(7)+'Anhören',"say(current().c.en)")+btn('Langsam',"say(current().c.en,'en',null,true)")+'</div>'+ratingButtons()+(m==='audio'?btn('Nur gehört · weiter','rate(3)','wide'):'')+'</div>'
- $('#answer').scrollIntoView?.({block:"nearest"});if(m==='audio'){if(rec?.state!=='recording')playTranslation()}
+ $('#answer').innerHTML='<div class="answer">'+(m==='pa'?'<b>'+esc(c.a)+'</b>':'')+(m==='read'?'<div class="phrase" lang="de">'+esc(c.de)+'</div>':'<div class="phrase" lang="en">'+esc(c.en)+'</div>'+(m==='speak'?'':'<p>'+esc(c.de)+'</p>'))+'<div class="row roundRow">'+roundBtn(speaker31,'Anhören',"say(current().c.en)")+'<button type="button" class="round slow31" onclick="say(current().c.en,\'en\',null,true)">Langsam</button></div></div>'
+ showRating(m==='audio'?btn('Nur gehört · weiter','rate(3)','wide skip31'):'');if(m==='audio'){if(rec?.state!=='recording')playTranslation()}
  else if(['make','speak','role'].includes(m)&&rec?.state!=='recording')say(c.en)
 }
 function rate(r){
@@ -367,7 +382,7 @@ function germanPanel(){
 }
 function testGerman(){
  if(rec?.state==='recording')return toast('Bitte Aufnahme zuerst beenden.')
- if(auto&&$('#answer'))pauseAudio($('.study section .row button:last-child'))
+ if(auto&&$('#answer'))pauseAudio($('#autoBtn'))
  say('Guten Morgen. Bitte halten Sie Ihre Bordkarte bereit.','de')
 }
 function chooseGerman(id){db.deVoice=id;save();$('#deSpeakers').innerHTML=germanPanel();testGerman()}
@@ -394,7 +409,7 @@ function voicePanel(){
 function sampleVoice(){
  if(rec?.state==='recording')return toast('Bitte Aufnahme zuerst beenden.')
  if(replySeconds!==null&&!shown&&$('#replyClock'))$('#replyClock').textContent='Tippe auf „Nochmal“, um die Frage neu zu starten.'
- if(auto&&$('.study section .row button:last-child')&&$('#answer'))pauseAudio($('.study section .row button:last-child'))
+ if(auto&&$('#answer'))pauseAudio($('#autoBtn'))
  say('Good morning. Welcome to London. Please have your boarding pass ready.')
 }
 function selectSpeaker(id){turn=0;db.voice=id;save();$('#speakers').innerHTML=voicePanel();sampleVoice()}
@@ -407,7 +422,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=31
+const releaseNumber=32
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -514,9 +529,9 @@ function revealPart(){
  const parts=sentenceParts(current().c,'en')
  shown=part===parts.length-1
  $('#answer').innerHTML='<div class="answer"><div class="phrase" lang="en">'+esc(parts[part])+'</div>'+
-  '<div class="row">'+btn(ic(7)+'Anhören','hearPart()')+btn('Langsam','hearPart(true)')+'</div>'+
-  (shown?btn(ic(7)+'Gesamte Durchsage anhören','startWholeCall()','yellow wide')+ratingButtons():btn('Nächster Satz','coachStep(0,'+(part+1)+')','yellow wide'))+'</div>'
- $('#answer').scrollIntoView?.({block:'nearest'})
+  '<div class="row roundRow">'+roundBtn(speaker31,'Anhören','hearPart()')+'<button type="button" class="round slow31" onclick="hearPart(true)">Langsam</button></div>'+
+  (shown?btn(ic(7)+'Gesamte Durchsage anhören','startWholeCall()','yellow wide'):btn('Nächster Satz','coachStep(0,'+(part+1)+')','yellow wide'))+'</div>'
+ if(shown)showRating();else{if($('#rateBar'))$('#rateBar').innerHTML='';$('#answer').scrollIntoView?.({block:'nearest'})}
  hearPart()
 }
 function startWholeCall(){
@@ -579,7 +594,7 @@ function toggleSound(){
 }
 function compareRecording(){
  if(coach===0&&!$('#answer .answer'))return toast('Bitte zuerst die Lösung anzeigen.')
- if(auto)pauseAudio(document.querySelector('.study section .row button:last-child'))
+ if(auto)pauseAudio($('#autoBtn'))
  const player=$('#ownVoice audio')
  if(!player)return
  stopSpeech();player.pause();player.currentTime=0
@@ -901,10 +916,10 @@ const limitOptions=[[5,'5 Wörter'],[10,'10 Wörter'],[15,'15 Wörter'],[0,'Unbe
 const limitPick=()=>pick('Neue Vokabeln pro Tag','newLimit',limitOptions,db.newLimit??5,'db.newLimit=+this.value;save();wordSummary()')
 function intervals(){
  const now=Date.now(),h=weight(current())
- return '<p>Wie gut konntest du dich erinnern?</p><div class="grades">'+['Nochmal','Schwer','Gewusst','Leicht'].map((l,i)=>{
+ return '<p class="rateAsk">Wie gut wusstest du es? <button type="button" class="info31" aria-label="Erklärung zur Bewertung" aria-expanded="false" onclick="toggleRateHint(this)">i</button></p><div class="grades">'+['Nochmal','Schwer','Gewusst','Leicht'].map((l,i)=>{
   const n=fsNext(h,i+1,now).delay/dayMs
-  return btn(l+'<small>in '+(i===0?'10 Minuten':n===1?'1 Tag':n+' Tagen')+'</small>','rate('+[0,1,2,4][i]+')')
- }).join('')+'</div><small>„Schwer“: mit Mühe oder kleiner Hilfe gewusst.'+(shift?'':' „Nochmal“ kommt am Ende der Runde noch einmal.')+'</small>'
+  return btn(l+'<small>'+(i===0?'10 Min.':n===1?'1 Tag':n+' Tage')+'</small>','rate('+[0,1,2,4][i]+')')
+ }).join('')+'</div><small class="rateHint" hidden>„Schwer“: mit Mühe oder kleiner Hilfe gewusst.'+(shift?'':' „Nochmal“ kommt am Ende der Runde noch einmal.')+'</small>'
 }
 function validPlan(x){
  return x&&Array.isArray(x.topics)&&x.topics.every(t=>Number.isInteger(t)&&((t>=0&&t<10)||t===11))&&
