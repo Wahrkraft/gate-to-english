@@ -69,13 +69,13 @@ function ringSvg(value,max){
 const welcomeNames=['Xiao houzi','Honey','Schatz','Na','👋🏻🐒','😘']
 const welcomeHellos=[
  n=>{const h=new Date().getHours();return (h<11?'Good morning':h<18?'Good afternoon':'Good evening')+', '+n+'! Ready for take-off? ✈️'},
- n=>'Hallo '+n+', schön, dass du da bist. Der Kaffee ist virtuell, aber die Liebe echt.',
+ n=>'Hallo '+n+'! Kaffee gibt\'s leider nur virtuell, Vokabeln dafür in echt. ☕',
  n=>'Welcome back, '+n+'! Your gate is open.',
  n=>n+'! Da bist du ja. Die Vokabeln haben schon nach dir gefragt.',
  n=>'Hello '+n+', cabin crew is ready, captain is you.',
  n=>'Ni hao, '+n+'! Heute wird Englisch geübt, Widerstand ist zwecklos. 😄',
  n=>'Attention please: passenger '+n+', please proceed to your English lesson.',
- n=>'Hey '+n+', ich hab dich vermisst. Die App auch.',
+ n=>'Hey '+n+'! Die Vokabeln haben gewettet, dass du heute nicht kommst. Sie haben verloren. 😏',
  n=>n+', du schon wieder? Wie schön!',
  n=>'Hi '+n+'! Fasten your seatbelt, here comes some English.'
 ]
@@ -87,7 +87,7 @@ const welcomeCheers=[
  'Ein paar Minuten heute, ein großer Schritt fürs Gate.',
  'Remember: mistakes are just practice in disguise.',
  'Die Durchsagen am Flughafen haben keine Chance gegen dich.',
- 'You are smarter than you think and braver than you feel.',
+ 'Your English is now officially better than the food in Business Class.',
  'Selbst der Pilot sagt: Diese Frau lernt schneller als ich fliege.',
  'Heute reicht schon eine kleine Runde. Ich glaube an dich.'
 ]
@@ -102,7 +102,7 @@ function welcomeProgress(name){
  const gap=last?Math.round((new Date(today+'T12:00')-new Date(last+'T12:00'))/864e5):0
  const out=[]
  if(s>=2)out.push('Schon '+s+' Tage am Stück! Das schafft nicht mal Da bai zhu. 🐷','Day '+s+' of your streak. Unstoppable, '+name+'!')
- if(practiced>=10)out.push(practiced+' Wörter und Sätze geübt. Mein Kopf ist beeindruckt, mein Herz sowieso.')
+ if(practiced>=10)out.push(practiced+' Wörter gelernt. Da bai zhu muss langsam Nachhilfe bei dir nehmen. 🐷')
  if(db.days?.[day(yesterday)])out.push('Gestern warst du auch schon da. Fleißiger houzi! 🐒')
  if(!db.days?.[today]&&gap>=3)return ['Lange nicht gesehen! Macht nichts, die Wörter haben auf dich gewartet.']
  return out

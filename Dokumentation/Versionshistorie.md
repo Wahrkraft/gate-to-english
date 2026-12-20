@@ -4,6 +4,13 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 40 · Lockerere Willkommenssätze · 20.12.2026
+
+- Vier Sätze der Willkommensbotschaft (Version 30) humorvoller gefasst, von Jochen freigegeben: „Hallo {Name}! Kaffee gibt's leider nur virtuell, Vokabeln dafür in echt. ☕“, „Hey {Name}! Die Vokabeln haben gewettet, dass du heute nicht kommst. Sie haben verloren. 😏“, „Your English is now officially better than the food in Business Class.“ und „{Zahl} Wörter gelernt. Da bai zhu muss langsam Nachhilfe bei dir nehmen. 🐷“.
+- Die Tests für Willkommensbotschaft und Warteschleife rechnen mit dem Lerntag ab 5:00 Uhr (Version 37). Sie schlugen vorher zwischen Mitternacht und 5:00 Uhr fehl; die App selbst war nicht betroffen.
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden, auch nach Mitternacht) und im Browser in iPhone-Größe.
+
 ## Version 39 · Shadowing fast im Normaltempo · 20.12.2026
 
 - **Neues Tempo beim Shadowing:** Nur die allererste Wiedergabe einer Runde (Phase 1 „Zuhören“ der ersten Karte) läuft mit 90 %. Danach laufen alle Phasen, alle weiteren Karten und „Anhören“ mit 100 %, bis die Übung beendet ist. Bisher begann jede Karte mit 50 %, dann 75 %, und alles war zusätzlich auf das allgemeine Sprechtempo (Standard 83 %) begrenzt. Wunsch von Jochen, als Variante „Einmal 90 %, dann 100 %“ ausgewählt.
