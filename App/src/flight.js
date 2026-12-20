@@ -39,19 +39,23 @@ function areaBar(redraw){
 }
 // Version 26: Startseite als Tagesplan mit drei Schritten und einem Hauptknopf.
 const todayStart=()=>{const d=learnDate();d.setHours(dayStartHour,0,0,0);return +d}
-function callOfDay(){
- const calls=cards.filter(c=>c.t===10&&!c.muc&&!emergency(c))
- return calls[Math.floor(Date.parse(day())/86400000)%calls.length]
+// Version 43: Hören und Sprechen nutzt zwei verschiedene Kurzansagen. Gesprochen wird die Ansage, die am Vortag gehört wurde.
+const dayCalls=()=>cards.filter(c=>c.t===10&&!c.muc&&!emergency(c))
+function callOfDay(back=0){
+ const calls=dayCalls(),n=calls.length
+ return calls[((Math.floor(Date.parse(day())/86400000)-back)%n+n)%n]
 }
+const callPair=()=>({listen:callOfDay(),speak:callOfDay(1)})
+const callDoneToday=()=>{const {listen,speak}=callPair();return [[listen,'pa'],[speak,'make']].some(([c,m])=>(db.history[c.id+':'+m]?.fs?.at||0)>=todayStart())}
 function dayPlan(){
  const due=reviews('due').filter(x=>!emergency(x.c))
  const fresh=rankedStudy(pool('speak',-1).filter(x=>isWord(x.c)&&!hasWordStudy(x.c))).slice(0,10)
  const newToday=db.days[day()]?.newWords||0
- const call=callOfDay(),callDone=['pa','make'].some(m=>(db.history[call.id+':'+m]?.fs?.at||0)>=todayStart())
+ const callDone=callDoneToday()
  return [
   {title:'Wiederholungen',done:!due.length,sub:due.length?due.length+' fällig · ca. '+Math.max(1,Math.round(due.length*.4))+' Min.':'Alles erledigt',go:"runReview('due')"},
   {title:'Neue Wörter',done:!fresh.length,sub:fresh.length?fresh.length+(fresh.length===1?' Wort':' Wörter')+' · ca. '+Math.max(1,Math.round(fresh.length*.6))+' Min.':newToday?newToday+' neue Wörter gelernt':'Keine neuen Wörter offen',go:'startFreshWords()'},
-  {title:'Hören und sprechen',done:callDone,sub:callDone?'Durchsage des Tages geschafft':'Durchsage des Tages · ca. 2 Min.',go:'startCallOfDay()'}
+  {title:'Hören und sprechen',done:callDone,sub:callDone?'Durchsagen des Tages geschafft':'Eine Durchsage hören, eine ansagen · ca. 2 Min.',go:'startCallOfDay()'}
  ]
 }
 function startFreshWords(){
@@ -59,7 +63,12 @@ function startFreshWords(){
  if(!items.length)return toast('Heute sind keine neuen Wörter mehr offen.')
  begin(items,'speak')
 }
-function startCallOfDay(){const c=callOfDay();begin([{c,m:'pa'},{c,m:'make'}],'mix')}
+function startCallOfDay(){
+ let {listen,speak}=callPair()
+ // Schon erledigt: weitere Runden ziehen zwei andere Ansagen, damit nicht dieselbe Durchsage wiederkommt.
+ if(callDoneToday()){const rest=dayCalls().filter(c=>c!==listen&&c!==speak).sort(()=>Math.random()-.5);[listen,speak]=rest}
+ begin([{c:listen,m:'pa'},{c:speak,m:'make'}],'mix')
+}
 function ringSvg(value,max){
  const r=42,len=2*Math.PI*r,part=Math.min(1,max?value/max:0)
  return `<svg class="dayRing" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}"/><circle class="fill" cx="50" cy="50" r="${r}" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${(len*(1-part)).toFixed(1)}"/></svg>`

@@ -4,6 +4,14 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 20.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 43 · Abwechslung bei Hören und sprechen · 20.12.2026
+
+- **Zwei verschiedene Durchsagen:** Der Tagesschritt „Hören und sprechen“ brachte bisher dieselbe Kurzansage zweimal (erst Zuhören, dann Ansagen) und nach „Nochmal“ noch ein drittes Mal. Jetzt hört Na eine Durchsage und sagt eine andere selbst an: die, die sie am Vortag gehört hat. So kommt jede der 16 Kurzansagen reihum zum Hören und zum Ansagen dran. Hinweis von Jochen.
+- **Weitere Runden mit neuen Ansagen:** Wer den erledigten Schritt noch einmal antippt, bekommt zwei zufällige andere Kurzansagen statt derselben Runde.
+- **„Nochmal“ je Übung:** Die Wiederholung am Rundenende gilt jetzt für die jeweilige Übung (Hören oder Ansagen). Bisher wurde nach „Nochmal“ beim Hören ein „Nochmal“ beim Ansagen derselben Karte nicht mehr wiederholt.
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; Tagesplan-Test erweitert). Browserprüfung (Chrome) in iPhone-, iPad- und PC-Größe: Tagesschritt, beide Ansagen, erneuter Start, kein waagerechtes Scrollen, keine Skriptfehler.
+
 ## Version 42 · Neue Reisebilanz unter der Vitrine · 20.12.2026
 
 - Unter der Souvenir-Vitrine steht statt „2 Wochen unterwegs · 0× in Changchun angekommen“ jetzt eine Bilanz mit dem weitesten bisher erreichten Ziel und dem nächsten Halt, zum Beispiel „Zwei Wochen unterwegs, schon dreimal in Bangkok angekommen. Ob du es diese Woche bis Tokio schaffst?“. Wer schon in Changchun war, liest „Schaffst du es diese Woche wieder bis Changchun?“. Zahlen bis zwölf als Wort. Wunsch von Jochen.
