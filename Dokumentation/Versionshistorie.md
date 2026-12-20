@@ -4,6 +4,15 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 20.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 44 · Englische Stimmen sprechen „I“ wieder · 20.12.2026
+
+- **Verschluckte Wörter behoben:** Alle 2.580 Clips der vier KI-Stimmen wurden per Spracherkennung (Parakeet TDT 0.6B) mit ihrem Text verglichen. In 60 Clips fehlte das kurze „I“, meist am Satzanfang („I can offer you …“, „I understand …“, „When would I arrive?“), vor allem bei George, Heart und Michael. Dazu kamen einzelne Aussetzer: „At“ und „a“ in Zeitangaben (Michael), der erste Satz der Umsteigerdurchsage nach Warschau (Heart) und die stumme Uhrzeit „Nine fifteen a.m.“ (Heart). Hinweis von Jochen.
+- **65 Clips neu eingesprochen** mit Kokoro v1.0 (kokoro-onnx, dieselben Stimmen, WebM/Opus 16 kbit/s mono 48 kHz, ähnliche Lautheit). Jeder neue Clip wurde nach der Umwandlung erneut per Spracherkennung geprüft und gibt den Text vollständig wieder. Die Clips ersetzen die alten an derselben Stelle; Texte, Nummern und Reihenfolge des Sprachpakets bleiben gleich.
+- Nicht ersetzt: „How much time do you have between flights?“ (George, „do“ klingt verschliffen, neu erzeugt nicht besser) und das Buchstabieren „R, E, E, D“ (Heart, beide E gehen ineinander über).
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert. Neues Sprachpaket, daher lädt der Offline-Modus die Stimmen einmal neu (etwa 13 MB).
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden, darunter Abruf und Bytevergleich aller 2.580 Clips).
+- Offen bleibt der Hörtest auf dem iPhone.
+
 ## Version 43 · Abwechslung bei Hören und sprechen · 20.12.2026
 
 - **Zwei verschiedene Durchsagen:** Der Tagesschritt „Hören und sprechen“ brachte bisher dieselbe Kurzansage zweimal (erst Zuhören, dann Ansagen) und nach „Nochmal“ noch ein drittes Mal. Jetzt hört Na eine Durchsage und sagt eine andere selbst an: die, die sie am Vortag gehört hat. So kommt jede der 16 Kurzansagen reihum zum Hören und zum Ansagen dran. Hinweis von Jochen.
