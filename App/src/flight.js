@@ -269,8 +269,19 @@ function vitrine(){
  const c=souvenirs(),cells=tripStops.flatMap((x,i)=>x.items.map(([e,name])=>[e,name,x.city,c[i]]))
  return `<section class="vitrine"><div class="shelves">${cells.map(([e,name,city,n])=>`<div class="${n?'':'off'}"><b aria-hidden="true">${e}</b><span>${name}<small>${city}</small></span>${n?'<i>×'+n+'</i>':'<small>noch offen</small>'}</div>`).join('')}</div></section>`
 }
+// Seit Version 42: Bilanz unter der Vitrine mit dem weitesten bisher erreichten Ziel und dem nächsten Halt.
+const tripCount=n=>['','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'][n]??String(n)
+function tripSummary(weeks){
+ if(!weeks.length)return 'Diese Woche startet deine erste Reise. Ob du es bis Frankfurt schaffst?'
+ const last=tripStops.length-1,far=Math.max(...weeks.map(tripHops)),times=weeks.filter(n=>tripHops(n)===far).length
+ const w=weeks.length,head=(w===1?'Eine Woche':tripCount(w).replace(/^./,c=>c.toUpperCase())+' Wochen')+' unterwegs'
+ const t=times===1?'einmal':tripCount(times)+(times>12?'-mal':'mal')
+ if(far===0)return head+'. Ob du es diese Woche bis Frankfurt schaffst?'
+ if(far===last)return head+', schon '+t+' in Changchun angekommen. Schaffst du es diese Woche wieder bis Changchun?'
+ return head+', schon '+t+' in '+tripStops[far].city+' angekommen. Ob du es diese Woche bis '+tripStops[far+1].city+' schaffst?'
+}
 function tripPage(){
- const s=tripState(),weeks=Object.values(tripWeeks()).filter(n=>n>0),home=weeks.filter(n=>tripHops(n)===tripStops.length-1).length
+ const s=tripState(),weeks=Object.values(tripWeeks()).filter(n=>n>0)
  const n=tripNotice&&tripNotice.stop===s.hops?tripNotice:{stop:s.hops,en:welcomePick(tripCalls[s.hops])[0],de:''}
  if(!n.de)n.de=tripCalls[s.hops].find(x=>x[0]===n.en)[1]
  tripNotice={...n,closed:true}
@@ -279,7 +290,7 @@ function tripPage(){
  ${holdingPattern()?`<div class="tripCall"><p class="tripCallHead">📢 Warteschleife</p><p lang="en">${esc(tripHolding[0])}</p><details><summary>Auf Deutsch</summary><p>${esc(tripHolding[1])}</p></details><button type="button" class="textLink" onclick="tripListen(${tripSpoken.push([tripHolding[0]])-1})">▶ Anhören</button><p class="hint">Ein freier Tag pro Woche unterbricht deine Serie nicht.</p></div>`:''}
  <h2 class="groupHead">Letzte Durchsage</h2>${tripCallBox(n,false)}
  <h2 class="groupHead">Deine Souvenir-Vitrine</h2>${vitrine()}
- <p class="hint">${weeks.length} ${weeks.length===1?'Woche':'Wochen'} unterwegs · ${home}× in Changchun angekommen</p>`)
+ <p class="hint tripSum">${tripSummary(weeks)}</p>`)
 }
 // Am Rundenende: neue Durchsage, sonst ab und zu ein zufälliges Upgrade.
 function tripResult(){
