@@ -136,6 +136,9 @@ function refreshScreen(){
  if(view==='settings')settings()
  else if(view==='home'||view==='boot')home()
 }
+// Seit Version 41: Ohne Netz (Fehler beim Abruf oder Zeitüberschreitung) bleiben die Änderungen auf dem Gerät
+// und werden beim nächsten Abgleich gesendet, spätestens wenn das Netz zurück ist.
+const offlineError=e=>e?.name==='TypeError'||e?.name==='TimeoutError'||e?.name==='AbortError'||(typeof navigator!=='undefined'&&navigator.onLine===false)
 async function syncCloud(manual=false){
  if(!enabled||inFlight||tabStale)return
  if(remote&&!manual)return
@@ -168,7 +171,7 @@ async function syncCloud(manual=false){
   }
   if(!tabStale)statusCloud(dirty?'Änderungen ausstehend':lastSaved?'Synchronisiert · '+stamp(lastSaved):'GitHub bereit')
  }catch(e){
-  statusCloud(e.message==='401'?'Zugangsschlüssel ungültig oder abgelaufen · Einstellungen öffnen':e.message==='403'?'Kein Schreibrecht auf GitHub · Token prüfen':e.message==='429'?'GitHub-Limit erreicht · später erneut versuchen':e.message==='413'?'Zu viele Daten · JSON sichern':storageOK?'Abgleich ausstehend · erneut versuchen':'Speicherung prüfen · JSON sichern')
+  statusCloud(e.message==='401'?'Zugangsschlüssel ungültig oder abgelaufen · Einstellungen öffnen':e.message==='403'?'Kein Schreibrecht auf GitHub · Token prüfen':e.message==='429'?'GitHub-Limit erreicht · später erneut versuchen':e.message==='413'?'Zu viele Daten · JSON sichern':!storageOK?'Speicherung prüfen · JSON sichern':offlineError(e)?'Offline · Abgleich folgt automatisch':'Abgleich ausstehend · erneut versuchen')
  }finally{
   inFlight=false
   if(loading){loading=false;$('header').inert=false;$('nav').inert=false;appearance();home()}

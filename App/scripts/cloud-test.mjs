@@ -53,7 +53,7 @@ function fakeGitHub(){
 // --- Ein Gerät mit eigenem Gerätespeicher ----------------------------------------------
 const html=fs.readFileSync('dist/index.html','utf8')
 const scripts=[...html.matchAll(/<script src="([^"?]+)/g)].map(m=>fs.readFileSync('dist/'+m[1],'utf8'))
-assert.equal(scripts.length,7)
+assert.equal(scripts.length,8)
 const wait=async run=>{for(let i=0;i<200;i++){if(!run('inFlight'))return;await new Promise(r=>setTimeout(r,5))}throw Error('timeout')}
 async function device(gh,data={},answer=true){
  const nodes={},toasts=[],reloads={n:0}
@@ -189,10 +189,33 @@ assert.match(bad('cloudText'),/Zugangsschlüssel ungültig oder abgelaufen/)
 bad('settings()');assert.match(bad.nodes.main.innerHTML,/Zugangsschlüssel ist abgelaufen/)
 gh.offline=true
 await a('db.goal=50;save();syncCloud()')
-assert.match(a('cloudText'),/Abgleich ausstehend/)
+assert.match(a('cloudText'),/^Offline · Abgleich folgt automatisch/)
+assert(a('cloudCalm()'),'Offline-Hinweis stört nicht auf der Startseite')
 gh.offline=false
 await a('syncCloud()')
 assert.equal(gh.state().data.goal,50)
+// Seit Version 41: Ohne Netz geübt, App geschlossen und offline neu gestartet. Die Änderungen bleiben
+// auf dem Gerät und werden gesendet, sobald das Netz zurück ist.
+{
+ const saved={file:gh.file,commits:[...gh.commits]}
+ const store=withToken()
+ const o1=await device(gh,store)
+ gh.offline=true
+ await o1('db.goal=61;db.marks.push(cards[3].id);save();syncCloud()')
+ assert.match(o1('cloudText'),/^Offline/)
+ const o2=await device(gh,store)
+ assert.equal(o2('db.goal'),61)
+ assert.equal(o2('dirty'),true)
+ assert.match(o2('cloudText'),/^Offline/)
+ o2('settings()');assert.match(o2.nodes.main.innerHTML,/Offline-Modus/)
+ gh.offline=false
+ await o2('syncCloud()')
+ assert.equal(gh.state().data.goal,61)
+ assert(gh.state().data.marks.includes(o2('cards[3].id')))
+ assert.equal(o2('dirty'),false)
+ assert.match(o2('cloudText'),/^Synchronisiert/)
+ gh.file=saved.file;gh.commits=saved.commits
+}
 const soon=new Date(Date.now()+10*86400000).toISOString().slice(0,10)
 let warn=await device(gh,withToken({'gate-github-token-ablauf':soon}))
 warn('settings()');assert.match(warn.nodes.main.innerHTML,/läuft in 1[01] Tagen ab/)

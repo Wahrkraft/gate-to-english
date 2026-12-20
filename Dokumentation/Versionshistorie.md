@@ -2,7 +2,18 @@
 
 Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gate-to-english/ (Quellcode: Wahrkraft/gate-to-english). Bis Version 21 lief sie als ChatGPT Site mit der Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd.
 
-Stand 19.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+Stand 20.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+
+## Version 41 · Offline-Modus · 20.12.2026
+
+- **App ohne Internet:** Ein Service Worker (`App/src/sw.js`) speichert beim ersten Öffnen mit Internet alle App-Dateien auf dem Gerät. Danach startet die App auch im Flugmodus oder im Funkloch, vom Home-Bildschirm wie im Browser. Wunsch von Jochen.
+- **Stimmen ohne Internet:** `App/src/offline.js` lädt im Hintergrund alle 2.580 Clips der vier KI-Stimmen (etwa 13 MB) in den Gerätespeicher, beim ersten Mal einige Sekunden bis wenige Minuten. Bricht das Laden ab, geht es beim nächsten Start oder sobald wieder Internet da ist weiter. Safari fragt Audio in Teilstücken an; der Service Worker beantwortet das auch aus dem Speicher.
+- **Abgleich holt nach:** Ohne Internet bleibt jede Änderung wie bisher im Gerätespeicher, auch wenn die App geschlossen wird. Sobald wieder Internet da ist, sendet die App sie an GitHub (beim Öffnen, beim Zurückkehren, alle 20 Sekunden und bei Netzrückkehr). Hat ein anderes Gerät inzwischen geübt, führt die bekannte Zusammenführung (Version 29) beide Stände zusammen. Der Status heißt dann „Offline · Abgleich folgt automatisch“ und steht nur in den Einstellungen, nicht auf der Startseite.
+- **Neue Versionen kommen trotzdem an:** Mit Internet lädt die App ihre Startseite immer zuerst aus dem Netz (höchstens 4 Sekunden, sonst die gespeicherte Fassung). Jede Veröffentlichung bringt einen neuen Service Worker mit eigener Build-Kennung; er ersetzt die alten Dateien sofort. Läuft die App gerade im Hintergrund, lädt sie die neue Version, sobald Na wieder auf Home oder in den Einstellungen ist, nie mitten in einer Übung. Der Browser-Zwischenspeicher wird beim Speichern umgangen, damit nie alte und neue Dateien gemischt werden.
+- **Neu unter Einstellungen › App › Offline-Modus:** Stand der gespeicherten Stimmen („Bereit · auch ohne Internet“ oder Prozent) und bei Bedarf „Stimmen jetzt speichern“.
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neuer Test: offline üben, App offline neu starten, Änderungen kommen nach Netzrückkehr auf GitHub an). Chrome mit nachgebildetem GitHub Pages (`max-age=600`): Stimmen in 8 Sekunden gespeichert, ohne Netz neu geladen, KI-Clip ohne Netz abgespielt, neue Version im laufenden Betrieb angekommen und danach auch ohne Netz aktiv. Einstellungen in 320, 390, 820 und 1366 Pixeln Breite, hell und dunkel: kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen bleibt der Test auf dem iPhone (siehe Test-iPhone.md, Punkt 11).
 
 ## Version 40 · Lockerere Willkommenssätze · 20.12.2026
 
