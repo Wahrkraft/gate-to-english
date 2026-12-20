@@ -100,7 +100,20 @@ const welcomeCheers=[
  'Selbst der Pilot sagt: Diese Frau lernt schneller als ich fliege.',
  'Heute reicht schon eine kleine Runde. Ich glaube an dich.'
 ]
-const welcomeSigns=['Da bai zhu 🐷','Dein Jojo 🐷','Love, Jojo, dein Da bai zhu 🐷']
+// Version 45: Da bai zhu als gezeichnetes weißes Schweinchen statt Emoji. cap=1 zeigt ihn mit Kapitänsmütze.
+function pigSvg(cap){
+ const y=cap?3:0,line='stroke="#5b4a52" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'
+ const ears=cap?'<path d="M13 28Q7 16 9 11Q12 9 16 11Q22 15 26 20Z" fill="#fff"/><path d="M51 28Q57 16 55 11Q52 9 48 11Q42 15 38 20Z" fill="#fff"/>'
+  :'<path d="M13 24Q7 12 10 6Q12 4 16 6Q24 10 28 16Z" fill="#fff"/><path d="M51 24Q57 12 54 6Q52 4 48 6Q40 10 36 16Z" fill="#fff"/>'
+ const inner=cap?'':'<path d="M14 20Q11 13 12.5 9.5Q19 11 23 15.5Z" fill="#f7c3cf"/><path d="M50 20Q53 13 51.5 9.5Q45 11 41 15.5Z" fill="#f7c3cf"/>'
+ const hat=cap?'<path d="M13 15Q32 2 51 15L47 24Q32 20 17 24Z" fill="#102850" stroke="#0a1a36" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 23Q32 19 47 23L45 26Q32 22 19 26Z" fill="#ffce48"/><path d="M18 26Q32 22 46 26Q40 31 32 30Q24 31 18 26Z" fill="#0a1a36"/><path d="M24 13Q28 11 32 13Q36 11 40 13Q36 16 32 15Q28 16 24 13Z" fill="#ffce48"/>':''
+ return `<svg class="zhu" viewBox="0 0 64 64" aria-hidden="true"><g ${line}>${ears}<ellipse cx="32" cy="${36+y}" rx="24" ry="${22-y/3}" fill="#fff"/><ellipse cx="32" cy="${43+y}" rx="10" ry="7.5" fill="#f9cdd6"/></g>${inner}`+
+  `<ellipse cx="28.5" cy="${43+y}" rx="1.8" ry="2.6" fill="#b8697b"/><ellipse cx="35.5" cy="${43+y}" rx="1.8" ry="2.6" fill="#b8697b"/><circle cx="22" cy="${32+y}" r="3" fill="#2b2230"/><circle cx="42" cy="${32+y}" r="3" fill="#2b2230"/><circle cx="23" cy="${31+y}" r="1" fill="#fff"/><circle cx="43" cy="${31+y}" r="1" fill="#fff"/>`+
+  `<ellipse cx="15.5" cy="${41+y}" rx="3.5" ry="2.2" fill="#f7b5c4" opacity=".75"/><ellipse cx="48.5" cy="${41+y}" rx="3.5" ry="2.2" fill="#f7b5c4" opacity=".75"/><path d="M28 ${52+y}Q32 ${55+y} 36 ${52+y}" fill="none" stroke="#5b4a52" stroke-width="1.8" stroke-linecap="round"/>${hat}</svg>`
+}
+// Ersetzt das Schweinchen-Emoji in angezeigtem Text durch das kleine gezeichnete Schweinchen.
+const pigText=s=>String(s).replaceAll('🐷','<span class="pigMini" role="img" aria-label="Da bai zhu">'+pigSvg()+'</span>')
+const welcomeSigns=['Da bai zhu','Dein Jojo','Love, Jojo, dein Da bai zhu']
 const welcomePick=a=>a[Math.floor(Math.random()*a.length)]
 let welcome=null,welcomeAway=0
 // Sätze mit Bezug auf Serie und Fortschritt, nur wenn sie zum Lernstand passen.
@@ -129,8 +142,8 @@ function welcomeCard(){
  if(welcome&&view!=='home'&&view!=='boot')welcome.closed=true
  welcome??=makeWelcome()
  if(welcome.closed)return ''
- return `<section class="welcome" id="welcome"><button type="button" class="welcomeClose" aria-label="Botschaft schließen" onclick="closeWelcome()">×</button>
- <p class="welcomeHello">${esc(welcome.hello)}</p>${welcome.lines.map(l=>'<p>'+l+'</p>').join('')}<p class="welcomeSign">${esc(welcome.sign)}</p></section>`
+ return `<div class="welcomeWrap" id="welcome"><div class="welcomePig">${pigSvg()}</div><div class="welcome"><button type="button" class="welcomeClose" aria-label="Botschaft schließen" onclick="closeWelcome()">×</button>
+ <p class="welcomeHello">${pigText(esc(welcome.hello))}</p>${welcome.lines.map(l=>'<p>'+pigText(l)+'</p>').join('')}<p class="welcomeSign">${esc(welcome.sign)}</p></div></div>`
 }
 function closeWelcome(){if(welcome)welcome.closed=true;$('#welcome')?.remove?.()}
 document.addEventListener?.('visibilitychange',()=>{
@@ -228,8 +241,8 @@ const speakable=s=>s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{20
 function tripCallBox(n,closable){
  const st=tripStops[n.stop]
  return `<div class="tripCall" id="tripCall">${closable?`<button type="button" class="welcomeClose" aria-label="Durchsage schließen" onclick="closeTripCall()">×</button>`:''}
- <p class="tripCallHead">📢 ${n.stop?'Ankunft in '+st.city:'Abflug in München'}</p><p lang="en">${esc(n.en)}</p>
- <details><summary>Auf Deutsch</summary><p>${esc(n.de)}</p></details>
+ <p class="tripCallHead"><span class="captainPig">${pigSvg(1)}</span><span>📢 ${n.stop?'Ankunft in '+st.city:'Abflug in München'}<small>Kapitän Da bai zhu</small></span></p><p lang="en">${pigText(esc(n.en))}</p>
+ <details><summary>Auf Deutsch</summary><p>${pigText(esc(n.de))}</p></details>
  <button type="button" class="textLink" onclick="tripListen(${tripSpoken.push(n.parts||[n.en])-1})">▶ Anhören</button></div>`
 }
 let tripSpoken=[]
@@ -296,7 +309,7 @@ function tripPage(){
  tripNotice={...n,closed:true}
  page(4,[tripPage],`${heading('Deine Wochenreise')}<p class="lead">Jeden Montag startet der Flieger in München. Alle ${tripStep} geübten Aufgaben geht es einen Flughafen weiter, bis nach Changchun.</p>
  <section class="tripCard"><span class="line"><b>Diese Woche</b><small>${s.cards} Aufgaben</small></span>${tripRoute(s)}<small>${tripLine(s)}</small></section>
- ${holdingPattern()?`<div class="tripCall"><p class="tripCallHead">📢 Warteschleife</p><p lang="en">${esc(tripHolding[0])}</p><details><summary>Auf Deutsch</summary><p>${esc(tripHolding[1])}</p></details><button type="button" class="textLink" onclick="tripListen(${tripSpoken.push([tripHolding[0]])-1})">▶ Anhören</button><p class="hint">Ein freier Tag pro Woche unterbricht deine Serie nicht.</p></div>`:''}
+ ${holdingPattern()?`<div class="tripCall"><p class="tripCallHead"><span class="captainPig">${pigSvg(1)}</span><span>📢 Warteschleife<small>Kapitän Da bai zhu</small></span></p><p lang="en">${esc(tripHolding[0])}</p><details><summary>Auf Deutsch</summary><p>${esc(tripHolding[1])}</p></details><button type="button" class="textLink" onclick="tripListen(${tripSpoken.push([tripHolding[0]])-1})">▶ Anhören</button><p class="hint">Ein freier Tag pro Woche unterbricht deine Serie nicht.</p></div>`:''}
  <h2 class="groupHead">Letzte Durchsage</h2>${tripCallBox(n,false)}
  <h2 class="groupHead">Deine Souvenir-Vitrine</h2>${vitrine()}
  <p class="hint tripSum">${tripSummary(weeks)}</p>`)
@@ -307,7 +320,7 @@ function tripResult(){
  if(n){tripNotice={...n,closed:true};return tripCallBox(n,false)}
  if(Math.random()>=.2)return ''
  const [t,l]=welcomePick(tripUpgrades)
- return `<div class="tripUpgrade"><b>${t}</b><small>${l}</small></div>`
+ return `<div class="pigSays"><div class="welcomePig">${pigSvg(1)}</div><div class="tripUpgrade"><b>${pigText(t)}</b><small>${pigText(l)}</small></div></div>`
 }
 
 function greeting(){

@@ -349,7 +349,8 @@ console.log('Personal welcome, menu routes, audio preferences and due counts OK'
 // Version 30: Willkommensbotschaft von Jojo beim App-Start.
 r("welcome=null;view='boot';home()")
 assert(nodes.main.innerHTML.includes('class="welcome"'))
-assert(/Da bai zhu 🐷|Dein Jojo 🐷/.test(nodes.main.innerHTML))
+assert(/Da bai zhu<|Dein Jojo</.test(nodes.main.innerHTML)&&nodes.main.innerHTML.includes('class="welcomePig"')&&!nodes.main.innerHTML.includes('🐷'))
+assert(r("pigText('a 🐷').includes('class=\"zhu\"')&&pigSvg(1).includes('#ffce48')"))
 assert(r("welcomeNames.some(n=>welcome.hello.includes(n))&&welcome.lines.length>=1&&welcome.lines.length<=2"))
 r("home()");assert(nodes.main.innerHTML.includes('class="welcome"'))
 r("practice();home()");assert(!nodes.main.innerHTML.includes('class="welcome"'))

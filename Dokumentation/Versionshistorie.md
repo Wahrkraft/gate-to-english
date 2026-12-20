@@ -4,6 +4,15 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 20.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 45 · Da bai zhu als Cartoon-Schweinchen · 20.12.2026
+
+- **Sprechblasen vom weißen Schweinchen:** Die Willkommensbotschaft erscheint als Sprechblase eines gezeichneten weißen Schweinchens (Da bai zhu), das leicht hin und her wippt. Die Unterschrift steht ohne Emoji darunter. Jochens Wunsch.
+- Die Kapitänsdurchsagen der Wochenreise und die Upgrades zeigen Da bai zhu mit Kapitänsmütze, die Upgrades ebenfalls als Sprechblase.
+- Das Emoji 🐷 wird in Botschaften, Durchsagen und Upgrades durch ein kleines gezeichnetes Schweinchen ersetzt. Vorgelesen wird weiterhin ohne Emoji.
+- Die Zeichnung ist ein eingebettetes SVG, ohne zusätzliche Dateien. Bei „Bewegung reduzieren“ wippt nichts.
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden) und im Browser in iPhone-SE-, iPhone-13- und PC-Größe: kein waagerechtes Scrollen, keine Skriptfehler.
+
 ## Version 44 · Englische Stimmen sprechen „I“ wieder · 20.12.2026
 
 - **Verschluckte Wörter behoben:** Alle 2.580 Clips der vier KI-Stimmen wurden per Spracherkennung (Parakeet TDT 0.6B) mit ihrem Text verglichen. In 60 Clips fehlte das kurze „I“, meist am Satzanfang („I can offer you …“, „I understand …“, „When would I arrive?“), vor allem bei George, Heart und Michael. Dazu kamen einzelne Aussetzer: „At“ und „a“ in Zeitangaben (Michael), der erste Satz der Umsteigerdurchsage nach Warschau (Heart) und die stumme Uhrzeit „Nine fifteen a.m.“ (Heart). Hinweis von Jochen.

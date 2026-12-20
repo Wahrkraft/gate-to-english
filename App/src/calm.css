@@ -263,3 +263,16 @@ button:has(>.choiceDe){flex-direction:column;gap:0}
 .shelves>div>small{color:var(--muted);font-size:.7rem;margin-top:3px}
 .shelves>div.off b{filter:grayscale(1);opacity:.3}.shelves>div.off span{color:var(--muted)}
 [data-theme=dark] .tripTrack span.here i{background:#ffce48;border-color:#ffce48}
+/* Version 45 · Da bai zhu als Cartoon-Schweinchen mit Sprechblase */
+.welcomeWrap,.pigSays{display:flex;align-items:flex-end;gap:10px;margin:0 0 16px}
+.pigSays{margin:10px 0 6px}
+.welcomePig{flex:none;width:70px;height:70px;margin-bottom:-4px;animation:pigBob 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.welcomePig .zhu{width:100%;height:100%;filter:drop-shadow(0 3px 2px #10285026)}
+.welcomeWrap .welcome,.pigSays .tripUpgrade{position:relative;flex:1;min-width:0;margin:0;border-radius:20px 20px 20px 6px}
+.welcomeWrap .welcome:before,.pigSays .tripUpgrade:before{content:"";position:absolute;left:-9px;bottom:10px;width:16px;height:16px;background:inherit;border-left:inherit;border-bottom:inherit;transform:rotate(45deg) skew(8deg,8deg)}
+.pigMini{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em}.pigMini .zhu{width:100%;height:100%}
+.tripCall .tripCallHead{display:flex;align-items:center;gap:8px}
+.tripCall .tripCallHead small{display:block;font-weight:600;color:var(--muted);font-size:.8rem}
+.captainPig{flex:none;width:42px;height:42px;animation:pigBob 2.8s ease-in-out infinite;transform-origin:50% 90%}.captainPig .zhu{width:100%;height:100%}
+@keyframes pigBob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.welcomePig,.captainPig{animation:none}}
