@@ -319,7 +319,7 @@ function rate(r){
  if(shift){
   shift.ratings.push(r)
   if(index===queue.length-1)d.shifts=(d.shifts||0)+1
- }else if(!r&&!again.includes(c.id)){again.push(c.id);queue.push(current())}
+ }else if(!r&&!again.includes(id)&&!again.includes(c.id)){again.push(id);queue.push(current())}
  }
  save();index++;coach=current()?.parts?0:2;part=0;ask()
 }
@@ -424,7 +424,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=42
+const releaseNumber=43
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
