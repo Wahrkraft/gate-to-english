@@ -4,6 +4,12 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 20.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 42 · Neue Reisebilanz unter der Vitrine · 20.12.2026
+
+- Unter der Souvenir-Vitrine steht statt „2 Wochen unterwegs · 0× in Changchun angekommen“ jetzt eine Bilanz mit dem weitesten bisher erreichten Ziel und dem nächsten Halt, zum Beispiel „Zwei Wochen unterwegs, schon dreimal in Bangkok angekommen. Ob du es diese Woche bis Tokio schaffst?“. Wer schon in Changchun war, liest „Schaffst du es diese Woche wieder bis Changchun?“. Zahlen bis zwölf als Wort. Wunsch von Jochen.
+- Lernstand, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neuer Test für die Bilanzsätze). Browserprüfung (Chrome) in iPhone-SE-, iPhone-13-, iPad- und PC-Größe, hell und dunkel: kein waagerechtes Scrollen, keine Skriptfehler.
+
 ## Version 41 · Offline-Modus · 20.12.2026
 
 - **App ohne Internet:** Ein Service Worker (`App/src/sw.js`) speichert beim ersten Öffnen mit Internet alle App-Dateien auf dem Gerät. Danach startet die App auch im Flugmodus oder im Funkloch, vom Home-Bildschirm wie im Browser. Wunsch von Jochen.
