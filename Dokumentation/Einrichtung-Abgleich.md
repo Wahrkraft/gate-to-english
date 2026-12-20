@@ -29,7 +29,22 @@ Auf dem **Mac** genauso in Safari (Ablage › Zum Dock hinzufügen) oder direkt 
 
 Auf einem eingerichteten Gerät: Zahnrad › Daten und Sicherung › **Sicherung laden** und die JSON-Datei (z. B. `Gate-English-2026-12-16.json`) wählen. Die App übernimmt alle Karten, Markierungen, Lerntage und Lernverläufe und gleicht sie sofort mit GitHub ab. Die anderen Geräte holen den Stand beim nächsten Öffnen.
 
-## 4. Gut zu wissen
+## 4. Eigener Zugang für Na (seit Version 46)
+
+Jeder Zugang hat ein eigenes privates Daten-Repository. Welches gilt, erkennt die App am Token. So bleiben Nas und Jochens Lernstände getrennt.
+
+| Zugang | Daten-Repository |
+|---|---|
+| Jochen (bisher) | `Wahrkraft/gate-to-english-daten` |
+| Na | `Wahrkraft/gate-to-english-daten-na` |
+
+1. Auf GitHub ein neues **privates** Repository **gate-to-english-daten-na** anlegen (https://github.com/new, „Private“, sonst nichts ankreuzen).
+2. Einen neuen fine-grained Token wie in Abschnitt 1 erzeugen, Name z. B. `Gate to English Na`, bei **Repository access** nur **gate-to-english-daten-na** auswählen.
+3. Auf Nas iPhone die App wie in Abschnitt 2 neu zum Home-Bildschirm hinzufügen und dort Nas Token eintragen. War die App dort schon mit Jochens Token eingerichtet, vorher die Home-Bildschirm-App löschen, damit kein alter Lernstand mitkommt.
+4. Na beginnt mit dem vollständigen eingebauten Wortschatz und null geübten Karten.
+5. Eigene Karten, die Jochen angelegt oder importiert hat, holt man so nach: auf Jochens Gerät **Sicherung herunterladen**, die Datei zu Na schicken, dort Zahnrad › Daten und Sicherung › **Nur Wortschatz übernehmen**. Lernverläufe, Markierungen und Lerntage werden dabei nicht übernommen.
+
+## 5. Gut zu wissen
 
 - **Zwei Geräte geübt:** Seit Version 29 führt die App die Stände selbst zusammen (eigene Karten, Markierungen und Lernverläufe beider Geräte bleiben erhalten). Nur nach einer Wiederherstellung oder beim ersten Einrichten eines bereits benutzten Geräts fragt sie unter Einstellungen, welcher Stand gelten soll. Vorher lässt sich der Gerätestand als JSON sichern.
 - **Ältere Stände:** Jeder Abgleich ist ein eigener Commit im Daten-Repository. Unter **Automatische Sicherungen** stehen die letzten 30 zum Zurückholen bereit. Ältere sind auf GitHub in der Historie von `lernstand.json`.

@@ -4,6 +4,14 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 20.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 46 · Eigener Zugang für Na · 20.12.2026
+
+- **Getrennte Lernstände:** Jeder Zugang speichert in einem eigenen privaten Daten-Repository. Ein Token für `gate-to-english-daten-na` richtet Nas Zugang ein, Jochens bisheriger Token bleibt bei `gate-to-english-daten`. Die App erkennt das Repository am Token, Na startet mit dem ganzen eingebauten Wortschatz und null geübten Karten. Wunsch von Jochen.
+- **Nur Wortschatz übernehmen:** Unter Daten und Sicherung übernimmt ein neuer Knopf aus einer JSON-Sicherung nur die eigenen Karten, ohne Verläufe, Markierungen und Lerntage.
+- Bestehende Geräte, Sicherungsformat, Inhalte und Kartenkennungen unverändert.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden, neuer Abgleichtest für zwei Zugänge und den Wortschatz-Import) und im Browser in iPhone-SE- und PC-Größe: Knopf sichtbar, kein waagerechtes Scrollen, keine Skriptfehler.
+- Offen: Das Repository `gate-to-english-daten-na` und Nas Token legt Jochen an (siehe Einrichtung-Abgleich.md, Abschnitt 4).
+
 ## Version 45 · Da bai zhu als Cartoon-Schweinchen · 20.12.2026
 
 - **Sprechblasen vom weißen Schweinchen:** Die Willkommensbotschaft erscheint als Sprechblase eines gezeichneten weißen Schweinchens (Da bai zhu), das leicht hin und her wippt. Die Unterschrift steht ohne Emoji darunter. Jochens Wunsch.

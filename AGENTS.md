@@ -3,7 +3,7 @@
 Englisch-Lern-App für Flughafenpersonal. Die App läuft seit Version 22 auf **GitHub Pages**: https://wahrkraft.github.io/gate-to-english/
 
 - Quellcode: öffentliches Repository `Wahrkraft/gate-to-english` (Pages-Quelle „GitHub Actions“, Workflow `.github/workflows/pages.yml`).
-- Lernstand: privates Repository `Wahrkraft/gate-to-english-daten`, Datei `lernstand.json`, Zugriff per fine-grained Token, der nur auf den Geräten liegt.
+- Lernstand: je Zugang ein privates Repository (`Wahrkraft/gate-to-english-daten` für Jochen, `Wahrkraft/gate-to-english-daten-na` für Na), Datei `lernstand.json`, Zugriff per fine-grained Token, der nur auf den Geräten liegt und das Repository bestimmt.
 - Bis Version 21 lief die App als ChatGPT Site (Projekt-ID `appgprj_6b1de77dcc488191b09c2af17b16d8dd`). Diese Site wird nicht mehr weiterentwickelt.
 
 ## Lernauftrag

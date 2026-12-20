@@ -14,7 +14,8 @@ Ergänzung zur Technischen-Dokumentation.pdf (Stand Version 21). Wo sich beide w
 ## Speichermethode
 
 - **Gerät:** `localStorage`. Ohne Token wie bisher unter `gateEnglish1` (reiner Lernstand). Mit Token unter `gate-v7-github` als `{rev, dirty, data, saved, token}`. Fortsetzen unter `gate-resume-2` bzw. `gate-resume-2-github`. Der Token liegt unter `gate-github-token`, sein Ablaufdatum unter `gate-github-token-ablauf`.
-- **GitHub:** private Datei `lernstand.json` im Repository Wahrkraft/gate-to-english-daten:
+- **Zugänge (seit Version 46):** Jeder Zugang hat ein eigenes privates Daten-Repository, `gate-to-english-daten` (Jochen, Vorgabe) und `gate-to-english-daten-na` (Na), Liste `cloudRepos` in `cloud.js`. Beim Einrichten probiert die App die Repositories der Reihe nach und nimmt das erste, das der Token sieht. Der Name liegt im Gerät unter `gate-github-token-repo`, der lokale Stand für Na unter `gate-v7-github-gate-to-english-daten-na`. „Nur Wortschatz übernehmen“ (`restoreWords`) fügt aus einer JSON-Sicherung nur fehlende eigene Karten hinzu.
+- **GitHub:** private Datei `lernstand.json` im jeweiligen Daten-Repository, ursprünglich Wahrkraft/gate-to-english-daten:
   `{"format":"gate-to-english-lernstand","rev":N,"saved":<ms>,"data":{…Lernstand ohne Geräteeinstellungen…}}`
   Geräteeinstellungen (Stimme, deutsche Stimme, Farben, Schriftgröße) bleiben auf dem Gerät, wie bisher.
 - **Schreiben:** Die App liest zuerst den aktuellen Stand. Nur wenn dessen `rev` dem erwarteten Stand entspricht, schreibt sie über die Contents-API mit dem `sha` der gelesenen Datei. GitHub lehnt veraltete `sha` ab. Beides führt wie früher zur Konfliktauswahl. Jeder Schreibvorgang ist ein Commit mit der Nachricht „Lernstand N · …“.

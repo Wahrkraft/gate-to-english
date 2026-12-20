@@ -1,11 +1,15 @@
 // Lernstand-Abgleich über ein privates GitHub-Repository (seit Version 22).
 // Der Token liegt nur im Speicher dieses Geräts. Ohne Token arbeitet die App rein lokal.
-const cloudRepo='Wahrkraft/gate-to-english-daten',cloudFile='lernstand.json'
-const cloudApi='https://api.github.com/repos/'+cloudRepo,tokenKey='gate-github-token'
-let ghToken='',ghExpiry=''
-try{ghToken=localStorage.getItem(tokenKey)||'';ghExpiry=localStorage.getItem(tokenKey+'-ablauf')||''}catch{}
+// Seit Version 46 hat jede Person ein eigenes privates Daten-Repository. Der Token bestimmt, welches:
+// Ein fine-grained Token sieht nur sein Repository. Ohne gespeicherte Angabe gilt das ursprüngliche.
+const cloudOwner='Wahrkraft',cloudRepos=['gate-to-english-daten-na','gate-to-english-daten'],cloudFile='lernstand.json'
+const tokenKey='gate-github-token',repoKey=tokenKey+'-repo'
+let ghToken='',ghExpiry='',cloudRepo=cloudRepos[1]
+try{ghToken=localStorage.getItem(tokenKey)||'';ghExpiry=localStorage.getItem(tokenKey+'-ablauf')||'';let r=localStorage.getItem(repoKey);if(cloudRepos.includes(r))cloudRepo=r}catch{}
+const repoApi=name=>'https://api.github.com/repos/'+cloudOwner+'/'+name
+let cloudApi=repoApi(cloudRepo)
 const enabled=!!ghToken
-const account=enabled?'github':''
+const account=enabled?(cloudRepo===cloudRepos[1]?'github':'github-'+cloudRepo):''
 const legacyOwner=true
 const scoped=enabled?'gate-v7-'+account:'gateEnglish1'
 let revision=0,cloudEpoch='',dirty=false,remote=null,inFlight=false,gen=0,workTimer,loading=enabled,localReady=false,lastSaved=0
@@ -107,9 +111,12 @@ async function connectCloud(){
  if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(token))return toast('Bitte den vollständigen Zugangsschlüssel einfügen. Er beginnt mit github_pat_.')
  statusCloud('Prüfe Zugangsschlüssel …')
  try{
-  let repo=await github('',{},token)
-  if(!repo)throw Error('404')
-  if(repo.permissions&&!repo.permissions.push)throw Error('403')
+  // Das erste Daten-Repository, auf das der Token zugreifen darf, gehört zu diesem Zugang.
+  let repo=null,name=''
+  for(name of cloudRepos){cloudApi=repoApi(name);repo=await github('',{},token);if(repo)break}
+  if(!repo){cloudApi=repoApi(cloudRepo);throw Error('404')}
+  if(repo.permissions&&!repo.permissions.push){cloudApi=repoApi(cloudRepo);throw Error('403')}
+  localStorage.setItem(repoKey,name)
   // Ein unbenutztes Gerät übernimmt den GitHub-Stand ohne Rückfrage. Sonst entscheidet die Konfliktauswahl.
   if(db.own.length||Object.keys(db.days).length||Object.keys(db.history).length||db.marks.length)persistCloud()
   else localStorage.removeItem('gateEnglish1')
@@ -122,7 +129,7 @@ async function connectCloud(){
 }
 function disconnectCloud(){
  if(!confirm('Zugangsschlüssel von diesem Gerät entfernen? Der Lernstand bleibt auf diesem Gerät und auf GitHub erhalten.'))return
- try{localStorage.setItem('gateEnglish1',JSON.stringify(db));localStorage.removeItem(tokenKey);localStorage.removeItem(tokenKey+'-ablauf')}catch{}
+ try{localStorage.setItem('gateEnglish1',JSON.stringify(db));localStorage.removeItem(tokenKey);localStorage.removeItem(tokenKey+'-ablauf');localStorage.removeItem(repoKey)}catch{}
  location.reload()
 }
 function applyCloud(row){

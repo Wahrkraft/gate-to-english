@@ -8,20 +8,21 @@ import crypto from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const TOKEN='github_pat_'+'T'.repeat(40)
-const API='https://api.github.com/repos/Wahrkraft/gate-to-english-daten'
 
 // --- Nachgebildetes GitHub-Repository -------------------------------------------------
-function fakeGitHub(){
+function fakeGitHub(repo='gate-to-english-daten',token=TOKEN){
+ const API='https://api.github.com/repos/Wahrkraft/'+repo
  const gh={file:null,commits:[],calls:0,blobs:{},offline:false}
  const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json',...headers}})
  gh.fetch=async(url,o={})=>{
   gh.calls++
   if(gh.offline)throw TypeError('Failed to fetch')
   assert.equal(o.cache,'no-store')
-  if(o.headers?.Authorization!=='Bearer '+TOKEN)return json({message:'Bad credentials'},401)
-  assert(url.startsWith(API),url)
+  if(o.headers?.Authorization!=='Bearer '+token)return json({message:'Bad credentials'},401)
+  // Ein fine-grained Token sieht nur sein eigenes Daten-Repository.
+  if(!url.startsWith(API+'/')&&url!==API)return json({message:'Not Found'},404)
   const u=new URL(url),path=u.pathname.slice(new URL(API).pathname.length),method=o.method||'GET'
-  if(path===''&&method==='GET')return json({full_name:'Wahrkraft/gate-to-english-daten',private:true,permissions:{push:true}})
+  if(path===''&&method==='GET')return json({full_name:'Wahrkraft/'+repo,private:true,permissions:{push:true}})
   if(path==='/contents/lernstand.json'&&method==='GET'){
    const ref=u.searchParams.get('ref')
    const f=ref?gh.commits.find(c=>c.sha===ref)?.file:gh.file
@@ -229,6 +230,31 @@ l=await device(gh,leave)
 assert.equal(l('enabled'),false)
 assert.equal(l('db.goal'),50)
 
+// 11b. Seit Version 46: Ein Token für Nas Daten-Repository landet dort und beginnt bei null.
+{
+ const NA='github_pat_'+'N'.repeat(40),ghNa=fakeGitHub('gate-to-english-daten-na',NA)
+ const jo=await device(gh,withToken())
+ const backupJson=jo('JSON.stringify({gate:1,db:{...db,own:[{id:"u3",en:"Hello",de:"Hallo",q:"",t:11}],marks:["u3"],days:{"2026-12-01":{total:5,seconds:9,passive:0,correct:4,calls:0}}}})')
+ const naDev={}
+ let n=await device(ghNa,naDev)
+ n.nodes['#ghToken']={};n.nodes['#ghToken'].value=NA;await n('connectCloud()')
+ assert.equal(naDev['gate-github-token-repo'],'gate-to-english-daten-na')
+ n=await device(ghNa,naDev)
+ assert.equal(n('enabled'),true)
+ assert.equal(n('cloudApi'),'https://api.github.com/repos/Wahrkraft/gate-to-english-daten-na')
+ assert.equal(n('Object.keys(db.history).length+Object.keys(db.days).length+db.marks.length'),0,'Na beginnt bei null')
+ await n(`restoreWords({text:async()=>${JSON.stringify(backupJson)}})`)
+ assert.equal(n('db.own.length'),1,'eigene Karte übernommen')
+ assert.equal(n('Object.keys(db.days).length+db.marks.length'),0,'ohne Lernfortschritt')
+ await wait(n);await n('syncCloud()')
+ assert.equal(ghNa.state().data.own[0].id,'u3')
+ assert.equal(n.data['gate-v7-github-gate-to-english-daten-na']!==undefined,true)
+ // Jochens Token bleibt beim ursprünglichen Repository.
+ const joNew={}
+ let j=await device(gh,joNew);j.nodes['#ghToken']={};j.nodes['#ghToken'].value=TOKEN;await j('connectCloud()')
+ assert.equal(joNew['gate-github-token-repo'],'gate-to-english-daten')
+ n('disconnectCloud()');assert.equal(naDev['gate-github-token-repo'],undefined)
+}
 console.log('PASS: lokal ohne Token, Einrichtung, Übernahme, Abgleich, Konflikte, Sicherungen, große Dateien, Fehler, Ablaufwarnung')
 
 // 12. Vollständiger Import einer JSON-Sicherung und Übertragung auf ein zweites Gerät.

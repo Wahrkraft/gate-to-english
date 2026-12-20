@@ -424,7 +424,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=45
+const releaseNumber=46
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -436,7 +436,7 @@ function settings(openKey=''){
  group('voice',7,'teal','Stimmen und Audio','Englisch, Deutsch · Denkpause '+db.pause+' s','<div id="speakers">'+voicePanel()+'</div><div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>'+pick('Denkpause im Audiomodus','pause',[[3,'3 Sekunden'],[5,'5 Sekunden'],[8,'8 Sekunden'],[12,'12 Sekunden']],db.pause,'db.pause=+this.value;save()')+'<p class="hint">Bei Tonproblemen den Link direkt in Safari öffnen. Englische und deutsche Stimmen sowie die Lautstärke am Gerät prüfen.</p>')+
  '</div><h2 class="groupHead">App</h2><div class="setList">'+
  group('look',5,'navy','Darstellung',(db.theme==='dark'?'Dunkel':'Hell')+' · '+(db.big?'große Schrift':'Standardschrift'),prefs())+
- group('data',14,'navy','Daten und Sicherung','Sicherung und Abgleich mit GitHub',cloudBox()+btn('Sicherung herunterladen','backup()','wide primary')+'<label class="file wide">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this.files[0])"></label></section>',!!remote||tabStale)+
+ group('data',14,'navy','Daten und Sicherung','Sicherung und Abgleich mit GitHub',cloudBox()+btn('Sicherung herunterladen','backup()','wide primary')+'<label class="file wide">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this.files[0])"></label><label class="file wide">Nur Wortschatz übernehmen<input hidden type="file" accept=".json" onchange="restoreWords(this.files[0])"></label><p class="hint">Übernimmt aus einer Sicherung nur die eigenen Karten, ohne Lernfortschritt. Für einen neuen Zugang, der bei null beginnt.</p></section>',!!remote||tabStale)+
  (typeof offlinePanel==='function'?group('offline',offlineIcon,'navy','Offline-Modus',offlineShort(),offlinePanel()):'')+
  group('about',15,'navy','So lernst du · Über die App','Version '+releaseNumber,'<p>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst.</p><p>Unter „Üben“ wählst du oben den Bereich, zum Beispiel Check-in. Er gilt für alle Übungen darunter.</p><p>Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste.</p><p>Gate to English · Version '+releaseNumber+'</p>')+'</div></div>')
 }
@@ -459,6 +459,8 @@ function validate(x){
  for(const d of Object.values(days))if(d.newWords!==undefined&&(!Number.isSafeInteger(d.newWords)||d.newWords<0))throw Error()
  return {goal,rate,pause,voice,...(validPlan(x.db.dailyPlan)?{dailyPlan:x.db.dailyPlan}:{}),...(limitOptions.some(([v])=>v===x.db.newLimit)?{newLimit:x.db.newLimit}:{}),deVoice:typeof x.db.deVoice==='string'?x.db.deVoice:'',marks,own,days,history,big:x.db.big===true,theme:x.db.theme==='dark'?'dark':'light',favs:Array.isArray(x.db.favs)?x.db.favs.filter(id=>ids.has(id)):[]}
 }
+// Seit Version 46: nur die eigenen Karten einer Sicherung übernehmen, ohne Verläufe, Markierungen und Lerntage.
+async function restoreWords(f){if(!f)return;try{let data=validate(JSON.parse(await f.text())),have=new Set(db.own.map(c=>c.id)),add=data.own.filter(c=>!have.has(c.id));if(!add.length)return toast('Alle eigenen Karten sind schon vorhanden.');if(confirm(add.length+(add.length===1?' eigene Karte':' eigene Karten')+' ohne Lernfortschritt übernehmen?')){db.own.push(...add);save();home();toast(add.length+(add.length===1?' Karte':' Karten')+' übernommen')}}catch{toast('Sicherung konnte nicht geladen werden.')}}
 async function restore(f){if(!f)return;try{let data=validate(JSON.parse(await f.text()));if(confirm('Den aktuellen Lernstand durch die Sicherung ersetzen?')){db=data;save();appearance();clearRounds();topic=filter=-1;home();toast('Sicherung geladen')}}catch{toast('Sicherung konnte nicht geladen werden.')}}
 
 // Separate selection keeps long calls and emergency examples out of daily practice.
