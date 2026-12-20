@@ -424,7 +424,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=40
+const releaseNumber=41
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
@@ -437,6 +437,7 @@ function settings(openKey=''){
  '</div><h2 class="groupHead">App</h2><div class="setList">'+
  group('look',5,'navy','Darstellung',(db.theme==='dark'?'Dunkel':'Hell')+' · '+(db.big?'große Schrift':'Standardschrift'),prefs())+
  group('data',14,'navy','Daten und Sicherung','Sicherung und Abgleich mit GitHub',cloudBox()+btn('Sicherung herunterladen','backup()','wide primary')+'<label class="file wide">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this.files[0])"></label></section>',!!remote||tabStale)+
+ (typeof offlinePanel==='function'?group('offline',offlineIcon,'navy','Offline-Modus',offlineShort(),offlinePanel()):'')+
  group('about',15,'navy','So lernst du · Über die App','Version '+releaseNumber,'<p>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst.</p><p>Unter „Üben“ wählst du oben den Bereich, zum Beispiel Check-in. Er gilt für alle Übungen darunter.</p><p>Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste.</p><p>Gate to English · Version '+releaseNumber+'</p>')+'</div></div>')
 }
 function backup(){

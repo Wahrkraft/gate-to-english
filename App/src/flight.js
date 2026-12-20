@@ -348,7 +348,7 @@ function stackView(){
  ${dueNow?btn('Nächste '+Math.min(10,dueNow)+' wiederholen',"runReview('due')",'textLink'):''}</section>`
 }
 // Der Abgleich-Hinweis erscheint auf der Startseite nur, wenn etwas zu tun ist.
-function cloudCalm(){return enabled&&/^(Synchronisiert|Lokal gespeichert|Änderungen ausstehend|Verbinde|Prüfe|GitHub-Stand übernommen)/.test(cloudText)}
+function cloudCalm(){return enabled&&/^(Synchronisiert|Lokal gespeichert|Änderungen ausstehend|Verbinde|Prüfe|GitHub-Stand übernommen|Offline)/.test(cloudText)}
 function practice(){
  const area=workplaceArea(),weak=reviews('weak').length
  page(1,[practice],heading('Üben')+areaBar('practice()')+(area?`<div class="areaInfo">${progressOf(topic)}</div>`:'')+

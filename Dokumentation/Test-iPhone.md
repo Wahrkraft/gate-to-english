@@ -12,3 +12,4 @@ Etwa 10 Minuten. Bitte bei jedem Punkt notieren: klappt / klappt nicht (mit kurz
 8. Home drücken, App schließen, wieder öffnen: Bietet die App „Fortsetzen“ an?
 9. Auf dem iPad oder Mac denselben Schlüssel eintragen. Erscheinen dort dieselben Lerntage unter „Fortschritt“?
 10. Zahnrad › Daten und Sicherung › „Automatische Sicherungen“: Wird eine Liste angezeigt?
+11. Offline-Modus (seit Version 41): App mit Internet öffnen, unter Zahnrad › Offline-Modus warten, bis „Bereit · auch ohne Internet“ steht. Dann Flugmodus an, App ganz schließen und vom Home-Bildschirm öffnen. Startet sie? Spielt „Anhören“ die KI-Stimme? Eine Karte bewerten, Flugmodus aus: Steht unter Daten und Sicherung kurz darauf „Synchronisiert“?
