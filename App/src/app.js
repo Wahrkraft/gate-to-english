@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replaceAll('&','&amp;').re
 const paths=['M3 10 12 3l9 7v11h-7v-7h-4v7H3z','M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15','M3 4h18v13H9l-6 4zM8 9h8m-8 4h5','M4 19v-5m5 5V9m6 10v-7m5 7V4','M10.4 2h3.2l.6 2.4 1.6.7 2.1-1.3 2.3 2.3-1.3 2.1.7 1.6 2.4.6v3.2l-2.4.6-.7 1.6 1.3 2.1-2.3 2.3-2.1-1.3-1.6.7-.6 2.4h-3.2l-.6-2.4-1.6-.7-2.1 1.3-2.3-2.3 1.3-2.1-.7-1.6-2.4-.6v-3.2l2.4-.6.7-1.6-1.3-2.1 2.3-2.3 2.1 1.3 1.6-.7zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0z','M3 10v5h5l11 5V4L8 10zM8 15l2 6H6l-2-6','M4 13v-2a8 8 0 0 1 16 0v7h-4v-6h4M4 12h4v6H4z','M8 4l12 8-12 8z','M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z']
 const ic=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
 const btn=(label,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>',tile=(icon,title,sub,fn)=>btn('<i>'+ic(icon)+'</i><span>'+title+'<small>'+sub+'</small></span>',fn,'tile')
-const defaults=()=>({history:{},marks:[],days:{},goal:5,rate:.83,voice:'',pause:5,own:[]})
+const defaults=()=>({history:{},marks:[],days:{},goal:5,rate:.83,voice:'ki:mix',pause:5,own:[]})
 let db=defaults(),storageOK=true
 
 const all=()=>[...cards,...db.own],get=id=>flightVariants.get(id)||all().find(c=>c.id===id),day=(d=learnDate())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
@@ -238,7 +238,7 @@ function start(m,t=-1){
  begin(p,m)
 }
 let tally=[0,0,0,0,0]
-function begin(p,m,seconds=null,plan=null){parkRound();tally=[0,0,0,0,0];shift=plan;replySeconds=seconds;coach=p[0]?.parts?0:2;part=0;queue=p;index=good=round=0;again=[];mode=m;auto=m==='audio';ask()}
+function begin(p,m,seconds=null,plan=null){parkRound();tally=[0,0,0,0,0];shift=plan;replySeconds=seconds;p=withIntro(p);introTime=0;coach=startCoach(p[0]);part=0;queue=p;index=good=round=0;again=[];mode=m;auto=m==='audio';ask()}
 function markButton(c){return btn(ic(9)+(db.marks.includes(c.id)?'Gemerkt':'Merken'),"toggleMark('"+c.id+"',this)",db.marks.includes(c.id)?'marked':'')}
 function toggleMark(id,b){
  db.marks=db.marks.includes(id)?db.marks.filter(x=>x!==id):[...db.marks,id];save();b.outerHTML=markButton(get(id))
@@ -254,10 +254,11 @@ function ask(sameCard=false){
  if(!sameCard){
   const limit=db.newLimit??5
   let skipped=false
-  while(current()?.planned&&limit&&(db.days[day()]?.newWords||0)>=limit&&!hasWordStudy(current().c)){queue.splice(index,1);skipped=true}
-  if(skipped){coach=current()?.parts?0:2;part=0}
+  while(current()?.planned&&limit&&newToday()>=limit&&isNewCard(current().c)){queue.splice(index,1);skipped=true}
+  if(skipped){coach=startCoach(current());part=0}
  }
  if(index>=queue.length){checkpoint(null);return finish()}
+ if(current().intro)return introCard()
  let {c,m}=current(),prompt={role:'Der Fluggast spricht. Antworte auf Englisch.',listen:'Was hast du verstanden?',audio:'Höre zu und nenne die Bedeutung.',pa:c.q,echo:'Sprich den Satz nach.',make:'Mache die Durchsage auf Englisch.',speak:'Wie sagst du das auf Englisch?',read:'Was heißt das auf Deutsch?'}[m]
  let text=['speak','make'].includes(m)?c.de:['read','echo'].includes(m)?c.en:''
  if(c.t===12)prompt=m==='listen'?['Welche Flugnummer hörst du?','Wie spät ist es?','Welche Buchstaben hörst du?'][c.drill]:['Nenne die Flugnummer auf Englisch.','Sage die Uhrzeit auf Englisch.','Buchstabiere auf Englisch.'][c.drill]
@@ -268,7 +269,8 @@ function ask(sameCard=false){
  focusPage();rememberCards();if(!['make','speak','read'].includes(m))replay()
 }
 function replay(slow=false){
- clearTimeout(timer);let {c,m}=current()
+ clearTimeout(timer);let {c,m,intro}=current()
+ if(intro)return say(c.en,'en',null,slow)
  if(replySeconds!==null&&!shown)$('#replyClock').textContent='Hör zuerst zu.'
  say(m==='role'?c.q:c.en,'en',()=>{if(replySeconds!==null)startClock();else if(auto&&shown)playTranslation();else if(auto&&!shown)timer=setTimeout(()=>reveal(true),db.pause*1000)},slow,null,shift?.level===2&&m==='role'?index%4:undefined)
 }
@@ -298,30 +300,35 @@ function reveal(automatic=false){
  if(coach===0&&current().m==='make'&&current().c.muc)return revealPart()
  clearTimeout(timer);serial++;stopSpeech();shown=true
  let {c,m}=current()
- $('#answer').innerHTML='<div class="answer">'+(m==='pa'?'<div class="paAnswer"><small>Antwort</small>'+esc(c.a)+'</div><div class="paText" lang="en">'+esc(c.en)+'</div><p>'+esc(c.de)+'</p>':m==='read'?'<div class="phrase" lang="de">'+esc(c.de)+'</div>':'<div class="phrase" lang="en">'+esc(c.en)+'</div>'+(m==='speak'?'':'<p>'+esc(c.de)+'</p>'))+'<div class="row roundRow">'+roundBtn(speaker31,'Anhören',"say(current().c.en)")+'<button type="button" class="round slow31" onclick="say(current().c.en,\'en\',null,true)">Langsam</button></div></div>'
+ // Seit Version 47: Bei langen Ansagen klappt die deutsche Vorlage nach dem Aufdecken ein, damit Lösung und Bewertung näher zusammenstehen.
+ const longCall=m==='make'&&c.muc
+ if(longCall&&$('#fullText'))$('#fullText').hidden=true
+ $('#answer').innerHTML='<div class="answer">'+(m==='pa'?'<div class="paAnswer"><small>Antwort</small>'+esc(c.a)+'</div><div class="paText" lang="en">'+esc(c.en)+'</div><p>'+esc(c.de)+'</p>':m==='read'?'<div class="phrase" lang="de">'+esc(c.de)+'</div>':'<div class="phrase'+(longCall?' longCall':'')+'" lang="en">'+esc(c.en)+'</div>'+(m==='speak'?'':longCall?'<details><summary>Deutsche Vorlage</summary><p>'+esc(c.de)+'</p></details>':'<p>'+esc(c.de)+'</p>'))+'<div class="row roundRow">'+roundBtn(speaker31,'Anhören',"say(current().c.en)")+'<button type="button" class="round slow31" onclick="say(current().c.en,\'en\',null,true)">Langsam</button></div></div>'
  showRating(m==='audio'?btn('Nur gehört · weiter','rate(3)','wide skip31'):'');if(m==='audio'){if(rec?.state!=='recording')playTranslation()}
  else if(['make','speak','role'].includes(m)&&rec?.state!=='recording')say(c.en)
 }
 function rate(r){
- if(!shown||!current())return
+ if(!shown||!current()||current().intro)return
  if(tally[r]!==undefined)tally[r]++
  if((coach===3||shift)&&rec?.state==='recording')return toast('Bitte Aufnahme zuerst beenden.')
  shown=false
  let {c,m}=current(),id=c.id+':'+m,h=weight(current()),now=Date.now(),d=db.days[day()]??={seconds:0,total:0,correct:0,passive:0,calls:0}
- d.seconds+=Math.max(1,Math.min(120,Math.round((now-opened)/1000)));d.total++;round++
+ d.seconds+=Math.max(1,Math.min(120,Math.round((now-opened)/1000)))+introTime;introTime=0;d.total++;round++
  if(r===3)d.passive++
  else{
  if(isWord(c)&&!hasWordStudy(c))d.newWords=(d.newWords||0)+1
+ else if(isPhrase(c)&&current().planned&&isNewCard(c))d.newPhrases=(d.newPhrases||0)+1
+ if(m==='listen'&&!h&&c.t!==12&&!isNewCard(c))d.newListen=(d.newListen||0)+1
  // Ältere Einträge (Mit Hilfe = 1, Sicher = 2) entsprechen Schwer und Gewusst; fsNext übernimmt ihre Stufe als Startwert.
  const {delay,...entry}=fsNext(h,r===4?4:r+1,now)
- db.history[id]=entry
+ db.history[id]=longCallStep(current())?{...entry,...nextCallStep(h,r,coach)}:entry
  if(['speak','role','echo','make'].includes(m)&&c.en.trim().includes(' ')&&!c.id.startsWith('w'))d.spoken=(d.spoken||0)+1; if(r===1||r===2||r===4){d.correct++;good++}if(c.t===10)d.calls++
  if(shift){
   shift.ratings.push(r)
   if(index===queue.length-1)d.shifts=(d.shifts||0)+1
  }else if(!r&&!again.includes(id)&&!again.includes(c.id)){again.push(id);queue.push(current())}
  }
- save();index++;coach=current()?.parts?0:2;part=0;ask()
+ save();index++;coach=startCoach(current());part=0;ask()
 }
 function finish(){
  auto=false
@@ -424,13 +431,13 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=46
+const releaseNumber=47
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+
  '<h2 class="groupHead">Lernen</h2><div class="setList">'+
  group('goal',20,'blue','Tagesziel',db.goal+' Minuten pro Lerntag','<label>Minuten pro Lerntag<input id="goal" type="number" min="1" max="240" value="'+db.goal+'" onchange="db.goal=Math.max(1,Math.min(240,Math.round(+this.value)||5));this.value=db.goal;save()"></label><small>Eine Orientierung für dich. Es gibt keine festen Termine.</small>')+
- group('limit',2,'blue','Neue Vokabeln pro Tag',(db.newLimit??5)+' pro Tag',limitPick())+
+ group('limit',2,'blue','Neue Wörter und Sätze pro Tag',(db.newLimit??5)?(db.newLimit??5)+' pro Tag':'Unbegrenzt',limitPick())+
  item('blue',19,'Tagestraining','Kategorien und Durchsagen','dailyMenu()')+'</div>'+
  '<h2 class="groupHead">Ton</h2><div class="setList">'+
  group('voice',7,'teal','Stimmen und Audio','Englisch, Deutsch · Denkpause '+db.pause+' s','<div id="speakers">'+voicePanel()+'</div><div id="deSpeakers">'+germanPanel()+hallPanel()+'</div>'+pick('Denkpause im Audiomodus','pause',[[3,'3 Sekunden'],[5,'5 Sekunden'],[8,'8 Sekunden'],[12,'12 Sekunden']],db.pause,'db.pause=+this.value;save()')+'<p class="hint">Bei Tonproblemen den Link direkt in Safari öffnen. Englische und deutsche Stimmen sowie die Lautstärke am Gerät prüfen.</p>')+
@@ -438,7 +445,7 @@ function settings(openKey=''){
  group('look',5,'navy','Darstellung',(db.theme==='dark'?'Dunkel':'Hell')+' · '+(db.big?'große Schrift':'Standardschrift'),prefs())+
  group('data',14,'navy','Daten und Sicherung','Sicherung und Abgleich mit GitHub',cloudBox()+btn('Sicherung herunterladen','backup()','wide primary')+'<label class="file wide">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this.files[0])"></label><label class="file wide">Nur Wortschatz übernehmen<input hidden type="file" accept=".json" onchange="restoreWords(this.files[0])"></label><p class="hint">Übernimmt aus einer Sicherung nur die eigenen Karten, ohne Lernfortschritt. Für einen neuen Zugang, der bei null beginnt.</p></section>',!!remote||tabStale)+
  (typeof offlinePanel==='function'?group('offline',offlineIcon,'navy','Offline-Modus',offlineShort(),offlinePanel()):'')+
- group('about',15,'navy','So lernst du · Über die App','Version '+releaseNumber,'<p>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst.</p><p>Unter „Üben“ wählst du oben den Bereich, zum Beispiel Check-in. Er gilt für alle Übungen darunter.</p><p>Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste.</p><p>Gate to English · Version '+releaseNumber+'</p>')+'</div></div>')
+ group('about',15,'navy','So lernst du · Über die App','Version '+releaseNumber,'<p>Sprich laut, bevor du die Lösung aufdeckst. Eine passende eigene Antwort zählt genauso. Fällige Übungen kommen zuerst. Neue Wörter und Sätze hörst und siehst du erst, dann fragt die App sie ab.</p><p>Unter „Üben“ wählst du oben den Bereich, zum Beispiel Check-in. Er gilt für alle Übungen darunter.</p><p>Mit „Home“ merkst du dir die aktuelle Aufgabe. Bis zu fünf Runden bleiben auf diesem Gerät. Eine sechste ersetzt die älteste.</p><p>Gate to English · Version '+releaseNumber+'</p>')+'</div></div>')
 }
 function backup(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({gate:1,db})],{type:'application/json'}));a.download='Gate-English-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -930,8 +937,12 @@ function fsNext(h,g,now){
 }
 const classic=x=>!!x&&!shift
 const isWord=c=>c.t===11||c.id.startsWith('w')
-const limitOptions=[[5,'5 Wörter'],[10,'10 Wörter'],[15,'15 Wörter'],[0,'Unbegrenzt']]
-const limitPick=()=>pick('Neue Vokabeln pro Tag','newLimit',limitOptions,db.newLimit??5,'db.newLimit=+this.value;save();wordSummary()')
+// Seit Version 47 zählen neue Sätze aus Tagesplan und Tagestraining zum selben Tageslimit wie neue Wörter.
+const isPhrase=c=>c.t<10&&!isWord(c)
+const isNewCard=c=>isWord(c)?!hasWordStudy(c):isPhrase(c)&&!hasWordStudy(c)&&!db.history[c.id+':role']
+const newToday=()=>{const d=db.days[day()];return (d?.newWords||0)+(d?.newPhrases||0)}
+const limitOptions=[[5,'5 pro Tag'],[10,'10 pro Tag'],[15,'15 pro Tag'],[0,'Unbegrenzt']]
+const limitPick=()=>pick('Neue Wörter und Sätze pro Tag','newLimit',limitOptions,db.newLimit??5,'db.newLimit=+this.value;save();wordSummary()')
 function intervals(){
  const now=Date.now(),h=weight(current())
  return '<p class="rateAsk">Wie gut wusstest du es? <button type="button" class="info31" aria-label="Erklärung zur Bewertung" aria-expanded="false" onclick="toggleRateHint(this)">i</button></p><div class="grades">'+['Nochmal','Schwer','Gewusst','Leicht'].map((l,i)=>{
@@ -944,7 +955,7 @@ function validPlan(x){
  ['off','whole','parts','random'].includes(x.calls)&&(x.topics.length||x.calls!=='off')
 }
 const dailyPrefs=()=>db.dailyPlan||{topics:[0,1,2,3,4,5,6,7,8,9,11],calls:'whole'}
-const dailyModes=[['off','Keine Durchsagen'],['whole','Gesamte Durchsage'],['parts','Satz für Satz'],['random','Zufälliger Wechsel']]
+const dailyModes=[['off','Keine Durchsagen'],['whole','Ganze Durchsage, schrittweise'],['parts','Satz für Satz'],['random','Zufälliger Wechsel']]
 function dailyMenu(){
  const plan=dailyPrefs()
  page(1,[dailyMenu],'<div class="study"><h1>Tagestraining</h1><h2>Kategorien</h2>'+
@@ -969,7 +980,7 @@ function randomOrder(xs){
 function rankedStudy(items,free=false){
  const groups=[[],[],[],[]],now=Date.now(),seen=new Set(),firsts=new Set()
  const recent=db.own.reduce((n,c)=>Math.max(n,c.imported||0),0)
- const left=(db.newLimit??5)===0?Infinity:Math.max(0,(db.newLimit??5)-(db.days[day()]?.newWords||0))
+ const left=(db.newLimit??5)===0?Infinity:Math.max(0,(db.newLimit??5)-newToday())
  for(const x of items){
   const h=weight(x)
   if(h&&dueOf(h)>now&&!free)continue
@@ -980,24 +991,33 @@ function rankedStudy(items,free=false){
  const list=[]
  for(const x of groups.map((g,i)=>i?randomOrder(g):g).flat()){
   if(seen.has(x.c.id))continue
-  if(!free&&!weight(x)&&isWord(x.c)&&!hasWordStudy(x.c)){
+  if(!free&&!weight(x)&&isNewCard(x.c)){
    if(firsts.size>=left)continue
    firsts.add(x.c.id)
   }
-  seen.add(x.c.id);list.push(!free&&isWord(x.c)?{...x,planned:true}:x)
+  seen.add(x.c.id);list.push(!free&&(isWord(x.c)||isPhrase(x.c))?{...x,planned:true}:x)
  }
  return list
 }
 function hasWordStudy(c){return ['speak','read','listen','echo'].some(m=>db.history[c.id+':'+m])}
 function dailyQueue(){
  const plan=dailyPrefs(),now=Date.now(),byId=new Map(all().map(c=>[c.id,c]))
- const items=['role','speak','listen'].flatMap(m=>pool(m,-1)).filter(x=>plan.topics.includes(x.c.t))
+ // Seit Version 47: Neues nur in einer Richtung und im Tageslimit, Höraufgaben erst, wenn das Sprechen sitzt.
+ const cardsOf=['role','speak','listen'].flatMap(m=>pool(m,-1)).filter(x=>plan.topics.includes(x.c.t))
+ const hear=new Set(listenNext().map(x=>x.c.id))
+ const items=cardsOf.filter(x=>weight(x)||(isNewCard(x.c)?x.m===(isWord(x.c)?'speak':'role'):x.m==='listen'&&hear.has(x.c.id)))
  for(const [key,h] of Object.entries(db.history)){
   const [id,m]=key.split(':'),c=byId.get(id)
   if(c&&dueOf(h)<=now&&((plan.topics.includes(c.t)&&['read','echo','audio'].includes(m))||
     (c.t===12&&plan.topics.includes(8)&&['listen','speak'].includes(m))))items.push({c,m})
  }
  const list=rankedStudy(items).slice(0,10)
+ // Ist wenig fällig, füllen geübte Karten die Runde auf: zuerst nicht heute geübte, die am ehesten vergessenen vorne.
+ const today=x=>+((weight(x)?.fs?.at||0)>=todayStart())
+ for(const x of randomOrder(cardsOf.filter(weight)).sort((a,b)=>today(a)-today(b)||recallOf(weight(a),now)-recallOf(weight(b),now))){
+  if(list.length>=10)break
+  if(!list.some(y=>y.c.id===x.c.id))list.push(x)
+ }
  if(plan.calls==='off')return list
  const count=list.length?1:plan.topics.length?1:10
  const calls=cards.filter(c=>c.t===10&&!emergency(c))
@@ -1044,8 +1064,8 @@ function wordMenu(){
  '<h2 class="small">Thema</h2>'+choice('Thema',topicList().filter(([i])=>i!==10).map(([i,t])=>[i,i<0?'Alle':t]),topic,'topic=#;wordMenu()','chips')+
  '<section id="wordSummary" class="wordSummary"></section>'+
  '<h2 class="groupHead">Sätze und Karten frei üben</h2><div class="list">'+playItem('blue',3,'Deutsch → Englisch','Alle Karten aus dem Thema',"start('speak',topic)")+playItem('blue',2,'Englisch → Deutsch','Alle Karten aus dem Thema',"start('read',topic)")+'</div>'+
- '<div class="list">'+item('navy',13,'CSV importieren','Eigene Vokabellisten übernehmen','csvMenu()')+item('navy',5,'Neue Vokabeln pro Tag · '+(db.newLimit??5),'In den Einstellungen ändern','settings()')+'</div>'+
- '<details class="info"><summary>Reihenfolge</summary><p>Fällige Karten zuerst, die am ehesten vergessenen vorne. Dann der letzte Import, danach ältere Vokabeln, jeweils in zufälliger Reihenfolge. Beide Richtungen teilen sich das Tageslimit.</p></details>')
+ '<div class="list">'+item('navy',13,'CSV importieren','Eigene Vokabellisten übernehmen','csvMenu()')+item('navy',5,'Neue Wörter und Sätze pro Tag · '+(db.newLimit??5),'In den Einstellungen ändern','settings()')+'</div>'+
+ '<details class="info"><summary>Reihenfolge</summary><p>Fällige Karten zuerst, die am ehesten vergessenen vorne. Dann der letzte Import, danach ältere Vokabeln, jeweils in zufälliger Reihenfolge. Neue Vokabeln werden erst vorgestellt, dann abgefragt. Beide Richtungen und neue Sätze teilen sich das Tageslimit.</p></details>')
  wordSummary()
 }
 

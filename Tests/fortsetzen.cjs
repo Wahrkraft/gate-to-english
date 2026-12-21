@@ -106,6 +106,7 @@ for(let n=16;n<=42;n++){
   if(m==='pa')r('mucGroup('+c.section+')')
   assert(nodes.main.innerHTML.includes(action))
   r(action)
+  if(m==='make'){assert(r("coach===(sentenceParts(current().c,'en').length>1?0:1)"));r('coachStep(2,0)')}
   assert(nodes.main.innerHTML.includes(m==='pa'?c.q:c.de))
   r('reveal()')
   assert(nodes['#answer'].innerHTML.includes(c.en))
@@ -138,9 +139,9 @@ r("db.history={'pa16:make':{level:3,last:1,due:1},'pa41:pa':{level:0,due:1}};hom
 assert(nodes.main.innerHTML.includes(r("reviews('due').filter(x=>!emergency(x.c)).length")+' fällig')&&!nodes.main.innerHTML.includes('im Tagestraining fällig'))
 r("reviewMenu('calls');runReview('calls')")
 assert(r("queue.length===1&&current().c.id==='pa16'"))
-r("reveal();rate(0);reveal();rate(0)")
+r("coach=2;reveal();rate(0);coach=2;reveal();rate(0)")
 assert(!nodes.main.innerHTML.includes('Well done'))
-r("runReview('weak');reveal();rate(2)")
+r("runReview('weak');coach=2;reveal();rate(2)")
 assert(r("reviews('weak').length===1&&reviews('weak')[0].c.id==='pa41'"))
 for(let g=0;g<3;g++)for(let m=0;m<2;m++){
  r('startDrill('+g+','+m+')')
@@ -273,13 +274,22 @@ assert.equal(reload()("hallLevel()"),0)
 console.log("Clarification sets, saved volume, progress and resume OK")
 
 
+// Version 47: Stimmenmix als Standard, alter Standard wechselt einmalig, eigene Wahl bleibt.
+data={};r=reload();assert.equal(r('db.voice'),'ki:mix')
+const oldDevice=voice=>({gateEnglish1:JSON.stringify({...JSON.parse(r('JSON.stringify(defaults())')),voice})})
+data=oldDevice('');r=reload();assert.equal(r('db.voice'),'ki:mix');assert.equal(JSON.parse(data.gateEnglish1).voice,'ki:mix')
+r("db.voice='';save()");r=reload();assert.equal(r('db.voice'),'')
+data=oldDevice('ki:2');r=reload();assert.equal(r('db.voice'),'ki:2')
+data={};r=reload()
+console.log('Voice mix as default OK')
+
 // v19. Real parser and scheduler, with a controlled clock and no live account.
 r=reload()
 r("db=defaults();home();dailyMenu()")
 assert(nodes.main.innerHTML.includes('Satz für Satz'))
 for(const calls of ['off','parts','whole','random']){
  r("db.dailyPlan={topics:[0,1],calls:'"+calls+"'};start('mix')")
- assert(r("queue.length===10&&queue.every(x=>[0,1,10].includes(x.c.t)&&!emergency(x.c))"))
+ assert(r("queue.filter(x=>!x.intro).length==="+(calls==='off'?5:6)+"&&queue.filter(x=>x.intro).length===5&&queue.every(x=>[0,1,10].includes(x.c.t)&&!emergency(x.c))"))
  assert.equal(r("queue.filter(x=>x.c.t===10).length"),calls==='off'?0:1)
  if(calls==='parts')assert(r("queue.some(x=>x.parts&&x.c.muc)"))
  if(calls==='whole')assert(r("queue.some(x=>x.m==='make'&&!x.parts)"))
@@ -303,7 +313,7 @@ assert(r("wordPlan('speak').length===6&&wordPlan('speak')[0].c.id===db.own[8].id
 r("db.newLimit=0")
 assert(r("wordPlan('speak').at(-1).c.imported===firstBatch"))
 assert(r("new Set(Array.from({length:25},()=>wordPlan('speak')[1].c.id)).size>1"))
-r("db.newLimit=5;wordMenu();$('#direction').value='speak';startWords(false);reveal()")
+r("db.newLimit=5;wordMenu();$('#direction').value='speak';startWords(false);while(current().intro)introNext();reveal()")
 for(const t of ['Nochmal','10 Min.','Schwer','Gewusst','Leicht'])assert(nodes['#rateBar'].innerHTML.includes(t))
 r("rate(2);const firstId=current().c.id;reveal();rate(0)")
 for(let i=0;i<4;i++)r("reveal();rate(4)")
@@ -326,10 +336,10 @@ console.log('Daily filters, CSV, FSRS, directions, cap, resume and backup passed
 
 r=reload()
 r("db=defaults();topic=-1;wordMenu();$('#direction').value='read';startWords(false);leaveRound()")
-assert(r("pending.items.every(row=>row[2]===2)"))
+assert(r("pending.items.length===10&&pending.items.slice(0,5).every(row=>row[2]===3)&&pending.items.slice(5).every(row=>row[2]===2)"))
 r("db.days[day()]={total:5,correct:4,newWords:5,calls:0,passive:0,seconds:10};resumeLast()")
 assert(r("pending===null&&queue.length===0"))
-r("db=defaults();topic=-1;wordMenu();$('#direction').value='read';startWords(false)")
+r("db=defaults();topic=-1;wordMenu();$('#direction').value='read';startWords(false);while(current().intro)introNext()")
 for(let i=0;i<5;i++)r("reveal();rate(2)")
 assert(!nodes.main.innerHTML.includes('ohne Hilfen'))
 assert(r("db.days[day()].newWords===5&&wordPlan('read').length===0&&wordPlan('speak').length===5"))

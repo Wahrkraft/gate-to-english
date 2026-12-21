@@ -39,35 +39,106 @@ function areaBar(redraw){
 }
 // Version 26: Startseite als Tagesplan mit drei Schritten und einem Hauptknopf.
 const todayStart=()=>{const d=learnDate();d.setHours(dayStartHour,0,0,0);return +d}
-// Version 43: Hören und Sprechen nutzt zwei verschiedene Kurzansagen. Gesprochen wird die Ansage, die am Vortag gehört wurde.
-const dayCalls=()=>cards.filter(c=>c.t===10&&!c.muc&&!emergency(c))
+// Version 43: Hören und Sprechen nutzt zwei verschiedene Durchsagen. Gesprochen wird die Ansage, die beim letzten Mal gehört wurde.
+// Seit Version 47 wechseln sich Tage mit Kurzansagen und Tage mit Münchner Durchsagen ab.
+const callDay=()=>Math.floor(Date.parse(day())/86400000)
+const mucDay=()=>callDay()%2===1
+const dayCalls=()=>cards.filter(c=>c.t===10&&!!c.muc===mucDay()&&!emergency(c))
 function callOfDay(back=0){
  const calls=dayCalls(),n=calls.length
- return calls[((Math.floor(Date.parse(day())/86400000)-back)%n+n)%n]
+ return calls[((Math.floor(callDay()/2)-back)%n+n)%n]
 }
 const callPair=()=>({listen:callOfDay(),speak:callOfDay(1)})
 const callDoneToday=()=>{const {listen,speak}=callPair();return [[listen,'pa'],[speak,'make']].some(([c,m])=>(db.history[c.id+':'+m]?.fs?.at||0)>=todayStart())}
+// Seit Version 47: Wörter und Sätze teilen sich das Tageslimit, etwa drei Wörter und zwei Sätze bei fünf neuen Karten.
+function freshItems(){
+ const limit=db.newLimit??5,size=limit?Math.min(10,Math.max(0,limit-newToday())):10
+ const open=(m,test)=>rankedStudy(pool(m,-1).filter(x=>test(x.c)&&isNewCard(x.c)))
+ const words=open('speak',isWord),phrases=open('role',isPhrase)
+ const share=limit?Math.max(0,Math.round(limit*.4)-(db.days[day()]?.newPhrases||0)):4
+ const w=words.slice(0,size-Math.min(share,size,phrases.length))
+ return [...w,...phrases.slice(0,size-w.length)]
+}
+// Was beim Sprechen sitzt (ab 7 Tagen Abstand), kommt auch als Höraufgabe dazu, höchstens eine pro Tag, damit die Wiederholungen überschaubar bleiben.
+function listenNext(){
+ const left=1-(db.days[day()]?.newListen||0)
+ if(left<=0)return []
+ return pool('listen',-1).filter(x=>{
+  const h=db.history[x.c.id+':speak']||db.history[x.c.id+':role']
+  return !weight(x)&&h?.level>=3&&h.last>=2
+ }).slice(0,left)
+}
+const planReviews=()=>[...reviews('due').filter(x=>!emergency(x.c)),...listenNext()]
+function startPlanReviews(){
+ const items=planReviews().slice(0,10)
+ if(items.length)begin(items,'mix');else home()
+}
+const countOf=(n,one,many)=>n+' '+(n===1?one:many)
 function dayPlan(){
- const due=reviews('due').filter(x=>!emergency(x.c))
- const fresh=rankedStudy(pool('speak',-1).filter(x=>isWord(x.c)&&!hasWordStudy(x.c))).slice(0,10)
- const newToday=db.days[day()]?.newWords||0
- const callDone=callDoneToday()
+ const due=planReviews(),fresh=freshItems(),learned=newToday()
+ const words=fresh.filter(x=>isWord(x.c)).length,phrases=fresh.length-words
+ const callDone=callDoneToday(),muc=mucDay()
  return [
-  {title:'Wiederholungen',done:!due.length,sub:due.length?due.length+' fällig · ca. '+Math.max(1,Math.round(due.length*.4))+' Min.':'Alles erledigt',go:"runReview('due')"},
-  {title:'Neue Wörter',done:!fresh.length,sub:fresh.length?fresh.length+(fresh.length===1?' Wort':' Wörter')+' · ca. '+Math.max(1,Math.round(fresh.length*.6))+' Min.':newToday?newToday+' neue Wörter gelernt':'Keine neuen Wörter offen',go:'startFreshWords()'},
-  {title:'Hören und sprechen',done:callDone,sub:callDone?'Durchsagen des Tages geschafft':'Eine Durchsage hören, eine ansagen · ca. 2 Min.',go:'startCallOfDay()'}
+  {title:'Wiederholungen',done:!due.length,sub:due.length?due.length+' fällig · ca. '+Math.max(1,Math.round(due.length*.4))+' Min.':'Alles erledigt',go:'startPlanReviews()'},
+  {title:'Neues lernen',done:!fresh.length,sub:fresh.length?[words?countOf(words,'Wort','Wörter'):'',phrases?countOf(phrases,'Satz','Sätze'):''].filter(Boolean).join(' und ')+' · ca. '+Math.max(1,Math.round(fresh.length*.8))+' Min.':learned?countOf(learned,'neue Karte','neue Karten')+' gelernt':'Nichts Neues offen',go:'startFreshWords()'},
+  {title:'Hören und sprechen',done:callDone,sub:callDone?'Durchsagen des Tages geschafft':muc?'München: eine Durchsage hören, eine ansagen · ca. 4 Min.':'Eine Durchsage hören, eine ansagen · ca. 2 Min.',go:'startCallOfDay()'}
  ]
 }
 function startFreshWords(){
- const items=rankedStudy(pool('speak',-1).filter(x=>isWord(x.c)&&!hasWordStudy(x.c))).slice(0,10)
- if(!items.length)return toast('Heute sind keine neuen Wörter mehr offen.')
- begin(items,'speak')
+ const items=freshItems()
+ if(!items.length)return toast('Heute ist nichts Neues mehr offen.')
+ begin(items,'mix')
 }
 function startCallOfDay(){
  let {listen,speak}=callPair()
  // Schon erledigt: weitere Runden ziehen zwei andere Ansagen, damit nicht dieselbe Durchsage wiederkommt.
  if(callDoneToday()){const rest=dayCalls().filter(c=>c!==listen&&c!==speak).sort(()=>Math.random()-.5);[listen,speak]=rest}
  begin([{c:listen,m:'pa'},{c:speak,m:'make'}],'mix')
+}
+// Version 47: Neue Karten werden erst gezeigt und vorgesprochen, danach abgefragt (in Gruppen von höchstens fünf).
+let introTime=0
+function withIntro(items){
+ const base=items.filter(x=>!x.intro),fresh=x=>x.planned&&isNewCard(x.c)
+ const news=base.filter(fresh),known=base.filter(x=>!fresh(x)),out=[]
+ if(!news.length)return base
+ for(let i=0;i<news.length;i+=5){
+  const part=news.slice(i,i+5)
+  out.push(...part.map(x=>({...x,intro:true})),...(i?[]:known),...part)
+ }
+ return out
+}
+function introCard(){
+ const {c}=current()
+ shown=false;auto=false;opened=Date.now()
+ page(1,null,`<div class="study lesson quiz31"><div class="line">${roundBack}<div class="lessonBar"><progress aria-label="Aktuelle Aufgabe" max="${queue.length}" value="${index+1}"></progress><b class="count" aria-label="Aufgabe ${index+1} von ${queue.length}">${index+1}/${queue.length}</b></div>${btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')}</div>
+ <div class="modeTitle">${modeHead(isWord(c)?'Neues Wort':'Neuer Satz',topics[c.t]||'Eigene Karte')}</div>
+ <section class="quizCard introCard"><div class="cue">Hör zu und sprich nach</div>${c.q&&!isWord(c)?`<p class="introQ">Fluggast: <span lang="en">„${esc(c.q)}“</span></p>`:''}
+ <div class="phrase" lang="en">${esc(c.en)}</div><p class="introDe" lang="de">${esc(c.de)}</p>
+ <div class="row roundRow">${roundBtn(speaker31,'Nochmal anhören','replay()')}<button type="button" class="round slow31" onclick="replay(true)">Langsam</button></div>
+ <button type="button" class="yellow wide" onclick="introNext()">Nachgesprochen · weiter</button></section>
+ <p class="hint center">Danach fragt dich die App ab.</p></div>`)
+ focusPage();rememberCards();replay()
+}
+function introNext(){
+ if(!current()?.intro)return
+ introTime+=Math.max(1,Math.min(120,Math.round((Date.now()-opened)/1000)))
+ index++;coach=startCoach(current());part=0;ask()
+}
+// Version 47: Lange Münchner Ansagen beginnen mit „Satz für Satz“. Nach zwei guten Bewertungen folgt die nächste Stufe
+// (Stichwörter, dann Frei sprechen), nach „Nochmal“ geht es eine Stufe zurück. Die Schicht bleibt beim freien Sprechen.
+const longCallStep=x=>!!x&&x.m==='make'&&!!x.c.muc&&!x.c.variable&&!shift
+function callStep(h){return Number.isInteger(h?.step)?Math.min(2,Math.max(0,h.step)):h&&h.level>=2&&h.last>=2?2:0}
+function startCoach(x){
+ if(x?.parts)return 0
+ if(!longCallStep(x))return 2
+ const s=callStep(weight(x))
+ return s===0&&sentenceParts(x.c,'en').length<2?1:s
+}
+function nextCallStep(h,r,used){
+ let step=callStep(h),wins=h?.wins||0
+ if(r===0)return {step:Math.max(0,step-1),wins:0}
+ if(r>=2&&(used===3?0:used)>=step)wins++
+ return wins>=2&&step<2?{step:step+1,wins:0}:{step,wins}
 }
 function ringSvg(value,max){
  const r=42,len=2*Math.PI*r,part=Math.min(1,max?value/max:0)
@@ -341,10 +412,10 @@ function home(){
  ${welcomeCard()}
  <section class="goalCard"><div class="ringBox">${ringSvg(m,db.goal)}<span><b>${m}</b><small>/ ${db.goal} Min.</small></span></div>
  <div class="goalText"><b>${mood}</b><small>${m>=db.goal?'Alles Weitere ist ein Bonus.':'Noch '+goalLeft+(goalLeft===1?' Minute':' Minuten')+' bis zum Tagesziel'}</small>${s?`<small class="streak">${ic(15)} ${s} ${s===1?'Tag':'Tage'} in Folge</small>`:''}</div></section>
- <h2 class="planHead">Dein Plan für heute</h2>
- <div class="plan" role="list">${steps.map((x,i)=>`<button role="listitem" class="step ${x.done?'done':i===next?'now':''}" onclick="${x.go}"><i>${x.done?ic(19):i+1}</i><span>${x.title}<small>${x.sub}</small></span></button>`).join('')}</div>
  ${main}
  ${open?`<div class="roundLinks">${btn('Von vorn','restartLast()','textLink')}${btn('Runde beenden','dropRound()','textLink')}</div>`:''}
+ <h2 class="planHead">Dein Plan für heute</h2>
+ <div class="plan" role="list">${steps.map((x,i)=>`<button role="listitem" class="step ${x.done?'done':i===next?'now':''}" onclick="${x.go}"><i>${x.done?ic(19):i+1}</i><span>${x.title}<small>${x.sub}</small></span></button>`).join('')}</div>
  ${others.length?'<details class="moreRounds"><summary>Weitere Runden fortsetzen · '+others.length+'</summary>'+others.map(p=>btn(roundTitle(p)+' · '+((p.index??p.i)+1)+' / '+p.items.length,'selectRound('+shelf.indexOf(p)+')','wide reviewItem')).join('')+'</details>':''}
  ${tripCard()}
  ${stackView()}
@@ -487,7 +558,7 @@ function checkpoint(p){
  try{if(p)localStorage.setItem(resumeKey,JSON.stringify(p));else localStorage.removeItem(resumeKey)}catch{}
 }
 function rememberCards(){
- checkpoint({type:'cards',mode,shift,replySeconds,index,round,good,again,coach,part,items:queue.map(({c,m,parts,planned})=>parts?[c.id,m,1]:planned?[c.id,m,2]:[c.id,m])})
+ checkpoint({type:'cards',mode,shift,replySeconds,index,round,good,again,coach,part,items:queue.map(({c,m,parts,planned,intro})=>parts?[c.id,m,1]:intro?[c.id,m,3]:planned?[c.id,m,2]:[c.id,m])})
 }
 function rememberSpeech(){
  let s=studio
@@ -516,6 +587,7 @@ function activeButton(){
  let p=pending,card=p.type==='cards'
  return '<div class="resume">'+tile(8,'Übung fortsetzen',roundTitle(p)+' · '+((card?p.index:p.i)+1)+' von '+p.items.length,'resumeLast()')+ '<details class="moreRound"><summary>Rundenoptionen</summary><div class="againRow">'+btn('Von vorn','restartLast()')+btn('Beenden','dropRound()')+'</div></details></div>'
 }
+const savedItem=([id,m,k])=>{const c=get(id);return {c,m,planned:(k===2||k===3)&&(isWord(c)||isPhrase(c)),parts:k===1&&m==='make'&&!!c.muc,...(k===3?{intro:true}:{})}}
 function restartLast(){
  let p=pending
  if(!validResume(p))return home()
@@ -527,14 +599,14 @@ function restartLast(){
  }
  checkpoint(null)
  const initial=p.items.slice(0,Math.max(1,p.items.length-p.again.length))
- begin(initial.map(([id,m,parts])=>({c:get(id),m,planned:parts===2&&isWord(get(id)),parts:parts===1&&m==='make'&&!!get(id).muc})),p.mode,savedSeconds(p),p.shift?{...p.shift,ratings:[]}:null)
+ begin(initial.map(savedItem),p.mode,savedSeconds(p),p.shift?{...p.shift,ratings:[]}:null)
 }
 function dropRound(){if(confirm('Runde beenden? Bisherige Ergebnisse bleiben erhalten.')){checkpoint(null);home()}}
 function resumeLast(){
  let p=pending
  if(!validResume(p))return home()
  if(p.type==='cards'){
- queue=p.items.map(([id,m,parts])=>({c:get(id),m,planned:parts===2&&isWord(get(id)),parts:parts===1&&m==='make'&&!!get(id).muc}));index=p.index;shift=p.shift||null;mode=p.mode;replySeconds=savedSeconds(p);coach=[0,1,3].includes(p.coach)&&current().c.muc&&current().m==='make'?p.coach:2;part=coach===0&&Number.isInteger(p.part)&&p.part>=0&&p.part<sentenceParts(current().c,'en').length?p.part:0;again=p.again;round=p.round;good=p.good;auto=mode==='audio';ask()
+ introTime=0;queue=p.items.map(savedItem);index=p.index;shift=p.shift||null;mode=p.mode;replySeconds=savedSeconds(p);coach=[0,1,3].includes(p.coach)&&current().c.muc&&current().m==='make'?p.coach:2;part=coach===0&&Number.isInteger(p.part)&&p.part>=0&&p.part<sentenceParts(current().c,'en').length?p.part:0;again=p.again;round=p.round;good=p.good;auto=mode==='audio';ask()
  }else{
  if(p.story)return startStory(p.story.area,p.story.person,p)
  let k=p.kind,group=(k==='dialog'?allDialogs:variations)[p.group]

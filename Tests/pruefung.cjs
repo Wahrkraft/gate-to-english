@@ -8,6 +8,8 @@ assert.equal(run("pool('role',-1).length"),144)
 for(let f of ['home','practice','library','settings','tutor','announcements','stats','understandMenu','echoMenu','talkMenu','drillMenu']){run(f+'()');for(let el of Object.values(nodes))for(let m of el.innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(m[1])}
 for(let m of run('Object.keys(titles)')){
  run("start('"+m+"')")
+ // Version 47: Das Tagestraining stellt fünf neue Karten vor und fragt sie danach ab, dazu eine Durchsage.
+ if(m==='mix'){assert(run("queue.length===11&&queue.filter(x=>x.intro).length===5&&queue.filter(x=>x.c.t===10).length===1"));continue}
  assert.equal(run("queue.length"),10)
  if(m==='role')assert.equal(spoke.at(-1).text,run('current().c.q'))
  if(m==='pa')assert.equal(spoke.at(-1).text,run('current().c.en'))
@@ -86,19 +88,59 @@ run("db.history={};db.days={};home()")
 assert.equal(run("dayPlan().length"),3)
 assert(run("dayPlan()[0].done&&!dayPlan()[1].done&&!dayPlan()[2].done"))
 assert(nodes.main.innerHTML.includes('Weiter mit Schritt 2'))
-run("startFreshWords()");assert(run("mode==='speak'&&queue.every(x=>x.c.id.startsWith('w')||x.c.t===11)"))
+run("startFreshWords()");// Version 47: drei Wörter und zwei Sätze, erst vorgestellt, dann abgefragt.
+assert(run("mode==='mix'&&queue.length===10&&queue.slice(0,5).every(x=>x.intro)&&queue.slice(5).every(x=>!x.intro&&x.planned)"))
+assert(run("queue.slice(5).filter(x=>isWord(x.c)&&x.m==='speak').length===3&&queue.slice(5).filter(x=>isPhrase(x.c)&&x.m==='role').length===2"))
+assert(nodes.main.innerHTML.includes('Nachgesprochen')&&nodes.main.innerHTML.includes(run("esc(current().c.en)"))&&spoke.at(-1).text===run('current().c.en'))
+run("rate(2)");assert(run("index===0&&round===0"))
+run("introNext();leaveRound();resumeLast()");assert(run("index===1&&current().intro===true"))
+run("for(let i=1;i<5;i++)introNext()");assert(run("!current().intro&&index===5"))
+run("leaveRound();restartLast()");assert(run("queue.length===10&&index===0"))
+run("for(let i=0;i<5;i++)introNext()")
+for(let i=0;i<5;i++)run("reveal();rate(2)")
+assert(run("db.days[day()].newWords===3&&db.days[day()].newPhrases===2&&newToday()===5&&dayPlan()[1].done&&wordPlan('speak').length===0"))
+// Ein höheres Limit öffnet weitere Karten, unbegrenzt bleibt möglich.
+run("db.newLimit=10");assert(run("freshItems().length===5&&freshItems().filter(x=>isPhrase(x.c)).length===2"));run("db.newLimit=0");assert(run("freshItems().length===10"));run("db.newLimit=undefined")
+// Tagestraining: nichts Neues über dem Limit, dafür Geübtes zum Auffüllen.
+run("start('mix')");assert(run("queue.every(x=>x.c.t===10||weight(x))&&queue.length===6"))
+// Was sicher sitzt, kommt höchstens einmal am Tag als Höraufgabe dazu.
+run("for(const c of cards.filter(isWord).slice(0,6))db.history[c.id+':speak']={level:3,last:2,due:Date.now()+9e8,fs:{s:9,d:5,at:Date.now()-9e8}}")
+assert(run("listenNext().length===1&&listenNext().every(x=>x.m==='listen')&&!dayPlan()[0].done"))
+run("startPlanReviews();reveal();rate(2)")
+assert(run("db.days[day()].newListen===1&&listenNext().length===0"))
+assert(run("validate(JSON.parse(JSON.stringify({gate:1,db}))).days[day()].newPhrases===2"))
+run("db.history={};db.days={}")
 run("leaveRound();checkpoint(null);startCallOfDay()");assert(run("queue.length===2&&queue[0].m==='pa'&&queue[1].m==='make'"))
 // Version 43: Hören und Ansagen nutzen zwei verschiedene Durchsagen; gesprochen wird die vom Vortag.
 assert(run("queue[0].c.id!==queue[1].c.id&&queue[0].c===callOfDay()&&queue[1].c===callOfDay(1)"))
-run("reveal();rate(0)");assert(run("queue.length===3&&queue[2].c===queue[0].c&&queue[2].m==='pa'"))
+run("reveal();rate(0);coach=2");assert(run("queue.length===3&&queue[2].c===queue[0].c&&queue[2].m==='pa'"))
 run("reveal();rate(0)");assert(run("queue.length===4&&queue[3].c===queue[1].c&&queue[3].m==='make'"))
-run("reveal();rate(2);reveal();rate(2);home()")
+run("reveal();rate(2);coach=2;reveal();rate(2);home()")
 assert(run("dayPlan()[2].done"))
 const firstPair=run("[callOfDay().id,callOfDay(1).id].join()")
 run("startCallOfDay()");assert(run("queue.length===2&&!['"+firstPair.split(',').join("','")+"'].includes(queue[0].c.id)&&!['"+firstPair.split(',').join("','")+"'].includes(queue[1].c.id)&&queue[0].c!==queue[1].c"))
 run("leaveRound();checkpoint(null)")
 run("db.history={};db.days={}")
+// Version 47: Kurzansagen und Münchner Durchsagen im täglichen Wechsel, ohne Notfälle, alle kommen dran.
+{const realNow=Date.now(),seen=new Set();run("var realDate=Date")
+ for(let i=0;i<50;i++){run("Date=class extends realDate{constructor(...a){a.length?super(...a):super("+(realNow+i*864e5)+")}}")
+  const a=JSON.parse(run("JSON.stringify([mucDay(),callOfDay().id,!!callOfDay().muc,!!callOfDay(1).muc,emergency(callOfDay()),callOfDay(1).id])"))
+  assert(a[0]===a[2]&&a[2]===a[3]&&!a[4]&&a[1]!==a[5]);seen.add(a[1])
+ }
+ assert.equal(seen.size,41)
+ run("Date=realDate")
+}
 console.log('Day plan with three steps OK')
+// Version 47: Lange Ansagen beginnen Satz für Satz und steigen nach je zwei guten Bewertungen auf.
+{const go=(want,r)=>{run("single('pa34','make')");assert.equal(run('coach'),want)
+  run("for(let i=0;coach===0&&i<sentenceParts(current().c,'en').length-1;i++){reveal();coachStep(0,part+1)}reveal();rate("+r+")")}
+ go(0,2);go(0,1);go(0,2);go(1,4);go(1,2);go(2,2);go(2,0)
+ assert(run("callStep(db.history['pa34:make'])===1"))
+ run("leaveRound();checkpoint(null);db.history['pa34:make']={level:5,last:2,due:1}");assert(run("startCoach({c:get('pa34'),m:'make'})===2&&startCoach({c:get('pa24'),m:'make'})===1&&startCoach({c:get('pa0'),m:'make'})===2"))
+ run("single('pa34','make');reveal()");assert(nodes['#answer'].innerHTML.includes('Deutsche Vorlage')&&nodes['#fullText'].hidden)
+ run("leaveRound();checkpoint(null);db.history={};db.days={}")
+}
+console.log('Step by step for long announcements OK')
 run("synth.getVoices=()=>[{lang:'en-GB',name:'UK',voiceURI:'uk'},{lang:'en-US',name:'Ava Premium',voiceURI:'ava'},{lang:'de-DE',name:'Deutsch',voiceURI:'de'}]; db.voice='';settings();sampleVoice()")
 assert.equal(spoke.at(-1).voice.voiceURI,'ava')
 assert(nodes.main.innerHTML.includes('Andere Stimme'))

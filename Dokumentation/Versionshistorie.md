@@ -2,7 +2,22 @@
 
 Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gate-to-english/ (Quellcode: Wahrkraft/gate-to-english). Bis Version 21 lief sie als ChatGPT Site mit der Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd.
 
-Stand 20.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+Stand 21.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+
+## Version 47 · Tagesplan mit Sätzen und Münchner Durchsagen · 21.12.2026
+
+- **Stimmenmix als Standard:** Neue Geräte starten mit den vier KI-Stimmen statt der Systemstimme. Geräte, auf denen noch der alte Standard „System · Automatisch“ steht, wechseln einmalig. Wer danach die Systemstimme wählt, behält sie (Gerät: `gate-voice-default`).
+- **„Neues lernen“ statt „Neue Wörter“:** Der zweite Tagesschritt bringt bei fünf neuen Karten pro Tag drei Wörter und zwei Sätze. Wörter und Sätze teilen sich das Tageslimit, auch im Tagestraining. Bisher kamen die 144 Sätze im Tagesplan nie vor.
+- **Münchner Durchsagen im Tagesplan:** „Hören und sprechen“ wechselt täglich zwischen Kurzansagen und den 25 Münchner Durchsagen ohne Notfälle. Angesagt wird weiter die Durchsage, die beim letzten Mal zu hören war.
+- **Erst zeigen, dann abfragen:** Neue Wörter und Sätze werden mit Ton und Übersetzung vorgestellt und nachgesprochen. Danach fragt die App sie in derselben Runde ab. Gilt für Tagesplan, Tagestraining und „Wörter lernen“.
+- **Höraufgaben:** Was beim Sprechen sitzt (Abstand ab 7 Tagen), kommt auch als Höraufgabe dazu, höchstens eine pro Tag.
+- **Tagestraining:** Ist wenig fällig, füllen bereits geübte Karten die Runde auf, die am ehesten vergessenen zuerst.
+- **Lange Ansagen Satz für Satz:** Münchner Ansagen beginnen mit „Satz für Satz“. Nach zwei guten Bewertungen folgen „Stichwörter“, dann „Frei sprechen“, nach „Nochmal“ geht es eine Stufe zurück. Ansagen aus einem Satz beginnen mit Stichwörtern. Die Stufe lässt sich weiter von Hand wählen. Die deutsche Vorlage ist nach dem Aufdecken eingeklappt. „Meine Schicht“ und „Wechselnde Flugdaten“ bleiben unverändert.
+- **Hauptknopf über dem Tagesplan:** Er steht direkt unter dem Tagesziel und ist auch mit Willkommensbotschaft ohne Scrollen sichtbar. Auf niedrigen Bildschirmen sind Botschaft und Tagesziel etwas kompakter.
+- Von Jochen nach der Analyse von Version 46 beauftragt. Inhalte und Kartenkennungen unverändert. Lernstand und Sicherungen bleiben kompatibel; neu sind die optionalen Felder `newPhrases` und `newListen` je Lerntag sowie `step` und `wins` bei langen Ansagen.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden; neue Tests für Vorstellung, gemeinsames Limit, Wechsel der Durchsagen, Stufen und Stimmenstandard; bestehende Tests an den neuen Ablauf angepasst). Browserprüfung (Chrome) in 320, 375, 402, 820 und 1366 Pixeln Breite, hell und dunkel: kein waagerechtes Scrollen, keine Skriptfehler, KI-Clips werden geladen. Der Hauptknopf war in je 150 zufälligen Botschaften ab 375 × 667 Pixeln immer frei sichtbar, bei 320 × 568 nicht immer.
+- Simulation mit täglichem Üben: Nach 60 Tagen sind alle 64 Wörter, 144 Sätze und 41 Durchsagen eingeführt, im Schnitt etwa 45 Aufgaben pro Tag.
+- Offen bleiben Bedienung und Ton auf einem echten iPhone.
 
 ## Version 46 · Eigener Zugang für Na · 20.12.2026
 

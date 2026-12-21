@@ -69,6 +69,13 @@ function loadDevice(){
    if(enabled&&!text&&old){let resume=localStorage.getItem('gate-resume-2');if(resume)localStorage.setItem(resumeKey,resume)}
   }
  }catch{storageOK=false;if(text)tabStale=true}
+ // Seit Version 47 ist der Stimmenmix Standard. Geräte mit dem alten Standard „System“ wechseln einmalig, danach gilt die eigene Wahl.
+ try{
+  if(!tabStale&&!localStorage.getItem('gate-voice-default')){
+   localStorage.setItem('gate-voice-default','1')
+   if(db.voice===''){db.voice='ki:mix';if(localReady)persistCloud()}
+  }
+ }catch{}
 }
 function changedCloud(){
  dirty=true;gen++;persistCloud()
