@@ -173,6 +173,33 @@ for(let k of ['dialog','variation'])for(let i=0;i<8;i++){
 }
 assert.equal(run("studioDay().practice.dialog"),32)
 assert.equal(run("studioDay().practice.variation"),40)
+// Version 48: Aufnehmen und Shadowing nur mit ganzen Sätzen, zuletzt „Nochmal“, dann „Schwer“ zuerst.
+{
+ const keep=run('JSON.stringify(db)')
+ run(`studioTopic=-1;db.history={};db.own=[
+  {id:'u1',t:11,en:'meal voucher',de:'a'},{id:'u2',t:11,en:'Follow me, please.',de:'b'},{id:'u3',t:11,en:'We are ready to board',de:'c'},{id:'u4',t:11,en:'Sorry!',de:'d'}]`)
+ assert.equal(run('studioCards().length'),146)
+ assert(run("studioCards().every(c=>!c.id.startsWith('w')&&c.t!==10&&c.t!==12&&c.id!=='u1'&&c.id!=='u4')"))
+ run(`for(const [k,g] of [['0-1:role',2],['0-2:speak',1],['1-3:listen',2],['2-4:role',3],['w0-1:speak',1],['1-5:role',1],['1-5:listen',2],['pa1:make',1]])db.history[k]=fsNext(null,g,Date.now())`)
+ for(const kind of ['record','shadow'])for(let n=0;n<20;n++){
+  run("studioStart('"+kind+"')")
+  const ids=run('studio.ids.map(c=>c.id).join()').split(',')
+  assert.equal(new Set(ids).size,10)
+  assert.equal(ids.slice(0,2).sort().join(),'0-2,1-5')
+  assert.equal(ids.slice(2,4).sort().join(),'0-1,1-3')
+ }
+ // Bereich gilt weiter, danach gut bewertete Sätze rücken nicht mehr vor, Durchsagen bleiben wählbar.
+ run("studioTopic=1;studioStart('record')")
+ assert.equal(run('studio.ids.slice(0,2).map(c=>c.id).join()'),'1-5,1-3')
+ assert(run('studio.ids.every(c=>c.t===1)'))
+ run("db.history['1-5:role']=fsNext(db.history['1-5:role'],3,Date.now());delete db.history['1-5:listen'];studioStart('record')")
+ assert.equal(run('studio.ids[0].id'),'1-3')
+ run("studioTopic=10;studioStart('shadow')");assert.equal(run('studio.ids[0].id'),'pa1')
+ // Nur einzelne Wörter: verständlicher Hinweis statt leerer Runde.
+ run("closeStudio();db.own=db.own.slice(0,1);studioTopic=11;studioStart('record')")
+ assert.equal(run('studio'),null)
+ run("closeStudio();studioTopic=-1;db="+keep+";checkpoint(null)")
+}
 run("db.rate=.65;studioStart('shadow',[cards[0],cards[1]]);toggleShadow();toggleShadow()")
 assert.equal(spoke.at(-1).rate,.9)
 for(let j=0;j<4;j++){

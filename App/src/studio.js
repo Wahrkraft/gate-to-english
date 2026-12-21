@@ -51,8 +51,8 @@ function endTime(){
 }
 function studioDay(){return db.days[day()]??={seconds:0,total:0,correct:0,passive:0,calls:0}}
 function studioStart(kind,items,resume,story=null){
- let ids=items||studioCards().map(c=>({c,r:Math.random()})).sort((a,b)=>a.r-b.r).slice(0,10).map(i=>i.c)
- if(!ids.length)return toast('Bitte wähle ein anderes Thema.')
+ let ids=items||studioPick()
+ if(!ids.length)return toast('Hier gibt es noch keine ganzen Sätze. Bitte wähle ein anderes Thema.')
  if(!resume)parkRound()
  auto=false
  page(1,null,kind==='record'?recordFrame():`<div class="study"><div class="line">${roundBack}<h2>${kind==="dialog"?"Rollenspiel":studioNames[kind]}</h2><button class="homeExit" onclick="leaveRound()">${ic(0)}<span class="vh">Home</span></button></div><div id="workout"></div></div>`)
@@ -232,7 +232,23 @@ function shadowPlay(){
 }
 const studioNames={record:'Aufnehmen und vergleichen',shadow:'Shadowing',variation:'Sätze verändern',dialog:'Dialogtraining'}
 let studioTopic=-1
-function studioCards(){return all().filter(c=>!emergency(c)&&(studioTopic<0?c.t!==10&&c.t!==12:c.t===studioTopic))}
+function studioCards(){return all().filter(c=>!emergency(c)&&isSentence(c)&&(studioTopic<0?c.t!==10&&c.t!==12:c.t===studioTopic))}
+// Seit Version 48: Aufnehmen und Shadowing nutzen nur ganze Sätze. Eigene Karten zählen mit Satzzeichen am Ende oder ab vier Wörtern.
+function isSentence(c){
+ if(c.t!==11)return !isWord(c)
+ const text=c.en.trim(),count=text.split(/\s+/).length
+ return count>3||count>1&&/[.!?]["”’)]*$/.test(text)
+}
+// Zuletzt mit „Nochmal“ bewertete Sätze zuerst, dann „Schwer“, danach die übrigen. Innerhalb der Gruppen zufällig.
+function studioPick(){
+ const rank=new Map()
+ for(const {c,m} of reviews('weak')){
+  const r=weight({c,m}).last===1?1:0
+  rank.set(c.id,Math.min(r,rank.get(c.id)??r))
+ }
+ const of=c=>rank.get(c.id)??2
+ return randomOrder(studioCards()).sort((a,b)=>of(a)-of(b)).slice(0,10)
+}
 function openSet(k,i){
  let group=(k==='dialog'?allDialogs:variations)[i]
  studioStart(k,group.at(-1).map(row=>({row,group,en:k==='dialog'?row[0]:group[1]})))

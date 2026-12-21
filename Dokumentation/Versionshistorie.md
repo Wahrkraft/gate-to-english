@@ -4,6 +4,15 @@ Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gat
 
 Stand 21.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
 
+## Version 48 · Gezielter nachsprechen · 21.12.2026
+
+- **Nur ganze Sätze:** „Aufnehmen und vergleichen“ und „Shadowing“ üben keine einzelnen Wörter mehr. Eigene Karten zählen als Satz, wenn sie mit einem Satzzeichen enden (ab zwei Wörtern) oder mindestens vier Wörter haben.
+- **Schwieriges zuerst:** Sätze, deren letzte Bewertung in einer Richtung „Nochmal“ war, stehen am Anfang der Runde, danach kommen die mit „Schwer“. Den Rest füllen zufällige Sätze auf, insgesamt zehn. Vorher war die Auswahl ganz zufällig.
+- Der gewählte Bereich gilt weiter. Aufnehmen und Shadowing ändern Bewertungen und Wiederholungstermine nicht, ein schwieriger Satz bleibt also vorn, bis er in einer anderen Übung besser bewertet wird.
+- „Einmal“ (Kurz nachsprechen) ist unverändert. Inhalte, Kartenkennungen, Lernstand und Sicherungen unverändert.
+- Von Jochen beauftragt (Vorschlag 6 aus der Analyse von Version 46).
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden, neuer Test für Auswahl und Reihenfolge) und im Browser (Chrome) in 320, 375, 402, 820 und 1366 Pixeln Breite: Startknopf sichtbar, Aufnahme mit simuliertem Mikrofon, kein waagerechtes Scrollen, keine Skriptfehler. Offen bleibt ein echtes iPhone.
+
 ## Version 47 · Tagesplan mit Sätzen und Münchner Durchsagen · 21.12.2026
 
 - **Stimmenmix als Standard:** Neue Geräte starten mit den vier KI-Stimmen statt der Systemstimme. Geräte, auf denen noch der alte Standard „System · Automatisch“ steht, wechseln einmalig. Wer danach die Systemstimme wählt, behält sie (Gerät: `gate-voice-default`).

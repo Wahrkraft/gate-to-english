@@ -67,6 +67,10 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 
 - [x] Kompakte Karten mit eigener Übersetzungszeile, kontrastreiche Bewertungen, gefestigte Wörter und Vorschau auf Wiederholungen im Flugbuch.
 
+## Erledigt in Version 48
+
+- [x] Aufnehmen und Shadowing nur mit ganzen Sätzen, schwierige zuerst.
+
 ## Erledigt in Version 47
 
 - [x] Sätze und Münchner Durchsagen im Tagesplan, neue Karten erst vorstellen, lange Ansagen Satz für Satz, Stimmenmix als Standard, Hauptknopf über dem Tagesplan.

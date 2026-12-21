@@ -480,8 +480,9 @@ function understandMenu(){
  `<p class="lead">${listenMode==='audio'?'Audiomodus: Englisch, Denkpause, Deutsch. Läuft von allein weiter, gut unterwegs mit Kopfhörern.':'Du hörst einen Satz und sagst laut, was er bedeutet. Danach deckst du die Lösung auf und bewertest dich.'}</p>`+
  btn(ic(8)+'Runde starten',"start(listenMode,topic)",'yellow wide dock'))
 }
+const hardFirst='Nur ganze Sätze, schwierige zuerst.'
 function echoMenu(){
- const info={echo:'Einmal hören, laut nachsprechen und selbst bewerten.',record:'Vorbild hören, eigene Stimme aufnehmen und vergleichen. Das Mikrofon startet erst bei „Aufnehmen“.',shadow:'Fünf Phasen: zuhören, zweimal nachsprechen, mitsprechen und zuletzt ohne Text. Fast normales Tempo zum Einstieg, danach normal.'}
+ const info={echo:'Einmal hören, laut nachsprechen und selbst bewerten.',record:'Vorbild hören, eigene Stimme aufnehmen und vergleichen. '+hardFirst+' Das Mikrofon startet erst bei „Aufnehmen“.',shadow:'Fünf Phasen: zuhören, zweimal nachsprechen, mitsprechen und zuletzt ohne Text. Fast normales Tempo zum Einstieg, danach normal. '+hardFirst}
  page(1,[echoMenu],heading('Nachsprechen')+areaBar('echoMenu()')+
  choice('Stufe',[['echo','Einmal'],['record','Mit Aufnahme'],['shadow','Shadowing']],echoMode,"echoMode=#;echoMenu()")+
  `<p class="lead">${info[echoMode]}</p>`+
@@ -524,11 +525,11 @@ function studioMenu(){
 function showStudioMenu(){
  page(1,[showStudioMenu],heading('Sprechtraining')+topicPicker()+`<div class="quick">${tile(11,'Aufnehmen','Stimme vergleichen',"setup('record')")}${tile(1,'Shadowing','Fünf Phasen',"setup('shadow')")}${tile(12,'Sätze verändern','5 Varianten je Satz',"sets('variation')")}</div>
  ${tile(7,'Kurz nachsprechen','Einmal hören und selbst bewerten',"start('echo',topic)")}
- <details><summary>So funktioniert das Sprechtraining</summary><p>Beim Vergleich hörst du Vorbild, eigene Aufnahme und nochmals das Vorbild. Beim Shadowing sprichst du in fünf Phasen zunehmend selbstständig.</p>Deine Sprechzeit zählt ab der ersten abgeschlossenen Aufgabe. Die Wiederholungstermine bleiben unverändert.</details>`)
+ <details><summary>So funktioniert das Sprechtraining</summary><p>Beim Vergleich hörst du Vorbild, eigene Aufnahme und nochmals das Vorbild. Beim Shadowing sprichst du in fünf Phasen zunehmend selbstständig. Beide nutzen nur ganze Sätze. Sätze, die du zuletzt mit „Nochmal“ oder „Schwer“ bewertet hast, kommen zuerst.</p>Deine Sprechzeit zählt ab der ersten abgeschlossenen Aufgabe. Die Wiederholungstermine bleiben unverändert.</details>`)
 }
 function setup(kind,selected=topic){
  studioTopic=selected
- page(1,[setup,kind],heading(kind==='shadow'?'Shadowing':'Aufnehmen')+pick('Thema','st',topicList().map(([i,t])=>[i,i===-1?'Alle Themen außer Durchsagen':t]),studioTopic,'studioTopic=+this.value')+`<p>${kind==='shadow'?'Hör zu, sprich zweimal nach, sprich mit und versuche es zuletzt ohne Text.':'Höre das Vorbild und nimm deine Stimme auf. Das Mikrofon wird erst bei „Aufnehmen“ aktiviert.'}</p>${btn('Runde starten',"studioStart('"+kind+"')",'yellow wide')}`)
+ page(1,[setup,kind],heading(kind==='shadow'?'Shadowing':'Aufnehmen')+pick('Thema','st',topicList().map(([i,t])=>[i,i===-1?'Alle Themen außer Durchsagen':t]),studioTopic,'studioTopic=+this.value')+`<p>${kind==='shadow'?'Hör zu, sprich zweimal nach, sprich mit und versuche es zuletzt ohne Text. '+hardFirst:'Höre das Vorbild und nimm deine Stimme auf. '+hardFirst+' Das Mikrofon wird erst bei „Aufnehmen“ aktiviert.'}</p>${btn('Runde starten',"studioStart('"+kind+"')",'yellow wide')}`)
 }
 function sets(k){
  page(1,[sets,k],heading(k==='dialog'?'Rollenspiele':'Sätze verändern')+(k==='dialog'?tile(3,'Gespräche mit Rückfragen','Du bestimmst den Verlauf','storyMenu()'):'')+`<p>${k==='dialog'?'Du arbeitest am Flughafen. Hör zu und antworte dem Fluggast laut auf Englisch.':'Formuliere fünf Varianten eines Satzes und vergleiche deine Antworten mit dem Beispiel.'}</p><div class="groups">${(k==='dialog'?dialogues:variations).map(([name],i)=>tile(k==='dialog'?3:1,name.split(' · ')[1],topics8[i],"openSet('"+k+"',"+i+")")).join('')}</div>`)
