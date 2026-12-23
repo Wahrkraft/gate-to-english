@@ -39,7 +39,7 @@ function areaBar(redraw){
 }
 // Version 26: Startseite als Tagesplan mit drei Schritten und einem Hauptknopf.
 const todayStart=()=>{const d=learnDate();d.setHours(dayStartHour,0,0,0);return +d}
-// Version 43: Hören und Sprechen nutzt zwei verschiedene Durchsagen. Gesprochen wird die Ansage, die beim letzten Mal gehört wurde.
+// Version 43: Hören und Sprechen nutzt zwei verschiedene Durchsagen. Gesprochen wird die Ansage, die beim letzten Mal gehört wurde (nach Pausen: callPair).
 // Seit Version 47 wechseln sich Tage mit Kurzansagen und Tage mit Münchner Durchsagen ab.
 const callDay=()=>Math.floor(Date.parse(day())/86400000)
 const mucDay=()=>callDay()%2===1
@@ -48,8 +48,27 @@ function callOfDay(back=0){
  const calls=dayCalls(),n=calls.length
  return calls[((Math.floor(callDay()/2)-back)%n+n)%n]
 }
-const callPair=()=>({listen:callOfDay(),speak:callOfDay(1)})
-const callDoneToday=()=>{const {listen,speak}=callPair();return [[listen,'pa'],[speak,'make']].some(([c,m])=>(db.history[c.id+':'+m]?.fs?.at||0)>=todayStart())}
+// Seit Version 49: Zeitpunkt der letzten Hörbewertung vor dem heutigen Lerntag. Heutiges Üben ändert ihn nicht,
+// deshalb bleibt das Paar den ganzen Lerntag gleich, auch nach dem Neuladen und auf einem zweiten Gerät.
+const heardBefore=h=>{const at=h?.fs?.at||0;return at&&at<todayStart()?at:h?.before||0}
+// Seit Version 49: Gesprochen wird die letzte Tagesansage derselben Gruppe, die an ihrem Termin oder danach gehört wurde.
+// Fehlt sie, die zuletzt gehörte Ansage der Gruppe. Ohne Hörverlauf bleibt es beim Vorgänger, der dann erst vorgestellt wird.
+function callPair(){
+ const listen=callOfDay(),calls=dayCalls(),heard=c=>heardBefore(db.history[c.id+':pa'])
+ for(let back=1;back<calls.length;back++){
+  const c=callOfDay(back),at=heard(c)
+  if(at&&learnDay(at)>=learnDay()-2*back)return {listen,speak:c}
+ }
+ const last=calls.filter(c=>c!==listen&&heard(c)).sort((a,b)=>heard(b)-heard(a))[0]
+ return {listen,speak:last||callOfDay(1)}
+}
+// Seit Version 49 zählt der Schritt erst, wenn beide Aufgaben des Paars heute bewertet sind. Liefert die offenen Aufgaben.
+function openCalls(){
+ const {listen,speak}=callPair()
+ return [{c:listen,m:'pa'},{c:speak,m:'make'}].filter(({c,m})=>!((db.history[c.id+':'+m]?.fs?.at||0)>=todayStart()))
+}
+// Noch nie gehörte Ansagen werden vor dem Sprechen vorgestellt.
+const withHearing=items=>items.flatMap(x=>x.m==='make'&&!db.history[x.c.id+':pa']?[{...x,intro:true},x]:[x])
 // Seit Version 47: Wörter und Sätze teilen sich das Tageslimit, etwa drei Wörter und zwei Sätze bei fünf neuen Karten.
 function freshItems(){
  const limit=db.newLimit??5,size=limit?Math.min(10,Math.max(0,limit-newToday())):10
@@ -77,11 +96,11 @@ const countOf=(n,one,many)=>n+' '+(n===1?one:many)
 function dayPlan(){
  const due=planReviews(),fresh=freshItems(),learned=newToday()
  const words=fresh.filter(x=>isWord(x.c)).length,phrases=fresh.length-words
- const callDone=callDoneToday(),muc=mucDay()
+ const calls=openCalls(),callDone=!calls.length,muc=mucDay()
  return [
   {title:'Wiederholungen',done:!due.length,sub:due.length?due.length+' fällig · ca. '+Math.max(1,Math.round(due.length*.4))+' Min.':'Alles erledigt',go:'startPlanReviews()'},
   {title:'Neues lernen',done:!fresh.length,sub:fresh.length?[words?countOf(words,'Wort','Wörter'):'',phrases?countOf(phrases,'Satz','Sätze'):''].filter(Boolean).join(' und ')+' · ca. '+Math.max(1,Math.round(fresh.length*.8))+' Min.':learned?countOf(learned,'neue Karte','neue Karten')+' gelernt':'Nichts Neues offen',go:'startFreshWords()'},
-  {title:'Hören und sprechen',done:callDone,sub:callDone?'Durchsagen des Tages geschafft':muc?'München: eine Durchsage hören, eine ansagen · ca. 4 Min.':'Eine Durchsage hören, eine ansagen · ca. 2 Min.',go:'startCallOfDay()'}
+  {title:'Hören und sprechen',done:callDone,sub:callDone?'Durchsagen des Tages geschafft':calls.length===1?'1 von 2 erledigt · noch eine Durchsage '+(calls[0].m==='pa'?'hören':'ansagen'):muc?'München: eine Durchsage hören, eine ansagen · ca. 4 Min.':'Eine Durchsage hören, eine ansagen · ca. 2 Min.',go:'startCallOfDay()'}
  ]
 }
 function startFreshWords(){
@@ -90,15 +109,25 @@ function startFreshWords(){
  begin(items,'mix')
 }
 function startCallOfDay(){
- let {listen,speak}=callPair()
+ const {listen,speak}=callPair(),open=openCalls()
  // Schon erledigt: weitere Runden ziehen zwei andere Ansagen, damit nicht dieselbe Durchsage wiederkommt.
- if(callDoneToday()){const rest=dayCalls().filter(c=>c!==listen&&c!==speak).sort(()=>Math.random()-.5);[listen,speak]=rest}
- begin([{c:listen,m:'pa'},{c:speak,m:'make'}],'mix')
+ if(!open.length){
+  const rest=dayCalls().filter(c=>c!==listen&&c!==speak).sort(()=>Math.random()-.5)
+  return begin(withHearing([{c:rest[0],m:'pa'},{c:rest[1],m:'make'}]),'mix')
+ }
+ // Seit Version 49: Eine angefangene Runde mit diesen Durchsagen geht weiter, sonst startet nur der offene Teil.
+ const key=(id,m)=>id+':'+m,pair=[key(listen.id,'pa'),key(speak.id,'make')]
+ const same=p=>validResume(p)&&p.type==='cards'&&p.mode==='mix'&&!p.shift&&p.items.every(([id,m])=>pair.includes(key(id,m)))&&
+  open.every(x=>p.items.slice(p.index).some(([id,m])=>key(id,m)===key(x.c.id,x.m)))
+ if(same(pending))return resumeLast()
+ const parked=shelf.findIndex(same)
+ if(parked>=0)return selectRound(parked)
+ begin(withHearing(open),'mix')
 }
 // Version 47: Neue Karten werden erst gezeigt und vorgesprochen, danach abgefragt (in Gruppen von höchstens fünf).
 let introTime=0
 function withIntro(items){
- const base=items.filter(x=>!x.intro),fresh=x=>x.planned&&isNewCard(x.c)
+ const base=items.filter(x=>!x.intro||x.c.t===10),fresh=x=>x.planned&&isNewCard(x.c)
  const news=base.filter(fresh),known=base.filter(x=>!fresh(x)),out=[]
  if(!news.length)return base
  for(let i=0;i<news.length;i+=5){
@@ -108,15 +137,15 @@ function withIntro(items){
  return out
 }
 function introCard(){
- const {c}=current()
+ const {c}=current(),call=c.t===10
  shown=false;auto=false;opened=Date.now()
  page(1,null,`<div class="study lesson quiz31"><div class="line">${roundBack}<div class="lessonBar"><progress aria-label="Aktuelle Aufgabe" max="${queue.length}" value="${index+1}"></progress><b class="count" aria-label="Aufgabe ${index+1} von ${queue.length}">${index+1}/${queue.length}</b></div>${btn(ic(0)+'<span class="vh">Home</span>','leaveRound()','homeExit')}</div>
- <div class="modeTitle">${modeHead(isWord(c)?'Neues Wort':'Neuer Satz',topics[c.t]||'Eigene Karte')}</div>
- <section class="quizCard introCard"><div class="cue">Hör zu und sprich nach</div>${c.q&&!isWord(c)?`<p class="introQ">Fluggast: <span lang="en">„${esc(c.q)}“</span></p>`:''}
- <div class="phrase" lang="en">${esc(c.en)}</div><p class="introDe" lang="de">${esc(c.de)}</p>
+ <div class="modeTitle">${modeHead(call?'Neue Durchsage':isWord(c)?'Neues Wort':'Neuer Satz',topics[c.t]||'Eigene Karte')}</div>
+ <section class="quizCard introCard"><div class="cue">Hör zu und sprich nach</div>${c.q&&!isWord(c)&&!call?`<p class="introQ">Fluggast: <span lang="en">„${esc(c.q)}“</span></p>`:''}
+ <div class="phrase${call&&c.muc?' longCall':''}" lang="en">${esc(c.en)}</div><p class="introDe" lang="de">${esc(c.de)}</p>
  <div class="row roundRow">${roundBtn(speaker31,'Nochmal anhören','replay()')}<button type="button" class="round slow31" onclick="replay(true)">Langsam</button></div>
  <button type="button" class="yellow wide" onclick="introNext()">Nachgesprochen · weiter</button></section>
- <p class="hint center">Danach fragt dich die App ab.</p></div>`)
+ <p class="hint center">${call?'Danach machst du diese Durchsage selbst.':'Danach fragt dich die App ab.'}</p></div>`)
  focusPage();rememberCards();replay()
 }
 function introNext(){
@@ -559,7 +588,7 @@ function checkpoint(p){
  try{if(p)localStorage.setItem(resumeKey,JSON.stringify(p));else localStorage.removeItem(resumeKey)}catch{}
 }
 function rememberCards(){
- checkpoint({type:'cards',mode,shift,replySeconds,index,round,good,again,coach,part,items:queue.map(({c,m,parts,planned,intro})=>parts?[c.id,m,1]:intro?[c.id,m,3]:planned?[c.id,m,2]:[c.id,m])})
+ checkpoint({type:'cards',mode,shift,replySeconds,index,round,good,tally:[...tally],again,coach,part,items:queue.map(({c,m,parts,planned,intro})=>parts?[c.id,m,1]:intro?[c.id,m,3]:planned?[c.id,m,2]:[c.id,m])})
 }
 function rememberSpeech(){
  let s=studio
@@ -603,11 +632,16 @@ function restartLast(){
  begin(initial.map(savedItem),p.mode,savedSeconds(p),p.shift?{...p.shift,ratings:[]}:null)
 }
 function dropRound(){if(confirm('Runde beenden? Bisherige Ergebnisse bleiben erhalten.')){checkpoint(null);home()}}
+// Seit Version 49: Bewertungszähler der Runde. Ältere Runden haben keinen, dann zeigt finish() keine Aufteilung.
+function savedTally(p){
+ const t=p.tally
+ return Array.isArray(t)&&t.length===5&&t.every(n=>Number.isSafeInteger(n)&&n>=0)&&t.reduce((a,b)=>a+b,0)===p.round?[...t]:[0,0,0,0,0]
+}
 function resumeLast(){
  let p=pending
  if(!validResume(p))return home()
  if(p.type==='cards'){
- introTime=0;queue=p.items.map(savedItem);index=p.index;shift=p.shift||null;mode=p.mode;replySeconds=savedSeconds(p);coach=[0,1,3].includes(p.coach)&&current().c.muc&&current().m==='make'?p.coach:2;part=coach===0&&Number.isInteger(p.part)&&p.part>=0&&p.part<sentenceParts(current().c,'en').length?p.part:0;again=p.again;round=p.round;good=p.good;auto=mode==='audio';ask()
+ introTime=0;queue=p.items.map(savedItem);index=p.index;shift=p.shift||null;mode=p.mode;replySeconds=savedSeconds(p);coach=[0,1,3].includes(p.coach)&&current().c.muc&&current().m==='make'?p.coach:2;part=coach===0&&Number.isInteger(p.part)&&p.part>=0&&p.part<sentenceParts(current().c,'en').length?p.part:0;again=p.again;round=p.round;good=p.good;tally=savedTally(p);auto=mode==='audio';ask()
  }else{
  if(p.story)return startStory(p.story.area,p.story.person,p)
  let k=p.kind,group=(k==='dialog'?allDialogs:variations)[p.group]

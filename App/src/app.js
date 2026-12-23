@@ -309,8 +309,8 @@ function reveal(automatic=false){
 }
 function rate(r){
  if(!shown||!current()||current().intro)return
- if(tally[r]!==undefined)tally[r]++
  if((coach===3||shift)&&rec?.state==='recording')return toast('Bitte Aufnahme zuerst beenden.')
+ if(tally[r]!==undefined)tally[r]++
  shown=false
  let {c,m}=current(),id=c.id+':'+m,h=weight(current()),now=Date.now(),d=db.days[day()]??={seconds:0,total:0,correct:0,passive:0,calls:0}
  d.seconds+=Math.max(1,Math.min(120,Math.round((now-opened)/1000)))+introTime;introTime=0;d.total++;round++
@@ -321,6 +321,8 @@ function rate(r){
  if(m==='listen'&&!h&&c.t!==12&&!isNewCard(c))d.newListen=(d.newListen||0)+1
  // Ältere Einträge (Mit Hilfe = 1, Sicher = 2) entsprechen Schwer und Gewusst; fsNext übernimmt ihre Stufe als Startwert.
  const {delay,...entry}=fsNext(h,r===4?4:r+1,now)
+ // Seit Version 49: Bei gehörten Durchsagen bleibt der letzte Termin vor dem heutigen Lerntag erhalten (siehe callPair).
+ if(m==='pa'){const before=heardBefore(h);if(before)entry.before=before}
  db.history[id]=longCallStep(current())?{...entry,...nextCallStep(h,r,coach)}:entry
  if(['speak','role','echo','make'].includes(m)&&c.en.trim().includes(' ')&&!c.id.startsWith('w'))d.spoken=(d.spoken||0)+1; if(r===1||r===2||r===4){d.correct++;good++}if(c.t===10)d.calls++
  if(shift){
@@ -334,9 +336,10 @@ function finish(){
  auto=false
  if(shift)return endShift()
  if(!round)return home()
+ const known=tally.reduce((a,b)=>a+b,0)===round
  const weak=reviews('weak').filter(x=>queue.some(y=>y.c.id===x.c.id&&y.m===x.m)).length
  page(4,[],resultView(good?'Well done!':mode==='audio'?'Hörrunde beendet':'Runde abgeschlossen!',round+' Aufgaben · '+(titles[mode]||'Übung'),
-  mode==='audio'?[]:[[tally[2]+tally[4],'gewusst'],[tally[1],'schwer'],[tally[0],'nochmal']],'',
+  mode==='audio'||!known?[]:[[tally[2]+tally[4],'gewusst'],[tally[1],'schwer'],[tally[0],'nochmal']],known?'':'<p class="hint center">Die Aufteilung der Bewertungen fehlt, weil diese Runde vor dem Update begonnen wurde. Dein Lernstand ist vollständig.</p>',
   [nextPlanAction(),...(weak?[['Schwieriges festigen · '+weak,'reviewMenu()',1,'Gezielt wiederholen, was schwer war']]:[]),['Fortschritt','stats()',4],['Zur Startseite','home()',0]]))
 }
 let filter=-1,searchTerm=''
@@ -431,7 +434,7 @@ function nextSpeaker(){
  selectSpeaker('region:'+locales[(locales.indexOf(lang)+1)%locales.length])
 }
 if(synth){voices();synth.onvoiceschanged=()=>{if($('#speakers'))$('#speakers').innerHTML=voicePanel();if($('#deSpeakers'))$('#deSpeakers').innerHTML=germanPanel()}}
-const releaseNumber=48
+const releaseNumber=49
 function settings(openKey=''){
  const group=(key,i,color,title,sub,content,opened=false)=>'<details class="rowDetails set27" data-key="'+key+'" '+(opened||openKey===key?'open':'')+'><summary><i class="'+color+'">'+ic(i)+'</i><span>'+title+'<small>'+sub+'</small></span></summary><div class="settingBody">'+content+'</div></details>'
  page(5,[settings],'<div class="study settings20"><h1>Einstellungen</h1>'+

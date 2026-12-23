@@ -417,3 +417,66 @@ r("single('w0-0','speak');reveal()")
 assert(nodes['#answer'].innerHTML.includes('boarding pass')&&!nodes['#answer'].innerHTML.includes('Bordkarte'))
 r("single('w0-0','read');reveal()")
 assert(nodes['#answer'].innerHTML.includes('Bordkarte')&&!nodes['#answer'].innerHTML.includes('boarding pass'))
+
+// Version 49: Tagespaar, zuletzt gehörte Ansage und Bewertungszähler nach dem Fortsetzen.
+{
+ const setNow=t=>r("globalThis.realDate??=Date;Date=class extends realDate{constructor(...a){a.length?super(...a):super("+t+")}static now(){return "+t+"}}")
+ let now
+ const at=(d,h=10,m=0)=>{now=new Date(2026,11,d,h,m).getTime();setNow(now)}
+ const open=()=>r("openCalls().map(x=>x.m).join()"),pair=()=>r("callPair().listen.id+' '+callPair().speak.id")
+ const again=()=>{r=reload();setNow(now)}
+ const say=()=>r("if(current().intro)introNext();coach=2;reveal();rate(2)")
+ const fresh=(d,h)=>{data={};r=reload();at(d,h)}
+ for(const d of [23,24]){ // Kurzansagen und München
+  fresh(d)
+  assert.equal(open(),'pa,make')
+  r("startCallOfDay();reveal();rate(2)")
+  assert.equal(open(),'make');assert(!r("dayPlan()[2].done"));assert(r("dayPlan()[2].sub").includes('1 von 2 erledigt · noch eine Durchsage ansagen'))
+  const p=pair()
+  r('leaveRound()');again();assert.equal(open(),'make');assert.equal(pair(),p)
+  r('startCallOfDay()');assert(r("index===1&&current().intro&&current().m==='make'&&shelf.length===0")) // dieselbe Runde geht weiter
+  r("leaveRound();start('speak',0);leaveRound();startCallOfDay()");assert(r("mode==='mix'&&index===1&&current().m==='make'")) // auch aus den geparkten Runden
+  r("leaveRound();clearRounds();startCallOfDay()");assert(r("queue.length===2&&queue.every(x=>x.m==='make')")) // ohne Runde nur der offene Teil
+  r("leaveRound();restartLast()");assert(r("queue.length===2&&queue[0].intro"))
+  say();assert(r("dayPlan()[2].done"));assert.equal(pair(),p)
+  r("startCallOfDay()");assert(!p.split(' ').includes(r("queue[0].c.id"))&&r("queue[0].m==='pa'&&queue.at(-1).m==='make'")) // danach eine freie Zusatzrunde
+  // Nur Sprechen erledigt, falsche Richtung zählt nicht.
+  fresh(d);r("single(callPair().listen.id,'make')");say();assert.equal(open(),'pa,make')
+  r("single(callPair().speak.id,'make')");say();assert.equal(open(),'pa');assert(r("dayPlan()[2].sub").includes('noch eine Durchsage hören'))
+  r('startCallOfDay()');assert(r("queue.length===1&&current().m==='pa'"))
+ }
+ // Grenze des Lerntags um 5:00 Uhr.
+ fresh(24,4);at(24,4,59);const night=pair();r('startCallOfDay();reveal();rate(2)');say();assert(r("dayPlan()[2].done"))
+ at(24,5,0);assert.equal(open(),'pa,make');assert.notEqual(pair(),night)
+ // Ohne Pause bleibt die Reihenfolge, auch über das Ende der Kartenliste. Eine ältere Wiederholung ändert sie nicht.
+ fresh(1)
+ for(let d=1;d<=60;d++){
+  at(d);again()
+  if(d>2)assert(r("callPair().speak===callOfDay(1)"),'Tag '+d)
+  r("single(callOfDay(3).id,'pa');reveal();rate(2);leaveRound();clearRounds()")
+  r('startCallOfDay()');assert.equal(r('queue.some(x=>x.intro)'),d<=2)
+  r('reveal();rate(2)');say();assert(r("dayPlan()[2].done"))
+ }
+ // Nach Pausen folgt die zuletzt gehörte Ansage derselben Gruppe.
+ fresh(23);const heard=r('callPair().listen.id');r("startCallOfDay();reveal();rate(2)");say()
+ for(const d of [25,27,31]){at(d);again();assert.equal(r('callPair().speak.id'),heard);assert(!r('withHearing(openCalls()).some(x=>x.intro)'))}
+ // Wird sie heute noch einmal gehört, bleibt das Paar gleich. Sicherungen behalten den Zeitpunkt.
+ {const p=pair();r("single('"+heard+"','pa');reveal();rate(2);rate(2)");assert.equal(pair(),p);r("startCallOfDay();reveal();rate(2);leaveRound()");again();assert.equal(pair(),p)
+  assert(r("validate(JSON.parse(JSON.stringify({gate:1,db}))).history['"+heard+":pa'].before>0"))}
+ at(24);assert(r("callPair().speak.muc&&!db.history[callPair().speak.id+':pa']"))
+ // Bewertungen überstehen Pause, Neuladen und den Wechsel zwischen zwei Runden.
+ fresh(23)
+ const tally=()=>r('JSON.stringify(tally)'),rates=(...a)=>a.forEach(x=>r('reveal();rate('+x+')'))
+ r("start('speak',0)");rates(2,2,2,2);r('leaveRound()');again();r('resumeLast()');assert.equal(tally(),'[0,0,4,0,0]')
+ r("leaveRound();start('role',1)");rates(0,1,4);r('leaveRound();selectRound(0)');assert.equal(tally(),'[0,0,4,0,0]')
+ r('leaveRound();selectRound(0)');assert.equal(tally(),'[1,1,0,0,1]')
+ r('leaveRound();selectRound(0)');rates(2,2,2,2,2,2);assert(nodes.main.innerHTML.includes('<b>10</b><small>gewusst'))
+ r("start('speak',0)");rates(2);r('leaveRound();restartLast()');assert.equal(tally(),'[0,0,0,0,0]')
+ // Runden aus älteren Versionen laufen weiter, die Aufteilung entfällt am Ende.
+ r("start('speak',0)");rates(2,0);r('leaveRound();delete pending.tally;checkpoint(pending)');again();r('resumeLast()');assert.equal(r('round'),2)
+ rates(2);r('leaveRound()');again();r('resumeLast()');while(r('index<queue.length'))rates(2)
+ assert(nodes.main.innerHTML.includes('11 Aufgaben')&&!nodes.main.innerHTML.includes('<small>gewusst')&&nodes.main.innerHTML.includes('vor dem Update begonnen'))
+ // Eine laufende Aufnahme blockiert die Bewertung, ohne sie zu zählen.
+ r("single('pa16','make');coach=3;shown=true;rec={state:'recording'};rate(2)");assert.equal(r('round'),0);assert.equal(tally(),'[0,0,0,0,0]');r('rec=null')
+}
+console.log('Day pair, last heard call and saved ratings OK')

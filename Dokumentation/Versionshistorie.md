@@ -2,7 +2,17 @@
 
 Seit Version 22 läuft die App auf GitHub Pages: https://wahrkraft.github.io/gate-to-english/ (Quellcode: Wahrkraft/gate-to-english). Bis Version 21 lief sie als ChatGPT Site mit der Projekt-ID appgprj_6b1de77dcc488191b09c2af17b16d8dd.
 
-Stand 21.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+Stand 23.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Im Archiv bleibt jede Ausgangsfassung erhalten.
+
+## Version 49 · Tagesplan und Fortsetzen korrigiert · 23.12.2026
+
+- **„Hören und sprechen“ erst nach beiden Aufgaben abgehakt:** Bisher genügte eine Bewertung, auch aus einer anderen Übung. Nach der ersten Aufgabe steht im Tagesplan „1 von 2 erledigt · noch eine Durchsage ansagen“ (oder „hören“). Antippen setzt die angefangene Runde fort, sonst startet nur der offene Teil. Freie Zusatzrunden gibt es erst danach.
+- **Nach Pausen eine bekannte Ansage sprechen:** Angesagt wird die letzte Tagesansage derselben Gruppe (Kurzansagen oder München), die wirklich gehört wurde. Bei täglichem Üben bleibt die Reihenfolge gleich.
+- **Neue Durchsage erst vorstellen:** Wurde eine Ansage noch nie gehört, etwa an den ersten Übungstagen, erscheint vor dem Sprechen die Karte „Neue Durchsage“ mit Ton, Text und Übersetzung.
+- **Ergebnis nach dem Fortsetzen vollständig:** „gewusst“, „schwer“ und „nochmal“ zählen auch die Aufgaben vor der Pause. Bei Runden aus älteren Versionen entfällt die Aufteilung mit einem Hinweis. Eine Bewertung während einer laufenden Aufnahme zählt nicht mehr mit.
+- Von Jochen beauftragt (F01, F02 und F05 der Fehleranalyse zu Version 48). Zurückgestellt: F03 (Lernzeit beim Abgleich zweier Geräte) und F04 (Schwieriges bleibt im Sprechtraining vorn, bewusst so seit Version 48).
+- Inhalte, Kartenkennungen, Wiederholungstermine und Sicherungen unverändert. Neu ist das optionale Feld `before` im Verlauf gehörter Durchsagen.
+- Geprüft über Tests/start.cjs (alle Prüfungen bestanden, neue Tests für Tagespaar, Tagesgrenze 5:00 Uhr, 60 Tage ohne Pause, Pausen, Zähler und ältere Runden) und im Browser (Chrome) in 320, 375, 402, 820 und 1366 Pixeln Breite mit Kurzansagen und München: Ablauf mit Neuladen, KI-Clips werden geladen, kein waagerechtes Scrollen, keine Skriptfehler. Offen bleibt ein echtes iPhone.
 
 ## Version 48 · Gezielter nachsprechen · 21.12.2026
 
