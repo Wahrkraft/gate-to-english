@@ -14,6 +14,13 @@ Stand 23.12.2026. Ab Version 22 stammen die Commits aus GitHub, bis Version 21 a
 - Inhalte, Kartenkennungen, Wiederholungstermine und Sicherungen unverändert. Neu ist das optionale Feld `before` im Verlauf gehörter Durchsagen.
 - Geprüft über Tests/start.cjs (alle Prüfungen bestanden, neue Tests für Tagespaar, Tagesgrenze 5:00 Uhr, 60 Tage ohne Pause, Pausen, Zähler und ältere Runden) und im Browser (Chrome) in 320, 375, 402, 820 und 1366 Pixeln Breite mit Kurzansagen und München: Ablauf mit Neuladen, KI-Clips werden geladen, kein waagerechtes Scrollen, keine Skriptfehler. Offen bleibt ein echtes iPhone.
 
+### Dokumentation zu Version 49 · 23.12.2026
+
+- Bedienungsanleitung neu geschrieben: zwölf Seiten mit Bildschirmfotos aus Version 49. Quelle ist Dokumentation/Anleitung/bedienungsanleitung.html.
+- Technische Dokumentation in Technik-GitHub.md zusammengeführt. Die PDFs von Version 21 liegen in Dokumentation/Archiv.
+- Einrichtung nach Personen getrennt, iPhone-Test, Ideenliste, Entwicklungsauftrag, README und Projektregeln aktualisiert. Die App selbst ist unverändert.
+- Von Jochen beauftragt. Bezeichnungen und Abläufe mit der App im Browser (Chrome) abgeglichen.
+
 ## Version 48 · Gezielter nachsprechen · 21.12.2026
 
 - **Nur ganze Sätze:** „Aufnehmen und vergleichen“ und „Shadowing“ üben keine einzelnen Wörter mehr. Eigene Karten zählen als Satz, wenn sie mit einem Satzzeichen enden (ab zwei Wörtern) oder mindestens vier Wörter haben.

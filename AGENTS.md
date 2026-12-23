@@ -25,4 +25,4 @@ Bewahre die acht Arbeitsbereiche, Durchsagen, Home, den Zurückpfeil zum aufrufe
 
 ## Projektpflege
 
-Kommunikation auf Deutsch. Bei Änderungen der Bedienung `Dokumentation/Einrichtung-Abgleich.md` bzw. die Bedienungsanleitung, bei technischen Änderungen `Dokumentation/Technik-GitHub.md` aktualisieren. Die PDFs beschreiben Version 21. Keine Zugangsdaten, Tokens, echten Lerndaten, JSON-Exporte oder persönlichen Aufnahmen ins Repository übernehmen. Das Repository ist öffentlich.
+Kommunikation auf Deutsch. Bei Änderungen der Bedienung `Dokumentation/Einrichtung-Abgleich.md` bzw. die Bedienungsanleitung, bei technischen Änderungen `Dokumentation/Technik-GitHub.md` aktualisieren. Die Bedienungsanleitung entsteht aus `Dokumentation/Anleitung/bedienungsanleitung.html` (Bilder in `bilder/`, nur erfundene Lerndaten): Text und Versionsangabe dort ändern, dann als `Dokumentation/Bedienungsanleitung.pdf` drucken (Befehl in Technik-GitHub.md). `Dokumentation/Archiv/` enthält die überholten PDFs von Version 21. Keine Zugangsdaten, Tokens, echten Lerndaten, JSON-Exporte oder persönlichen Aufnahmen ins Repository übernehmen. Das Repository ist öffentlich.

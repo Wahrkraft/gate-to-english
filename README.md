@@ -4,11 +4,12 @@ Englisch für den Bodenservice am Flughafen: Sprechen, Hören, Durchsagen, Gespr
 
 **App:** https://wahrkraft.github.io/gate-to-english/
 
+- [Bedienungsanleitung](Dokumentation/Bedienungsanleitung.pdf) (PDF, Stand Version 49)
 - [Lernstand-Abgleich einrichten](Dokumentation/Einrichtung-Abgleich.md) (Token, iPhone, Import)
 - [Kurztest auf dem iPhone](Dokumentation/Test-iPhone.md)
-- [Technik seit Version 22](Dokumentation/Technik-GitHub.md)
+- [Technische Dokumentation](Dokumentation/Technik-GitHub.md)
 - [Versionshistorie](Dokumentation/Versionshistorie.md) · [Ideen](Dokumentation/Ideen.md)
-- [Bedienungsanleitung (Stand v21)](Dokumentation/Bedienungsanleitung.pdf) · [Technische Dokumentation (Stand v21)](Dokumentation/Technische-Dokumentation.pdf)
+- [Archiv](Dokumentation/Archiv): Bedienungsanleitung und Technische Dokumentation von Version 21 (überholt)
 - [CSV-Vorlage](Dokumentation/Vokabelvorlage.csv) für den Vokabelimport
 
 ## Entwickeln

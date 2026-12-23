@@ -1,71 +1,20 @@
-# Gate to English · Vor der späteren Übergabe
+# Gate to English · Ideen
 
-Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zum Versand einer Einladung.
+Neue Wünsche oben eintragen. Einzelheiten zu erledigten Punkten stehen in der [Versionshistorie](Versionshistorie.md).
 
-1. Auf dem bisherigen Gerät unter Einstellungen die JSON-Datei sichern und auf „Synchronisiert“ achten. Bei mehreren Ständen beide sichern und vor der Auswahl die Zahl eigener Karten und Lerntage vergleichen.
-2. Unter demselben Konto auf einem zweiten Gerät prüfen, ob eine Markierung oder ein Tagesziel erscheint. Die gemerkte Runde, Stimmen und Anzeige sind gerätebezogen.
-3. Erst nach Freigabe durch den Eigentümer die E-Mail-Adresse des gewünschten ChatGPT-Kontos bestätigen. Nur die private Nutzung als Besucherin einrichten. Das Eigentum bleibt beim bisherigen Konto. Eine Einladung kann eine E-Mail auslösen.
-4. Mit dem eigenen Konto der Lernenden einen frischen Lernstand prüfen. Keine Sicherung des Testkontos importieren. Mikrofon, englische Stimme und deutsche Lösungen auf ihrem iPhone testen.
-5. Die Übungsschicht mit mehreren Fluggästen ist seit Version 16 verfügbar.
+## Offen
 
-## Erledigt in Version 8
+- [ ] Kurztest auf einem echten iPhone (siehe [Test-iPhone.md](Test-iPhone.md)).
+- [ ] Abgleich zwischen zwei echten Geräten prüfen.
 
-- [x] Vier englische KI-Stimmen mit Hörproben und wechselnder Auswahl.
-- [x] Gemeinsame Tempoauswahl neben der Stimme in Einstellungen und Übungen.
+## Zurückgestellt
 
-## Erledigt in Version 9
+- Lernzeit beim Abgleich zweier Geräte (F03 der Fehleranalyse zu Version 48): Üben zwei Geräte ohne Abgleich dazwischen, zählt je Lerntag nur der höhere Wert. Der Umbau wäre riskanter als der Fehler.
 
-- [x] Zahnrad für die Einstellungen oben rechts.
+## Erledigt in Version 49
 
-## Erledigt in Version 10
-
-- [x] Pfeil oben links zum vorherigen Menü, auch in Übungen und bei mehreren möglichen Einstiegen.
-
-## Erledigt in Version 11
-
-- [x] 27 Durchsagen für München und Lufthansa mit Übersetzungen, Fragen, Antworten und vier Stimmen.
-
-## Erledigt in Version 12
-
-- [x] Schwächentraining und fällige Durchsagen, mehrere Runden, Rückmeldung.
-- [x] Satztraining mit Stichwörtern, Pause, Aufnahmevergleich und 120 Sekunden.
-- [x] Flugnummern, Uhrzeiten und Buchstabieren.
-
-## Erledigt in Version 13
-
-- [x] Englische Lösung für jeden Satz einzeln auf Wunsch anzeigen und vorlesen.
-
-## Erledigt in Version 14
-
-- [x] Nach dem Satztraining die gesamte Durchsage hören, selbst sprechen und optional aufnehmen.
-
-## Erledigt in Version 15
-
-- [x] Wechselnde Flugdaten und spontane Antworten mit optionalem Timer.
-
-## Erledigt in Version 16
-
-- [x] Meine Schicht am Flughafen mit drei Längen, drei Stufen, Selbstbewertung, Wiederholung und Abzeichen.
-
-## Erledigt in Version 17
-
-- [x] Gespräche mit Rückfragen, fünf Fluggasttypen und optionaler Gesprächsauftrag für den ChatGPT-Sprachmodus.
-
-## Erledigt in Version 18
-
-- [x] Regelbare Flughafenatmosphäre und zwei Runden für höfliches Nachfragen und das Absichern von Angaben.
-
-## Erledigt in Version 19
-
-- [x] Themenwahl und Durchsagenmodus, motivierende Rückmeldung, FSRS und Tageslimit, getrennte Richtungen, CSV-Import und Priorisierung.
-
-## Erledigt in Version 20
-
-- [x] Dunkelblauer Kopf mit persönlicher Begrüßung, sechs direkte Einstiege, gruppierte Trainings und fünf aufklappbare Einstellungsbereiche.
-
-## Erledigt in Version 21
-
-- [x] Kompakte Karten mit eigener Übersetzungszeile, kontrastreiche Bewertungen, gefestigte Wörter und Vorschau auf Wiederholungen im Flugbuch.
+- [x] Tagesplan hakt „Hören und sprechen“ erst nach beiden Aufgaben ab, neue Durchsagen werden vorgestellt, fortgesetzte Runden zählen alle Bewertungen.
+- [x] Bedienungsanleitung und Dokumentation auf den Stand von Version 49 gebracht.
 
 ## Erledigt in Version 48
 
@@ -75,31 +24,77 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 
 - [x] Sätze und Münchner Durchsagen im Tagesplan, neue Karten erst vorstellen, lange Ansagen Satz für Satz, Stimmenmix als Standard, Hauptknopf über dem Tagesplan.
 
-## Erledigt in Version 22
+## Erledigt in Version 46
 
-- [x] Umzug auf GitHub Pages mit Lernstand-Abgleich über das private Daten-Repository.
+- [x] Eigener Zugang für Na mit getrenntem Daten-Repository, „Nur Wortschatz übernehmen“.
 
-## Erledigt in Version 24
+## Erledigt in Version 45
 
-- [x] Neue Struktur mit vier Reitern, Bereich-Leiste unter Üben, zusammengelegten Übungen, vereinter Wörter-Seite und ruhigerem Layout.
+- [x] Da bai zhu als Cartoon-Schweinchen.
 
-## Erledigt in Version 25
+## Erledigt in Version 44
 
-- [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
-- [x] Aufgeräumte Abfragekarte wie in Mànmàn lái, Bewertung in einer Reihe unter der Karte (Version 32).
-- [x] Aufgeräumte Seite „Aufnehmen und vergleichen“ mit großem Mikrofonknopf (Version 38).
+- [x] Englische Stimmen sprechen „I“ wieder.
+
+## Erledigt in Version 43
+
+- [x] Zwei verschiedene Durchsagen bei „Hören und sprechen“.
+
+## Erledigt in Version 42
+
+- [x] Neue Reisebilanz unter der Vitrine.
+
+## Erledigt in Version 41
+
+- [x] Offline-Modus für App und Stimmen.
+
+## Erledigt in Version 40
+
+- [x] Lockerere Willkommenssätze.
+
+## Erledigt in Version 39
+
+- [x] Shadowing fast im Normaltempo.
+
+## Erledigt in Version 38
+
+- [x] Aufgeräumte Seite „Aufnehmen und vergleichen“ mit großem Mikrofonknopf.
+
+## Erledigt in Version 37
+
+- [x] Lerntag beginnt um 5:00 Uhr.
+
+## Erledigt in Version 36
+
+- [x] Reisedurchsagen mit KI-Stimmen.
 
 ## Erledigt in Version 35
 
 - [x] Kleines Flugzeug fliegt auf der Wochenreise von Flughafen zu Flughafen.
 
+## Erledigt in Version 34
+
+- [x] Antwort bei Durchsagen hervorgehoben.
+
+## Erledigt in Version 33
+
+- [x] Genauere Wiederholplanung.
+
+## Erledigt in Version 32
+
+- [x] Aufgeräumte Abfragekarte wie in Mànmàn lái, Bewertung in einer Reihe unter der Karte.
+
 ## Erledigt in Version 31
 
-- [x] Wochenreise München–Changchun mit Durchsagen von Kapitän Da bai zhu, Souvenir-Vitrine, zufälligem Upgrade und Warteschleife (Version 31).
+- [x] Wochenreise München–Changchun mit Durchsagen von Kapitän Da bai zhu, Souvenir-Vitrine, zufälligem Upgrade und Warteschleife.
+
+## Erledigt in Version 30
+
+- [x] Willkommensbotschaft von Jojo.
 
 ## Erledigt in Version 29
 
-- [x] Aus Mànmàn lái übernommen: fällig ab 6:00 Uhr, „Dein Stapel“ auf der Startseite, Tutor-Nachbereitung als Importliste mit Einfügen, Web-App-Manifest, automatisches Zusammenführen beim Abgleich.
+- [x] Aus Mànmàn lái übernommen: fällig ab Tagesbeginn (seit Version 37 um 5:00 Uhr), „Dein Stapel“ auf der Startseite, Tutor-Nachbereitung als Importliste mit Einfügen, Web-App-Manifest, automatisches Zusammenführen beim Abgleich.
 
 ## Erledigt in Version 28
 
@@ -112,3 +107,78 @@ Der Zugang bleibt vorerst beim Eigentümer. Diese Checkliste ist kein Auftrag zu
 ## Erledigt in Version 26
 
 - [x] Startseite als Tagesplan mit drei Schritten, Ring für das Tagesziel und einem Hauptknopf.
+
+## Erledigt in Version 25
+
+- [x] Einheitliche Bewertung mit vier Stufen in allen Übungen, Wiederholung nach FSRS.
+
+## Erledigt in Version 24
+
+- [x] Neue Struktur mit vier Reitern, Bereich-Leiste unter Üben, zusammengelegten Übungen, vereinter Wörter-Seite und ruhigerem Layout.
+
+## Erledigt in Version 23
+
+- [x] Logo als App-Icon.
+
+## Erledigt in Version 22
+
+- [x] Umzug auf GitHub Pages mit Lernstand-Abgleich über das private Daten-Repository.
+
+## Erledigt in Version 21
+
+- [x] Kompakte Karten mit eigener Übersetzungszeile, kontrastreiche Bewertungen, gefestigte Wörter und Vorschau auf Wiederholungen im Flugbuch.
+
+## Erledigt in Version 20
+
+- [x] Dunkelblauer Kopf mit persönlicher Begrüßung, sechs direkte Einstiege, gruppierte Trainings und fünf aufklappbare Einstellungsbereiche.
+
+## Erledigt in Version 19
+
+- [x] Themenwahl und Durchsagenmodus, motivierende Rückmeldung, FSRS und Tageslimit, getrennte Richtungen, CSV-Import und Priorisierung.
+
+## Erledigt in Version 18
+
+- [x] Regelbare Flughafenatmosphäre und zwei Runden für höfliches Nachfragen und das Absichern von Angaben.
+
+## Erledigt in Version 17
+
+- [x] Gespräche mit Rückfragen, fünf Fluggasttypen und optionaler Gesprächsauftrag für den ChatGPT-Sprachmodus.
+
+## Erledigt in Version 16
+
+- [x] Meine Schicht am Flughafen mit drei Längen, drei Stufen, Selbstbewertung, Wiederholung und Abzeichen.
+
+## Erledigt in Version 15
+
+- [x] Wechselnde Flugdaten und spontane Antworten mit optionalem Timer.
+
+## Erledigt in Version 14
+
+- [x] Nach dem Satztraining die gesamte Durchsage hören, selbst sprechen und optional aufnehmen.
+
+## Erledigt in Version 13
+
+- [x] Englische Lösung für jeden Satz einzeln auf Wunsch anzeigen und vorlesen.
+
+## Erledigt in Version 12
+
+- [x] Schwächentraining und fällige Durchsagen, mehrere Runden, Rückmeldung.
+- [x] Satztraining mit Stichwörtern, Pause, Aufnahmevergleich und 120 Sekunden.
+- [x] Flugnummern, Uhrzeiten und Buchstabieren.
+
+## Erledigt in Version 11
+
+- [x] 27 Durchsagen für München und Lufthansa mit Übersetzungen, Fragen, Antworten und vier Stimmen.
+
+## Erledigt in Version 10
+
+- [x] Pfeil oben links zum vorherigen Menü, auch in Übungen und bei mehreren möglichen Einstiegen.
+
+## Erledigt in Version 9
+
+- [x] Zahnrad für die Einstellungen oben rechts.
+
+## Erledigt in Version 8
+
+- [x] Vier englische KI-Stimmen mit Hörproben und wechselnder Auswahl.
+- [x] Gemeinsame Tempoauswahl neben der Stimme in Einstellungen und Übungen.
